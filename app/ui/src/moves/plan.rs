@@ -1,4 +1,4 @@
-//! Move → Plan & watch: how often the owner means to go, the food targets,
+//! Move → Plan & watch: how often the owner means to go, the drinks limit,
 //! the gym reminder, and the watch's data from the phone's Health Connect
 //! export.
 
@@ -24,14 +24,13 @@ fn PlanForm(settings: Settings) -> impl IntoView {
     let text = |value: Option<f64>| RwSignal::new(value.map(number).unwrap_or_default());
     let sessions = RwSignal::new(settings.sessions_per_week.to_string());
     let days = RwSignal::new(settings.gym_days.clone());
-    let kcal = text(settings.kcal_target);
-    let protein = text(settings.protein_target);
     let drinks = text(settings.drinks_limit);
     let reminder = RwSignal::new(settings.reminder);
     let after = RwSignal::new(settings.reminder_after_days.to_string());
     let hour = RwSignal::new(settings.reminder_hour.to_string());
     let zone = RwSignal::new(settings.timezone.clone());
     let model = RwSignal::new(settings.scan_model.clone());
+    let text_model = RwSignal::new(settings.text_model.clone());
     let error = RwSignal::new(None::<String>);
     let saved = RwSignal::new(false);
     let save = move |_| {
@@ -47,13 +46,12 @@ fn PlanForm(settings: Settings) -> impl IntoView {
                 timezone: zone.get_untracked(),
                 sessions_per_week: whole(sessions, "Sessions a week")?,
                 gym_days: days.get_untracked(),
-                kcal_target: super::number(&kcal.get_untracked())?,
-                protein_target: super::number(&protein.get_untracked())?,
                 drinks_limit: super::number(&drinks.get_untracked())?,
                 reminder: reminder.get_untracked(),
                 reminder_after_days: whole(after, "The days off")?,
                 reminder_hour: u8::try_from(whole(hour, "The hour")?).unwrap_or(u8::MAX),
                 scan_model: model.get_untracked(),
+                text_model: text_model.get_untracked(),
             })
         })();
         match built {
@@ -95,13 +93,7 @@ fn PlanForm(settings: Settings) -> impl IntoView {
                 </div>
             </div>
             <div class=FIELD_ROW>
-                <Field label="Calories a day" id="plan-kcal" class="basis-40 flex-1">
-                    <Input value=kcal id="plan-kcal" kind="number" min="0" placeholder="No target" />
-                </Field>
-                <Field label="Protein a day (g)" id="plan-protein" class="basis-40 flex-1">
-                    <Input value=protein id="plan-protein" kind="number" min="0" placeholder="No target" />
-                </Field>
-                <Field label="Drinks a week, at most" id="plan-drinks" class="basis-40 flex-1" hint="Standard drinks of alcohol; one is about 10 g of alcohol.">
+                <Field label="Drinks a week, at most" id="plan-drinks" class="max-w-sm basis-40 flex-1" hint="Standard drinks of alcohol; one is about 10 g of alcohol.">
                     <Input value=drinks id="plan-drinks" kind="number" min="0" placeholder="No limit" />
                 </Field>
             </div>
@@ -125,9 +117,12 @@ fn PlanForm(settings: Settings) -> impl IntoView {
                     "At most one a day, also on a planned day you have not been yet. It arrives on every phone with notifications on: Money → Manage → Settings → Phone notifications."
                 </p>
             </div>
-            <div class="grid gap-3 border-t border-line pt-5">
-                <Field label="Model that reads scan sheets" id="plan-model" class="max-w-sm" hint="A Mistral model that can read pictures. The key is the one saved in Money → Manage → Settings → AI.">
+            <div class=format!("{FIELD_ROW} border-t border-line pt-5")>
+                <Field label="Model that reads scan sheets" id="plan-model" class="min-w-0 flex-1 basis-56" hint="A Mistral model that can read pictures. The key is the one saved in Money → Manage → Settings → AI.">
                     <Input value=model id="plan-model" />
+                </Field>
+                <Field label="Model that reads what you type" id="plan-text-model" class="min-w-0 flex-1 basis-56" hint="A Mistral model that sorts what you ate into kinds of food and turns a described gym session into exercises. A small one does.">
+                    <Input value=text_model id="plan-text-model" />
                 </Field>
             </div>
             <div class=ACTIONS>

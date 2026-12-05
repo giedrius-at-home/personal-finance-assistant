@@ -29,23 +29,6 @@ pub fn Unavailable(why: String) -> impl IntoView {
     }
 }
 
-fn against(value: f64, target: Option<f64>, unit: &str) -> Vec<(String, String)> {
-    match target {
-        Some(target) if target > 0.0 => {
-            let left = target - value;
-            vec![
-                ("Target".into(), format!("{} {unit}", number(target))),
-                if left >= 0.0 {
-                    ("Left".into(), format!("{} {unit}", number(left.round())))
-                } else {
-                    ("Over".into(), format!("{} {unit}", number(-left.round())))
-                },
-            ]
-        }
-        _ => Vec::new(),
-    }
-}
-
 fn metrics(t: Report) -> impl IntoView + use<> {
     let off = match t.days_since_gym {
         None => "No workout yet".to_owned(),
@@ -96,10 +79,22 @@ fn metrics(t: Report) -> impl IntoView + use<> {
     };
     let drinks_facts = match t.drinks_limit {
         Some(limit) => vec![
-            ("Today".to_owned(), number(t.food.drinks)),
+            ("Today".to_owned(), number(t.drinks_today)),
             ("Weekly limit".to_owned(), number(limit)),
         ],
-        None => vec![("Today".to_owned(), number(t.food.drinks))],
+        None => vec![("Today".to_owned(), number(t.drinks_today))],
+    };
+    let food_facts = if t.food_kinds.is_empty() {
+        Vec::new()
+    } else {
+        vec![(
+            "Kinds".to_owned(),
+            t.food_kinds
+                .iter()
+                .map(|k| move_types::food_kind_label(k))
+                .collect::<Vec<_>>()
+                .join(", "),
+        )]
     };
     let watch = t.watch.clone();
     view! {
@@ -108,11 +103,8 @@ fn metrics(t: Report) -> impl IntoView + use<> {
             <Metric label="This week" facts=week_facts>
                 {format!("{} of {}", t.week_sessions, t.week_target)}
             </Metric>
-            <Metric label="Calories today" facts=against(t.food.kcal, t.kcal_target, "kcal")>
-                {format!("{} kcal", number(t.food.kcal.round()))}
-            </Metric>
-            <Metric label="Protein today" facts=against(t.food.protein, t.protein_target, "g")>
-                {format!("{} g", number(t.food.protein.round()))}
+            <Metric label="Food today" facts=food_facts>
+                {match t.food_entries { 0 => "Nothing logged".to_owned(), 1 => "1 entry".to_owned(), n => format!("{n} entries") }}
             </Metric>
             <Metric label="Drinks this week" facts=drinks_facts>{number(t.drinks_week)}</Metric>
             {weight.map(|w| view! {

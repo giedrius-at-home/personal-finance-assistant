@@ -142,20 +142,33 @@ All off until switched on in Manage → Settings:
 
 ## Move
 
-What the owner eats, drinks, lifts and measures, typed in by hand (on the
-phone, between sets). Its data is separate from the ledger: `move.sqlite3`
+What the owner eats, drinks, lifts and measures, typed in their own words
+(on the phone, between sets). Its data is separate from the ledger: `move.sqlite3`
 and the pictures in `move-photos/`, beside `finance.sqlite3` on the server.
 Move runs on the server only; the Mac app shows it when it is a window onto
 the server (`app/server/README.md`).
 
-- **Gym**: any exercise by name, any number of sets, each with its own
-  repetitions and kilograms. The kilograms count as weight lifted, as help
-  (assisted pull-ups: "3 × 8 @ 40 kg help", where less is better) or not at
-  all (body weight). An exercise done before fills in last time's sets.
-  Progress per exercise, and visits a week against the plan.
-- **Food & drink**: entries per day with optional grams, calories, protein,
-  carbs and fat, and alcohol in standard drinks (about 10 g of alcohol each)
-  with a weekly limit. Earlier foods can be logged again with one tap.
+- **Gym**: a session is logged by answering three fixed questions in the
+  owner's own words: what kind of session, what was done ("pull ups 3x8
+  with 40 kg help, curls 3x12 at 12.5"), and how it went. A Mistral model
+  turns "what was done" into exercises and sets (keeping the names of
+  exercises done before); it lands in the day's workout, where anything can
+  be changed. The questions are the app's own; the model asks nothing. One
+  exercise can also be typed by hand: any name, any number of sets, each
+  with its own repetitions and kilograms. The kilograms count as weight
+  lifted, as help (assisted pull-ups: "3 × 8 @ 40 kg help", where less is
+  better) or not at all (body weight). Progress per exercise, and visits a
+  week against the plan.
+- **Food & drink**: what was eaten, in the owner's own words ("chicken curry
+  with rice and a beer"). Nothing is counted: a Mistral model (the key from
+  Money → Manage → Settings → AI) sorts each entry into kinds of food
+  (vegetables, fish, whole grains, sweets, fried food…), and the screen
+  shows the days each kind was eaten on over the last two weeks against the
+  two before. Only the entry's text is sent. A food eaten before is not
+  sent again, and the owner can put the kinds right by hand; without a key
+  entries are kept and wait to be sorted. Alcohol is counted in standard
+  drinks (about 10 g of alcohol each; estimated when left empty) with a
+  weekly limit. Earlier foods can be logged again with one tap.
 - **Body**: weight and tape measurements (any kind, any unit), progress
   pictures, and the gym's body composition scans. A picture of the scan
   sheet (InBody and the like) is read by a Mistral vision model (the key

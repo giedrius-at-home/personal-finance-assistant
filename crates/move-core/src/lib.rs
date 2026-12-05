@@ -4,8 +4,10 @@
 //! files in `move-photos/` beside it. Every method answers the short error
 //! text the UI shows.
 
+pub mod food;
 pub mod health;
 pub mod scan;
+pub mod session;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -15,9 +17,9 @@ use base64::Engine;
 use jiff::civil::Date;
 use jiff::{ToSpan, Unit};
 use move_types::{
-    Body, Exercise, ExerciseDay, ExerciseDraft, Food, FoodDay, KINDS, KnownExercise, Load, Macros,
-    Measurement, MeasurementsDraft, Photo, Picture, Scan, Set, Settings, Today, Watch, WatchDay,
-    WatchSession, Week, Workout,
+    Body, Exercise, ExerciseDay, ExerciseDraft, FOOD_KINDS, Food, FoodDay, FoodHistoryDay,
+    FoodTrend, KINDS, KnownExercise, Load, Measurement, MeasurementsDraft, Photo, Picture, Scan,
+    SessionAnswers, Set, Settings, Today, Watch, WatchDay, WatchSession, Week, Workout,
 };
 use rusqlite::{Connection, OptionalExtension, params};
 
@@ -102,6 +104,14 @@ impl Service {
                 include_str!("schema.sql")
             )))?;
         }
+        if version < 2 {
+            // The kinds of food in an entry (a JSON array of keys; NULL
+            // until sorted). The calorie and macro columns of version 1
+            // stay, unused.
+            db(conn.execute_batch(
+                "BEGIN; ALTER TABLE foods ADD COLUMN kinds TEXT; PRAGMA user_version = 2; COMMIT;",
+            ))?;
+        }
         let photos = path
             .parent()
             .unwrap_or_else(|| Path::new("."))
@@ -155,8 +165,6 @@ impl Service {
         settings.gym_days.retain(|d| (1..=7).contains(d));
         settings.gym_days.sort_unstable();
         settings.gym_days.dedup();
-        settings.kcal_target = amount(settings.kcal_target, "The calorie target", 20_000.0)?;
-        settings.protein_target = amount(settings.protein_target, "The protein target", 1_000.0)?;
         settings.drinks_limit = amount(settings.drinks_limit, "The drinks limit", 200.0)?;
         if !(1..=60).contains(&settings.reminder_after_days) {
             return Err("Remind after 1 to 60 days.".into());
@@ -165,6 +173,7 @@ impl Service {
             return Err("The reminder hour is 0 to 23.".into());
         }
         settings.scan_model = named(&settings.scan_model, "The scan model")?;
+        settings.text_model = named(&settings.text_model, "The text model")?;
         let stored = serde_json::to_string(&settings).map_err(|e| e.to_string())?;
         Self::set_kv(&self.conn(), "settings", &stored)?;
         Ok(settings)
@@ -346,6 +355,64 @@ impl Service {
             .ok_or_else(|| "The workout was not saved.".into())
     }
 
+    /// Log a session from the owner's answers: `ask(model, prompt)` has
+    /// the model read what was done into exercises, which are added to the
+    /// day's workout; the kind names it, and how it went (with anything
+    /// that has no sets) joins its note. Nothing is saved unless all of it
+    /// can be.
+    pub fn log_session(
+        &self,
+        answers: &SessionAnswers,
+        ask: impl FnOnce(&str, &str) -> Res<String>,
+    ) -> Res<Workout> {
+        let date = day(&answers.date)?.to_string();
+        let kind = text(&answers.kind, "The kind of session")?;
+        let went = text(&answers.went, "How it went")?;
+        let did = answers.did.trim();
+        if did.chars().count() > session::MAX_DID {
+            return Err("What you did is too long (2000 characters at most).".into());
+        }
+        let reading = if did.is_empty() {
+            if kind.is_empty() && went.is_empty() {
+                return Err("Say what you did.".into());
+            }
+            session::Reading::default()
+        } else {
+            let known = self.known_exercises()?;
+            let answer = ask(&self.settings()?.text_model, &session::prompt(did, &known))?;
+            session::parse(&answer, &known)?
+        };
+        let exercises = reading
+            .exercises
+            .into_iter()
+            .map(Self::checked_exercise)
+            .collect::<Res<Vec<_>>>()?;
+        for exercise in exercises {
+            self.save_exercise(ExerciseDraft {
+                date: date.clone(),
+                exercise,
+            })?;
+        }
+        let before = Self::workouts_where(&self.conn(), "WHERE date = ?1", &[&date])?
+            .into_iter()
+            .next()
+            .unwrap_or_default();
+        let note: String = [before.note.as_str(), went.as_str(), reading.other.as_str()]
+            .into_iter()
+            .filter(|part| !part.is_empty())
+            .collect::<Vec<_>>()
+            .join("; ")
+            .chars()
+            .take(MAX_TEXT)
+            .collect();
+        let title = if kind.is_empty() {
+            &before.title
+        } else {
+            &kind
+        };
+        self.save_workout(&date, title, &note)
+    }
+
     pub fn delete_workout(&self, id: &str) -> Res<()> {
         db(self
             .conn()
@@ -440,8 +507,7 @@ impl Service {
 
     // ---- food -----------------------------------------------------------
 
-    const FOOD_COLUMNS: &'static str =
-        "id, date, meal, name, grams, kcal, protein, carbs, fat, drinks";
+    const FOOD_COLUMNS: &'static str = "id, date, meal, name, drinks, kinds";
 
     fn food_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Food> {
         Ok(Food {
@@ -449,12 +515,10 @@ impl Service {
             date: r.get(1)?,
             meal: r.get(2)?,
             name: r.get(3)?,
-            grams: r.get(4)?,
-            kcal: r.get(5)?,
-            protein: r.get(6)?,
-            carbs: r.get(7)?,
-            fat: r.get(8)?,
-            drinks: r.get(9)?,
+            drinks: r.get(4)?,
+            kinds: r
+                .get::<_, Option<String>>(5)?
+                .and_then(|k| serde_json::from_str(&k).ok()),
         })
     }
 
@@ -471,17 +535,34 @@ impl Service {
         db(rows.collect())
     }
 
-    fn total(entries: &[Food]) -> Macros {
+    fn drinks(entries: &[Food]) -> f64 {
         // From 0.0: an empty sum of floats is -0.0, which would show as "-0".
-        let sum =
-            |f: fn(&Food) -> Option<f64>| entries.iter().filter_map(f).fold(0.0, |a, b| a + b);
-        Macros {
-            kcal: sum(|f| f.kcal),
-            protein: sum(|f| f.protein),
-            carbs: sum(|f| f.carbs),
-            fat: sum(|f| f.fat),
-            drinks: sum(|f| f.drinks),
-        }
+        entries
+            .iter()
+            .filter_map(|f| f.drinks)
+            .fold(0.0, |a, b| a + b)
+    }
+
+    /// The kinds among `entries`, in [`FOOD_KINDS`] order.
+    fn kinds_of<'a>(entries: impl Iterator<Item = &'a Food> + Clone) -> Vec<String> {
+        FOOD_KINDS
+            .iter()
+            .filter(|(key, _, _)| {
+                entries
+                    .clone()
+                    .any(|f| f.kinds.iter().flatten().any(|k| k == key))
+            })
+            .map(|(key, _, _)| (*key).to_owned())
+            .collect()
+    }
+
+    /// Only known kinds, each once, in [`FOOD_KINDS`] order.
+    pub fn checked_kinds(kinds: &[String]) -> Vec<String> {
+        FOOD_KINDS
+            .iter()
+            .filter(|(key, _, _)| kinds.iter().any(|k| k == key))
+            .map(|(key, _, _)| (*key).to_owned())
+            .collect()
     }
 
     pub fn food_day(&self, date: &str) -> Res<FoodDay> {
@@ -497,80 +578,159 @@ impl Service {
             &[],
         )?;
         let first = today.saturating_sub(13.days());
+        let earlier = first.saturating_sub(14.days());
         let recent = Self::foods_where(
             &conn,
             "WHERE date BETWEEN ?1 AND ?2 ORDER BY date",
-            &[&first.to_string(), &today.to_string()],
+            &[&earlier.to_string(), &today.to_string()],
         )?;
-        let history = (0..14)
-            .map(|i| {
-                let date = first.saturating_add(i64::from(i).days()).to_string();
-                let of_day: Vec<Food> = recent.iter().filter(|f| f.date == date).cloned().collect();
-                (date, Self::total(&of_day))
+        let days = |from: Date| -> Vec<FoodHistoryDay> {
+            (0..14)
+                .map(|i| {
+                    let date = from.saturating_add(i64::from(i).days()).to_string();
+                    let of_day = recent.iter().filter(|f| f.date == date);
+                    FoodHistoryDay {
+                        logged: of_day.clone().next().is_some(),
+                        kinds: Self::kinds_of(of_day),
+                        date,
+                    }
+                })
+                .collect()
+        };
+        let (history, before) = (days(first), days(earlier));
+        let on = |days: &[FoodHistoryDay], key: &str| {
+            days.iter()
+                .filter(|d| d.kinds.iter().any(|k| k == key))
+                .count() as u32
+        };
+        let trends = FOOD_KINDS
+            .iter()
+            .map(|(key, _, _)| FoodTrend {
+                kind: (*key).to_owned(),
+                days: on(&history, key),
+                before: on(&before, key),
             })
+            .filter(|t| t.days + t.before > 0)
             .collect();
+        let unsorted = db(conn.query_row(
+            "SELECT COUNT(*) FROM foods WHERE kinds IS NULL",
+            [],
+            |r| r.get(0),
+        ))?;
         Ok(FoodDay {
             date: today.to_string(),
-            total: Self::total(&entries),
+            drinks: Self::drinks(&entries),
             entries,
             known,
+            logged_before: before.iter().filter(|d| d.logged).count() as u32,
             history,
+            trends,
+            unsorted,
         })
     }
 
     /// Add what was eaten, or save a changed entry.
+    ///
+    /// With `kinds` given they are the owner's own. Without, an entry keeps
+    /// the kinds it had while its name stays; otherwise it takes those of
+    /// the last sorted entry of the same name, or waits to be sorted.
     pub fn save_food(&self, mut food: Food) -> Res<Food> {
         food.date = day(&food.date)?.to_string();
         food.name = named(&food.name, "The food")?;
         food.meal = text(&food.meal, "The meal")?;
-        food.grams = amount(food.grams, "The amount", 20_000.0)?;
-        food.kcal = amount(food.kcal, "The calories", 20_000.0)?;
-        food.protein = amount(food.protein, "The protein", 2_000.0)?;
-        food.carbs = amount(food.carbs, "The carbs", 2_000.0)?;
-        food.fat = amount(food.fat, "The fat", 2_000.0)?;
         food.drinks = amount(food.drinks, "The drinks", 100.0)?;
         let conn = self.conn();
-        let values = params![
-            food.date,
-            food.meal,
-            food.name,
-            food.grams,
-            food.kcal,
-            food.protein,
-            food.carbs,
-            food.fat,
-            food.drinks
-        ];
-        if food.id.is_empty() {
-            db(conn.execute(
-                "INSERT INTO foods (date, meal, name, grams, kcal, protein, carbs, fat, drinks)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-                values,
-            ))?;
-            food.id = conn.last_insert_rowid().to_string();
-        } else {
-            let id = row_id(&food.id)?;
-            let changed = db(conn.execute(
-                "UPDATE foods SET date = ?1, meal = ?2, name = ?3, grams = ?4, kcal = ?5,
-                 protein = ?6, carbs = ?7, fat = ?8, drinks = ?9 WHERE id = ?10",
-                params![
-                    food.date,
-                    food.meal,
-                    food.name,
-                    food.grams,
-                    food.kcal,
-                    food.protein,
-                    food.carbs,
-                    food.fat,
-                    food.drinks,
-                    id
-                ],
-            ))?;
-            if changed == 0 {
-                return Err("That entry no longer exists.".into());
+        let id = (!food.id.is_empty())
+            .then(|| row_id(&food.id))
+            .transpose()?;
+        food.kinds = match food.kinds.take() {
+            Some(kinds) => Some(Self::checked_kinds(&kinds)),
+            None => {
+                let like = Self::foods_where(
+                    &conn,
+                    "WHERE name = ?1 COLLATE NOCASE AND kinds IS NOT NULL
+                     ORDER BY id = ?2 DESC, id DESC LIMIT 1",
+                    &[&food.name, &id.unwrap_or(-1)],
+                )?
+                .pop();
+                if let Some(like) = &like
+                    && food.id.is_empty()
+                    && food.drinks.is_none()
+                {
+                    food.drinks = like.drinks;
+                }
+                like.and_then(|l| l.kinds)
+            }
+        };
+        let kinds = food
+            .kinds
+            .as_ref()
+            .map(|k| serde_json::to_string(k).map_err(|e| e.to_string()))
+            .transpose()?;
+        match id {
+            None => {
+                db(conn.execute(
+                    "INSERT INTO foods (date, meal, name, drinks, kinds)
+                     VALUES (?1, ?2, ?3, ?4, ?5)",
+                    params![food.date, food.meal, food.name, food.drinks, kinds],
+                ))?;
+                food.id = conn.last_insert_rowid().to_string();
+            }
+            Some(id) => {
+                let changed = db(conn.execute(
+                    "UPDATE foods SET date = ?1, meal = ?2, name = ?3, drinks = ?4, kinds = ?5
+                     WHERE id = ?6",
+                    params![food.date, food.meal, food.name, food.drinks, kinds, id],
+                ))?;
+                if changed == 0 {
+                    return Err("That entry no longer exists.".into());
+                }
             }
         }
         Ok(food)
+    }
+
+    /// The names of entries not sorted yet, newest first, each once.
+    pub fn unsorted_foods(&self, limit: u32) -> Res<Vec<String>> {
+        let conn = self.conn();
+        let mut statement = db(conn.prepare(
+            "SELECT name FROM foods WHERE kinds IS NULL
+             GROUP BY name COLLATE NOCASE ORDER BY MAX(id) DESC LIMIT ?1",
+        ))?;
+        let rows = db(statement.query_map([limit], |r| r.get(0)))?;
+        db(rows.collect())
+    }
+
+    /// Sort every waiting entry called `name`: its kinds, and the alcohol
+    /// in it where the owner gave none. Entries sorted meanwhile are left.
+    pub fn sort_food(&self, name: &str, sorted: &food::Sorted) -> Res<()> {
+        let kinds = serde_json::to_string(&Self::checked_kinds(&sorted.kinds))
+            .map_err(|e| e.to_string())?;
+        db(self.conn().execute(
+            "UPDATE foods SET kinds = ?1, drinks = COALESCE(drinks, ?2)
+             WHERE name = ?3 COLLATE NOCASE AND kinds IS NULL",
+            params![kinds, sorted.drinks, name],
+        ))
+        .map(|_| ())
+    }
+
+    /// Sort the entries that wait (the newest [`food::BATCH`] names) with
+    /// one call of the model: `ask(model, prompt)` answers its text. How
+    /// many names were sorted.
+    pub fn sort_waiting_foods(&self, ask: impl FnOnce(&str, &str) -> Res<String>) -> Res<u32> {
+        let names = self.unsorted_foods(food::BATCH as u32)?;
+        if names.is_empty() {
+            return Ok(0);
+        }
+        let answer = ask(&self.settings()?.text_model, &food::prompt(&names))?;
+        let mut done = 0;
+        for (name, sorted) in names.iter().zip(food::parse(&answer, names.len())?) {
+            if let Some(sorted) = sorted {
+                self.sort_food(name, &sorted)?;
+                done += 1;
+            }
+        }
+        Ok(done)
     }
 
     pub fn delete_food(&self, id: &str) -> Res<()> {
@@ -947,17 +1107,12 @@ impl Service {
             streak += 1;
             week = week.saturating_sub(7.days());
         }
-        let food = Self::total(&Self::foods_where(
-            &conn,
-            "WHERE date = ?1",
-            &[&today.to_string()],
-        )?);
-        let drinks_week = Self::total(&Self::foods_where(
+        let eaten = Self::foods_where(&conn, "WHERE date = ?1", &[&today.to_string()])?;
+        let drinks_week = Self::drinks(&Self::foods_where(
             &conn,
             "WHERE date BETWEEN ?1 AND ?2",
             &[&this_week.to_string(), &today.to_string()],
-        )?)
-        .drinks;
+        )?);
         let weights: Vec<Measurement> = Self::measurements_in(&conn)?
             .into_iter()
             .filter(|m| m.kind.eq_ignore_ascii_case("weight") && m.date <= today.to_string())
@@ -991,11 +1146,11 @@ impl Service {
                 .contains(&(today.weekday().to_monday_one_offset() as u8)),
             streak_weeks: streak,
             weeks,
-            food,
+            food_entries: eaten.len() as u32,
+            food_kinds: Self::kinds_of(eaten.iter()),
+            drinks_today: Self::drinks(&eaten),
             drinks_week,
             drinks_limit: settings.drinks_limit,
-            kcal_target: settings.kcal_target,
-            protein_target: settings.protein_target,
             weight,
             weight_before,
             workout,

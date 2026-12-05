@@ -125,6 +125,32 @@ pub struct ExerciseDraft {
     pub exercise: Exercise,
 }
 
+/// The owner's answers to the gym questions, in their own words.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct SessionAnswers {
+    pub date: String,
+    /// What kind of session: "Pull", "Legs", or the owner's own word.
+    #[serde(default)]
+    pub kind: String,
+    /// What was done: "pull ups 3x8 with 40 kg help, then curls 3x12 at 12.5".
+    #[serde(default)]
+    pub did: String,
+    /// How it went.
+    #[serde(default)]
+    pub went: String,
+}
+
+/// The kinds of session offered before the owner's own.
+pub const SESSION_KINDS: [&str; 7] = [
+    "Push",
+    "Pull",
+    "Legs",
+    "Upper body",
+    "Lower body",
+    "Full body",
+    "Cardio",
+];
+
 /// An exercise the owner has done before, with what they did last time.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct KnownExercise {
@@ -155,43 +181,95 @@ pub struct Food {
     /// "Breakfast", "Lunch", "Dinner", "Snack", or the owner's own word.
     #[serde(default)]
     pub meal: String,
+    /// What it was, in the owner's words ("chicken curry with rice").
     pub name: String,
-    #[serde(default)]
-    pub grams: Option<f64>,
-    #[serde(default)]
-    pub kcal: Option<f64>,
-    #[serde(default)]
-    pub protein: Option<f64>,
-    #[serde(default)]
-    pub carbs: Option<f64>,
-    #[serde(default)]
-    pub fat: Option<f64>,
     /// Alcohol, in standard drinks (one is about 10 g of alcohol: a small
-    /// beer, a small glass of wine, a shot).
+    /// beer, a small glass of wine, a shot). Left empty, it is estimated
+    /// when the entry is sorted.
     #[serde(default)]
     pub drinks: Option<f64>,
+    /// The kinds of food in it, by [`FOOD_KINDS`] key. `None` until it is
+    /// sorted (by the model, or by the owner); empty when none apply
+    /// (water, coffee).
+    #[serde(default)]
+    pub kinds: Option<Vec<String>>,
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct Macros {
-    pub kcal: f64,
-    pub protein: f64,
-    pub carbs: f64,
-    pub fat: f64,
-    /// Standard drinks of alcohol.
-    #[serde(default)]
-    pub drinks: f64,
+/// The kinds of food an entry is sorted into: key, label, and the group it
+/// shows under ([`FOOD_GROUPS`]). An entry can be several at once.
+pub const FOOD_KINDS: [(&str, &str, &str); 19] = [
+    ("vegetables", "Vegetables", "plants"),
+    ("fruit", "Fruit", "plants"),
+    ("legumes", "Beans and lentils", "plants"),
+    ("nuts", "Nuts and seeds", "plants"),
+    ("fish", "Fish and seafood", "protein"),
+    ("poultry", "Poultry", "protein"),
+    ("red_meat", "Red meat", "protein"),
+    ("eggs", "Eggs", "protein"),
+    ("dairy", "Dairy", "protein"),
+    ("protein_supplement", "Protein shakes and bars", "protein"),
+    ("whole_grains", "Whole grains", "starches"),
+    ("refined_grains", "White bread, pasta and rice", "starches"),
+    ("potatoes", "Potatoes", "starches"),
+    ("sweets", "Sweets and desserts", "treats"),
+    ("fried", "Fried and fast food", "treats"),
+    ("snacks", "Salty snacks", "treats"),
+    ("processed_meat", "Processed meat", "treats"),
+    ("sugary_drinks", "Sugary drinks", "treats"),
+    ("alcohol", "Alcohol", "treats"),
+];
+
+/// The groups of [`FOOD_KINDS`], in the order shown: key, label.
+pub const FOOD_GROUPS: [(&str, &str); 4] = [
+    ("plants", "Plants"),
+    ("protein", "Protein"),
+    ("starches", "Starches"),
+    ("treats", "Treats and processed"),
+];
+
+/// The label of a [`FOOD_KINDS`] key (the key itself when unknown).
+pub fn food_kind_label(key: &str) -> &str {
+    FOOD_KINDS
+        .iter()
+        .find(|(k, _, _)| *k == key)
+        .map_or(key, |(_, label, _)| label)
+}
+
+/// How often one kind of food was eaten.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct FoodTrend {
+    /// A [`FOOD_KINDS`] key.
+    pub kind: String,
+    /// Days it was eaten on, of the last 14.
+    pub days: u32,
+    /// The same for the 14 days before those.
+    pub before: u32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct FoodDay {
     pub date: String,
     pub entries: Vec<Food>,
-    pub total: Macros,
+    /// Standard drinks of alcohol on the day.
+    pub drinks: f64,
     /// Foods eaten before, newest first, to log again with one tap.
     pub known: Vec<Food>,
-    /// Daily totals of the last 14 days, oldest first.
-    pub history: Vec<(String, Macros)>,
+    /// The last 14 days, oldest first: the kinds eaten on each, and whether
+    /// anything was logged at all.
+    pub history: Vec<FoodHistoryDay>,
+    /// Days with anything logged in the 14 days before `history`.
+    pub logged_before: u32,
+    /// Every kind eaten in the last 28 days, in [`FOOD_KINDS`] order.
+    pub trends: Vec<FoodTrend>,
+    /// Entries (of any day) still waiting to be sorted.
+    pub unsorted: u32,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct FoodHistoryDay {
+    pub date: String,
+    pub logged: bool,
+    pub kinds: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -305,8 +383,6 @@ pub struct Settings {
     pub sessions_per_week: u32,
     /// Planned gym days, 1 = Monday … 7 = Sunday. Empty: any day.
     pub gym_days: Vec<u8>,
-    pub kcal_target: Option<f64>,
-    pub protein_target: Option<f64>,
     /// The most standard drinks of alcohol a week.
     #[serde(default)]
     pub drinks_limit: Option<f64>,
@@ -317,6 +393,14 @@ pub struct Settings {
     pub reminder_hour: u8,
     /// The Mistral model that reads scan sheets.
     pub scan_model: String,
+    /// The Mistral model that reads what the owner types: it sorts food
+    /// into kinds and turns a described gym session into exercises.
+    #[serde(default = "default_text_model")]
+    pub text_model: String,
+}
+
+fn default_text_model() -> String {
+    "mistral-small-latest".into()
 }
 
 impl Default for Settings {
@@ -325,13 +409,12 @@ impl Default for Settings {
             timezone: "Europe/Amsterdam".into(),
             sessions_per_week: 3,
             gym_days: Vec::new(),
-            kcal_target: None,
-            protein_target: None,
             drinks_limit: None,
             reminder: true,
             reminder_after_days: 2,
             reminder_hour: 17,
             scan_model: "mistral-small-latest".into(),
+            text_model: default_text_model(),
         }
     }
 }
@@ -394,13 +477,16 @@ pub struct Today {
     pub streak_weeks: u32,
     /// The last 12 weeks, oldest first; the last is this week.
     pub weeks: Vec<Week>,
-    pub food: Macros,
+    /// Entries of food and drink logged today.
+    pub food_entries: u32,
+    /// The kinds of food eaten today, in [`FOOD_KINDS`] order.
+    pub food_kinds: Vec<String>,
+    /// Standard drinks of alcohol today.
+    pub drinks_today: f64,
     /// Standard drinks of alcohol since Monday, today included.
     pub drinks_week: f64,
     /// The most drinks a week the owner allows themself.
     pub drinks_limit: Option<f64>,
-    pub kcal_target: Option<f64>,
-    pub protein_target: Option<f64>,
     pub weight: Option<Measurement>,
     /// The weight about four weeks before `weight`.
     pub weight_before: Option<Measurement>,
