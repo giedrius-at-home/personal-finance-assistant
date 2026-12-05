@@ -962,7 +962,7 @@ fn Updates() -> impl IntoView {
                         <p class=MUTED>
                             "Updates come from this app's GitHub releases. Paste a fine-grained GitHub token with read-only "
                             <em>"Contents"</em>
-                            " access to the personal-finance-assistant repository. It is kept privately on this Mac."
+                            " access to the this-is-giedrius repository. It is kept privately on this Mac."
                         </p>
                         <form class=SECRET_FORM on:submit=save_token>
                             <input

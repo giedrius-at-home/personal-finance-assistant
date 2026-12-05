@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # On the server: build the server and the UI from its own copy of the repo
-# (~/finance.git, pushed to over Tailscale: `git push oracle main`, or
+# (~/this-is-giedrius.git, pushed to over Tailscale: `git push oracle main`, or
 # pulled from GitHub once `gh auth login` was done here) and
 # restart the service. No Docker and no build on the Mac. Run as `dev`, who
 # may run only /usr/local/sbin/finance-deploy as root.
-# usage: ~/finance/app/server/deploy/deploy-here.sh [branch, default main]
+# usage: ~/this-is-giedrius/app/server/deploy/deploy-here.sh [branch, default main]
 set -euo pipefail
 
 branch="${1:-main}"
 export PATH="$HOME/.cargo/bin:$PATH"
 TRUNK=0.22.1
 
-[ -d ~/finance ] || git clone -q ~/finance.git ~/finance
-cd ~/finance
+[ -d ~/this-is-giedrius ] || git clone -q ~/this-is-giedrius.git ~/this-is-giedrius
+cd ~/this-is-giedrius
 git fetch -q origin && git checkout -q -B "$branch" "origin/$branch"
 rustup show active-toolchain >/dev/null   # installs rust-toolchain.toml's toolchain and wasm target
 

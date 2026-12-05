@@ -41,7 +41,7 @@ no Docker, and with old data compressed and kept on Google Drive.
 
 ## 4. Repository
 
-This repo (`giedrius-at-home/personal-finance-assistant`) is reused. Its old
+This repo (`giedrius-at-home/this-is-giedrius`, then `personal-finance-assistant`) is reused. Its old
 Python/Firefly contents are removed on the `rust-rewrite` branch; history is
 kept. The current Python gateway source of truth is
 `personal-site/services/finance`, used as reference and for test fixtures.

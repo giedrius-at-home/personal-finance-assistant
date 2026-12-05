@@ -26,7 +26,8 @@ pub const SCHEMA_VERSION: &str = "2026-09-v1";
 pub const MAX_PUBLIC_NAME_LENGTH: usize = 80;
 pub const MAX_RESEARCH_BYTES: usize = 256 * 1024;
 pub const MAX_REDIRECTS: usize = 2;
-pub const USER_AGENT: &str = "personal-finance-assistant/0.1 (https://github.com/giedrius-at-home/personal-finance-assistant)";
+pub const USER_AGENT: &str =
+    "this-is-giedrius/0.1 (https://github.com/giedrius-at-home/this-is-giedrius)";
 /// How long a cited document stays fresh.
 pub const TTL: SignedDuration = SignedDuration::from_hours(24);
 

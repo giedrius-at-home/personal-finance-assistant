@@ -60,7 +60,7 @@ jobs:
   deploy:
     # Every push to main that passes both jobs goes live on this server.
     # Never for pull requests. Builds in the runner's workspace (not dev's
-    # ~/finance checkout, which may hold other work), stages the build in
+    # ~/this-is-giedrius checkout, which may hold other work), stages the build in
     # /home/dev/deploy and runs dev's one root command, finance-deploy,
     # which installs it, restarts the service and rolls back if it does not
     # stay up (app/server/README.md).
