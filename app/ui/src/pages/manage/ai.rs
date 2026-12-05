@@ -3,10 +3,10 @@
 //! TypeSafe "Jev"), research and automatic approval. Keys go to the secret
 //! store and never come back.
 
-use finance_types::ai::{AiSettings, AiStatus, Classifier};
 use leptos::html::Input as InputElement;
 use leptos::prelude::*;
 use serde::Serialize;
+use this_is_giedrius_types::ai::{AiSettings, AiStatus, Classifier};
 
 use super::ui::{ERROR, FEEDBACK, Ops};
 use crate::api::{NoArgs, load};
@@ -130,7 +130,7 @@ pub fn AiSuggestions() -> impl IntoView {
         ops.run(
             "suggest_categories",
             NoArgs {},
-            move |p: finance_types::ai::SuggestionPass| {
+            move |p: this_is_giedrius_types::ai::SuggestionPass| {
                 ops.notice.set(format!(
                     "Suggested categories for {} transaction{}{}.",
                     p.suggested,

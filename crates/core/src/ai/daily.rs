@@ -5,10 +5,12 @@
 
 use std::collections::{HashMap, HashSet};
 
-use finance_types::gateway::{DailyReviewEntry, DailyReviewPolicy};
-use finance_types::report::review::{CategorisationMethod, CategoryProposal, ProposalStatus};
 use jiff::SignedDuration;
 use jiff::tz::TimeZone;
+use this_is_giedrius_types::gateway::{DailyReviewEntry, DailyReviewPolicy};
+use this_is_giedrius_types::report::review::{
+    CategorisationMethod, CategoryProposal, ProposalStatus,
+};
 
 use super::text::{has_merchant_description, normalize_merchant};
 use crate::model::{Kind, Tx};

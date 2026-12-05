@@ -1,4 +1,4 @@
-//! Report section types for `finance_core::plans`.
+//! Report section types for `this_is_giedrius_core::plans`.
 
 use serde::{Deserialize, Serialize};
 

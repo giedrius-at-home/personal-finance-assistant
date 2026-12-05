@@ -14,13 +14,13 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use finance_core::daily::SeriesForecaster;
-use finance_core::forecast_model::ForecastModel;
-use finance_core::service::Service;
-use finance_timesfm::{CheckpointFile, FILES, NAME, TimesFm};
-use finance_types::ForecastModelStatus;
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Emitter, Manager, State};
+use this_is_giedrius_core::daily::SeriesForecaster;
+use this_is_giedrius_core::forecast_model::ForecastModel;
+use this_is_giedrius_core::service::Service;
+use this_is_giedrius_timesfm::{CheckpointFile, FILES, NAME, TimesFm};
+use this_is_giedrius_types::ForecastModelStatus;
 
 /// Event: the model's status changed (download progress, a run ended).
 pub const CHANGED: &str = "forecast-model";
@@ -52,7 +52,7 @@ impl Model {
 
 /// `~/Library/Application Support/Finance/models/timesfm-3.0`.
 fn app_dir() -> Option<PathBuf> {
-    finance_storage::data_dir()
+    this_is_giedrius_storage::data_dir()
         .ok()
         .map(|d| d.join("models").join("timesfm-3.0"))
 }
@@ -60,11 +60,11 @@ fn app_dir() -> Option<PathBuf> {
 /// The weights and where they were found: the app's folder first, else the
 /// Hugging Face cache.
 fn locate() -> Option<(PathBuf, &'static str)> {
-    if let Some(dir) = app_dir().filter(|d| finance_timesfm::is_complete(d)) {
+    if let Some(dir) = app_dir().filter(|d| this_is_giedrius_timesfm::is_complete(d)) {
         return Some((dir, "app"));
     }
-    finance_timesfm::hub_cache()
-        .and_then(|hub| finance_timesfm::hub_snapshot(&hub))
+    this_is_giedrius_timesfm::hub_cache()
+        .and_then(|hub| this_is_giedrius_timesfm::hub_snapshot(&hub))
         .map(|dir| (dir, "huggingface"))
 }
 

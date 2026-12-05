@@ -1,5 +1,5 @@
 [package]
-name = "finance-types"
+name = "this-is-giedrius-types"
 description = "Domain types shared by the core, storage, Tauri commands and the Leptos UI."
 version.workspace = true
 edition.workspace = true

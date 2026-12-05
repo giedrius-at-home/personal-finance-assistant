@@ -7,15 +7,15 @@
 //! [`Notifier`], and the outcome it reports is recorded exactly as the Python
 //! dispatcher recorded it.
 
-use finance_types::gateway::{OwnerSettings, SavingsGoal};
-use finance_types::report::Currency;
-use finance_types::report::reporting::{AlertSeverity, GoalEvaluation};
 use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp};
 use rusqlite::{Connection, OptionalExtension, params};
 use rust_decimal::Decimal;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
+use this_is_giedrius_types::gateway::{OwnerSettings, SavingsGoal};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::reporting::{AlertSeverity, GoalEvaluation};
 
 use crate::goals::evaluate_goal;
 use crate::load::parse_instant;
@@ -405,7 +405,7 @@ pub const BUDGET_LINE_HEADS_UP: Decimal = Decimal::from_parts(8, 0, 0, false, 1)
 /// all spent. The evidence holds only the line, month and severity, so a
 /// line notifies once per level per month, whatever is spent after.
 pub fn budget_line_candidates(
-    budgets: &[finance_types::report::budget::MonthlyBudget],
+    budgets: &[this_is_giedrius_types::report::budget::MonthlyBudget],
     current_month: &str,
     evaluated_at: Timestamp,
     policy: &AlertPolicy,

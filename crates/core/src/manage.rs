@@ -3,9 +3,11 @@
 
 use std::collections::{HashMap, HashSet};
 
-use finance_storage::Store;
-use finance_types::manage::{BankAccount, BanksReport, ImportRun, ManageWorkspace, ManagedAccount};
 use rusqlite::{Connection, OptionalExtension};
+use this_is_giedrius_storage::Store;
+use this_is_giedrius_types::manage::{
+    BankAccount, BanksReport, ImportRun, ManageWorkspace, ManagedAccount,
+};
 
 use crate::writes::csv_import::{self, Target};
 use crate::writes::settings;

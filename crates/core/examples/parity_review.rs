@@ -1,16 +1,16 @@
 //! Development check: print the review inbox, the daily review and a few
 //! transaction searches as JSON, keyed like the Python golden report.
 
-use finance_core::{Ctx, Snapshot, review};
-use finance_storage::Store;
-use finance_types::report::review::TransactionSearchQuery;
 use serde_json::json;
+use this_is_giedrius_core::{Ctx, Snapshot, review};
+use this_is_giedrius_storage::Store;
+use this_is_giedrius_types::report::review::TransactionSearchQuery;
 
 fn main() -> anyhow::Result<()> {
     let path = std::env::args()
         .nth(1)
         .map(Into::into)
-        .unwrap_or(finance_storage::default_db_path()?);
+        .unwrap_or(this_is_giedrius_storage::default_db_path()?);
     let store = Store::open_read_only(&path)?;
     let started = std::time::Instant::now();
     let snap = Snapshot::load(&store)?;

@@ -2,11 +2,11 @@
 //! method, countries, tags, bulk payment and notes, prefilled from the
 //! suggestions (personal-site `transaction-details.tsx`).
 
-use finance_types::gateway::{OwnerDetails, OwnerTag, SavedDetails};
-use finance_types::report::review::{DetailsSave, ReviewItem};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde::Serialize;
+use this_is_giedrius_types::gateway::{OwnerDetails, OwnerTag, SavedDetails};
+use this_is_giedrius_types::report::review::{DetailsSave, ReviewItem};
 use wasm_bindgen::JsValue;
 
 use super::{Choice, clean_error, options};

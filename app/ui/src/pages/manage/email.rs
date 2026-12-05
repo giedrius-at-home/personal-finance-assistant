@@ -2,10 +2,10 @@
 //! service sent (its `PFA_SPENDING_EMAIL_*` and `PFA_SMTP_*` settings), with
 //! the SMTP password kept in the secret store and a "Send test" button.
 
-use finance_types::notify::{EmailSettings, EmailStatus, SmtpSecurity};
 use leptos::html::Input as InputElement;
 use leptos::prelude::*;
 use serde::Serialize;
+use this_is_giedrius_types::notify::{EmailSettings, EmailStatus, SmtpSecurity};
 
 use super::ui::{FIELDSET, Messages, Ops, local_date};
 use crate::api::{NoArgs, load};

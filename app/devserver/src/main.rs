@@ -1,7 +1,7 @@
 //! Development only. Serves `app/ui/dist` and `POST /invoke/<command>` on
 //! 127.0.0.1 so the UI can be exercised in a browser against the real local
 //! database. Never shipped in the app bundle. The command table is the
-//! server's (`finance_server::commands`); bank sync, email and updates are
+//! server's (`this_is_giedrius_server::commands`); bank sync, email and updates are
 //! refused here.
 
 use std::net::{TcpListener, TcpStream};
@@ -10,15 +10,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Result;
-use finance_core::service::Service;
-use finance_server::commands::{self, ok};
-use finance_server::http::{self, respond};
-use finance_server::move_commands;
 use serde_json::Value;
+use this_is_giedrius_core::service::Service;
+use this_is_giedrius_server::commands::{self, ok};
+use this_is_giedrius_server::http::{self, respond};
+use this_is_giedrius_server::move_commands;
 
 /// One AI runner for the server's lifetime, without secret store access.
-static ASSISTANT: std::sync::LazyLock<finance_ai::Assistant> =
-    std::sync::LazyLock::new(|| finance_ai::Assistant::new(false));
+static ASSISTANT: std::sync::LazyLock<this_is_giedrius_ai::Assistant> =
+    std::sync::LazyLock::new(|| this_is_giedrius_ai::Assistant::new(false));
 
 fn main() -> Result<()> {
     let dist = PathBuf::from(
@@ -30,7 +30,7 @@ fn main() -> Result<()> {
     // DEV_DB points at a copy of the data, e.g. the parity golden.
     let db = std::env::var_os("DEV_DB")
         .map(PathBuf::from)
-        .unwrap_or(finance_storage::default_db_path()?);
+        .unwrap_or(this_is_giedrius_storage::default_db_path()?);
     let store = Arc::new(Service::new(db));
     let dist = Arc::new(dist);
     let listener = TcpListener::bind(format!("127.0.0.1:{port}"))?;
@@ -112,13 +112,13 @@ fn run(service: &Service, cmd: &str, args: Value) -> Result<Value, String> {
         // Updates only exist in the app; show a plausible state for layout checks.
         "update_status" => {
             let available = std::env::var("DEV_FAKE_UPDATE").ok().map(|version| {
-                finance_types::AvailableUpdate {
+                this_is_giedrius_types::AvailableUpdate {
                     version,
                     notes: Some("Faster search and a calmer chart.".into()),
                     date: Some("2026-10-26".into()),
                 }
             });
-            serde_json::to_value(finance_types::UpdateStatus {
+            serde_json::to_value(this_is_giedrius_types::UpdateStatus {
                 current_version: "0.1.0".into(),
                 token_set: available.is_some(),
                 last_checked: Some("2026-10-26 21:00".into()),
@@ -128,11 +128,13 @@ fn run(service: &Service, cmd: &str, args: Value) -> Result<Value, String> {
             .map_err(|e| e.to_string())
         }
         // The forecast model only exists in the app.
-        "forecast_model_status" => serde_json::to_value(finance_types::ForecastModelStatus {
-            download_bytes: 1_322_900_097,
-            ..Default::default()
-        })
-        .map_err(|e| e.to_string()),
+        "forecast_model_status" => {
+            serde_json::to_value(this_is_giedrius_types::ForecastModelStatus {
+                download_bytes: 1_322_900_097,
+                ..Default::default()
+            })
+            .map_err(|e| e.to_string())
+        }
         // The secret store belongs to the app; here the Banks screen shows the
         // stored runs only and syncs are refused.
         "bank_sync_status" => ok(service.bank_sync_report(Default::default())),

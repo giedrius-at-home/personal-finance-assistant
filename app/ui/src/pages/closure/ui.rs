@@ -3,13 +3,13 @@
 
 use std::cell::Cell;
 
-use finance_types::report::Currency;
-use finance_types::report::closure::{
-    AccountRoleDraft, ClosureAction, ClosureView, UnclassifiedAccounts,
-};
 use leptos::prelude::*;
 use rust_decimal::Decimal;
 use serde::Serialize;
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::closure::{
+    AccountRoleDraft, ClosureAction, ClosureView, UnclassifiedAccounts,
+};
 use wasm_bindgen::JsValue;
 
 use crate::api::{NoArgs, invoke};

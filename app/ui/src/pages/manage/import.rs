@@ -1,12 +1,14 @@
 //! Manage → Import: bank CSV preview and confirmed import (personal-site
 //! `owner-operations.tsx`, "CSV import").
 
-use finance_types::manage::{CsvCommit, CsvCommitResult, CsvPreview, CsvUpload, ManageWorkspace};
-use finance_types::report::Currency;
 use leptos::html::Input;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde::Serialize;
+use this_is_giedrius_types::manage::{
+    CsvCommit, CsvCommitResult, CsvPreview, CsvUpload, ManageWorkspace,
+};
+use this_is_giedrius_types::report::Currency;
 use wasm_bindgen::prelude::*;
 
 use super::ui::{

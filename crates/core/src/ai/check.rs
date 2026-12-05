@@ -3,12 +3,12 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use finance_types::report::review::{
+use rust_decimal::Decimal;
+use serde_json::Value;
+use this_is_giedrius_types::report::review::{
     CategorisationMethod, CategoryCheck, CategoryProposal, CheckStatus, CountrySuggestions,
     ExtraSuggestions,
 };
-use rust_decimal::Decimal;
-use serde_json::Value;
 
 use super::categorise::{COUNTRY_PROMPT, DETAILS_PROMPT};
 use super::extract::{self, fold};
@@ -342,9 +342,9 @@ mod tests {
     use crate::ai::BackendError;
     use crate::ai::history::tests::tx;
     use crate::text::CountryEvidence;
-    use finance_types::report::review::{ProposalSource, ProposalStatus};
     use std::cell::RefCell;
     use std::str::FromStr;
+    use this_is_giedrius_types::report::review::{ProposalSource, ProposalStatus};
 
     fn proposal(method: CategorisationMethod) -> CategoryProposal {
         let model = method == CategorisationMethod::Model;

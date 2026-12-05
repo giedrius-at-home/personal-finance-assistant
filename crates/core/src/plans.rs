@@ -2,13 +2,13 @@
 
 use std::collections::{HashMap, HashSet};
 
-use finance_types::gateway::{Direction, OwnerSettings, PlannedPayment};
-use finance_types::report::plans::{PlanMatchCandidate, PlanStatus, PlannedPaymentView};
-use finance_types::report::{Currency, UnitMoney};
 use jiff::Zoned;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{Direction, OwnerSettings, PlannedPayment};
+use this_is_giedrius_types::report::plans::{PlanMatchCandidate, PlanStatus, PlannedPaymentView};
+use this_is_giedrius_types::report::{Currency, UnitMoney};
 
 use crate::Ctx;
 use crate::closure::day_of;

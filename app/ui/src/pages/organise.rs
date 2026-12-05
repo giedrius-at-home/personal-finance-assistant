@@ -4,13 +4,13 @@
 //! (`category-consolidation.tsx`), which the site shows in the transaction
 //! inbox.
 
-use finance_types::gateway::GroupMapping;
-use finance_types::report::catalog::BulkPaymentSummary;
-use finance_types::report::{Currency, Dashboard};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use rust_decimal::Decimal;
 use serde::Serialize;
+use this_is_giedrius_types::gateway::GroupMapping;
+use this_is_giedrius_types::report::catalog::BulkPaymentSummary;
+use this_is_giedrius_types::report::{Currency, Dashboard};
 
 use crate::api::invoke;
 use crate::ds::patterns::{
@@ -462,8 +462,11 @@ fn GroupRow(mapping: GroupMapping, options: Memo<Vec<String>>) -> impl IntoView 
             category: category_for_suggest.get_value(),
         };
         spawn_local(async move {
-            match invoke::<finance_types::ai::GroupSuggestion>("suggest_spending_group", &args)
-                .await
+            match invoke::<this_is_giedrius_types::ai::GroupSuggestion>(
+                "suggest_spending_group",
+                &args,
+            )
+            .await
             {
                 Ok(body) => {
                     let mut groups: Vec<String> =

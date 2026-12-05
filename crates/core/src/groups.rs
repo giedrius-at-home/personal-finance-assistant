@@ -2,13 +2,13 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-use finance_types::gateway::{GroupMapping, SavedDetails, SubscriptionCategoryRule};
-use finance_types::report::Currency;
-use finance_types::report::reporting::{
-    CurrencySpending, GroupSpending, MonthlySpending, StoreSpending,
-};
 use jiff::Zoned;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{GroupMapping, SavedDetails, SubscriptionCategoryRule};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::reporting::{
+    CurrencySpending, GroupSpending, MonthlySpending, StoreSpending,
+};
 
 use crate::load::Bill;
 use crate::model::{Kind, Tx};

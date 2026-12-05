@@ -18,16 +18,16 @@
 
 use std::collections::{HashMap, HashSet};
 
-use finance_types::gateway::{BudgetGroup, BudgetPlan, Direction, GroupMapping};
-use finance_types::report::Currency;
-use finance_types::report::outlook::{
-    BehaviorDeduction, ForecastMonth, SavingsOutlook, ThreeDaySignal, UnplannedMonth,
-};
-use finance_types::report::plans::{PlanStatus, PlannedPaymentView};
-use finance_types::report::subscriptions::SubscriptionReport;
 use jiff::civil::Date;
 use jiff::{Timestamp, ToSpan, Zoned};
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{BudgetGroup, BudgetPlan, Direction, GroupMapping};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::outlook::{
+    BehaviorDeduction, ForecastMonth, SavingsOutlook, ThreeDaySignal, UnplannedMonth,
+};
+use this_is_giedrius_types::report::plans::{PlanStatus, PlannedPaymentView};
+use this_is_giedrius_types::report::subscriptions::SubscriptionReport;
 
 use crate::budget::{budget_owner, plan_for};
 use crate::daily::SeriesForecaster;
@@ -1234,8 +1234,8 @@ pub(crate) mod np {
 mod tests {
     use super::*;
     use crate::budget::default_budget;
-    use finance_types::report::UnitMoney;
     use jiff::civil::date;
+    use this_is_giedrius_types::report::UnitMoney;
 
     fn now() -> Zoned {
         "2026-09-28T14:00:00+02:00[Europe/Amsterdam]"

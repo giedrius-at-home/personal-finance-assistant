@@ -1,7 +1,7 @@
 use super::*;
 use crate::writes::fixture::db;
-use finance_types::gateway::OwnerTag;
 use serde_json::json;
+use this_is_giedrius_types::gateway::OwnerTag;
 
 fn change(id: &str, expected: Option<&str>, category: &str) -> CategoryChange {
     CategoryChange {

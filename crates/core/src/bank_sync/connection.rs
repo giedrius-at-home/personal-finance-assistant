@@ -5,10 +5,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use finance_types::bank::SyncStatus;
 use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use this_is_giedrius_types::bank::SyncStatus;
 
 /// An owner-verified binding of one bank account to its ledger account, for
 /// banks that disclose no IBAN after consent. It holds only for the exact

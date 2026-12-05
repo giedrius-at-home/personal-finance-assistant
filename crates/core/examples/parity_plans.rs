@@ -5,22 +5,22 @@
 //!
 //! usage: parity_plans DB [NOW, default 2026-10-26T21:00:00+01:00[Europe/Amsterdam]]
 
-use finance_core::Ctx;
-use finance_core::Snapshot;
-use finance_core::plans::planned_payment_views;
-use finance_core::subscriptions::{
-    BillWindow, budget_calendar_offset, linked_payment_dates, schedule_dates, subscription_report,
-};
-use finance_storage::Store;
 use jiff::civil::Date;
 use jiff::{Timestamp, Zoned};
+use this_is_giedrius_core::Ctx;
+use this_is_giedrius_core::Snapshot;
+use this_is_giedrius_core::plans::planned_payment_views;
+use this_is_giedrius_core::subscriptions::{
+    BillWindow, budget_calendar_offset, linked_payment_dates, schedule_dates, subscription_report,
+};
+use this_is_giedrius_storage::Store;
 
 fn main() -> anyhow::Result<()> {
     let mut args = std::env::args().skip(1);
     let path = args
         .next()
         .map(Into::into)
-        .unwrap_or(finance_storage::default_db_path()?);
+        .unwrap_or(this_is_giedrius_storage::default_db_path()?);
     let store = Store::open_read_only(&path)?;
     let snap = Snapshot::load(&store)?;
     let now: Zoned = args

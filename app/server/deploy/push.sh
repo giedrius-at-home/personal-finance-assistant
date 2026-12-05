@@ -12,7 +12,7 @@ rm -rf "$out" && mkdir -p "$out"
 
 docker run --rm -v "$root":/src:ro -v "$out":/out -v finance-target:/target \
   -v finance-cargo:/usr/local/cargo/registry -e CARGO_TARGET_DIR=/target -w /src \
-  rust:1-bookworm bash -c 'cargo build --release --locked -p finance-server && cp /target/release/finance-server /out/'
+  rust:1-bookworm bash -c 'cargo build --release --locked -p this-is-giedrius-server && cp /target/release/finance-server /out/'
 (cd "$root/app/ui" && trunk build --release --dist "$out/ui")
 
 scp "$out/finance-server" "$host":/tmp/finance-server

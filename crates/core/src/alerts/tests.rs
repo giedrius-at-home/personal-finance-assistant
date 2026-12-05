@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 
-use finance_types::report::UnitMoney;
 use serde_json::Value;
+use this_is_giedrius_types::report::UnitMoney;
 
 use super::*;
 
@@ -240,7 +240,7 @@ fn a_budget_line_alerts_once_at_eighty_percent_and_again_when_over() {
     use std::collections::HashSet;
     let now = crate::budget::tests::now();
     let plan = default_budget(jiff::civil::date(2026, 9, 1), &Currency::eur());
-    let mappings = vec![finance_types::gateway::GroupMapping {
+    let mappings = vec![this_is_giedrius_types::gateway::GroupMapping {
         category: "Jumbo".into(),
         group: Some("Groceries".into()),
         revision: 1,

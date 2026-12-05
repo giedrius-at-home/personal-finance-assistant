@@ -1,9 +1,9 @@
 //! The three-month savings outlook (`savings-outlook.tsx`).
 
-use finance_types::report::outlook::{SavingsOutlook, ThreeDaySignal};
-use finance_types::report::{Currency, Dashboard};
 use leptos::prelude::*;
 use rust_decimal::{Decimal, RoundingStrategy};
+use this_is_giedrius_types::report::outlook::{SavingsOutlook, ThreeDaySignal};
+use this_is_giedrius_types::report::{Currency, Dashboard};
 
 use crate::ds::charts::{LineChart, Series, fmt, series_color};
 use crate::ds::patterns::{

@@ -1,10 +1,10 @@
 //! "Research an unfamiliar merchant" (personal-site `MerchantResearch.tsx`)
 //! and "Request local category suggestions" (`FinancePanel.tsx`).
 
-use finance_types::ai::{MerchantResearchResult, SuggestionPass};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde::Serialize;
+use this_is_giedrius_types::ai::{MerchantResearchResult, SuggestionPass};
 
 use crate::api::{NoArgs, invoke};
 use crate::ds::patterns::{ACTION_BAR, ERROR_LINE, MUTED};
@@ -65,7 +65,7 @@ pub fn MerchantResearch(#[prop(into)] id: String) -> impl IntoView {
                     .likely_business_type
                     .clone()
                     .unwrap_or_else(|| {
-                        use finance_types::ai::ResearchStatus as S;
+                        use this_is_giedrius_types::ai::ResearchStatus as S;
                         match r.research.status {
                             S::Live => "live",
                             S::FreshCache => "fresh cache",

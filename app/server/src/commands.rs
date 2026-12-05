@@ -3,20 +3,20 @@
 //! the app or the server (bank sync, email, updates, the forecast model)
 //! are each caller's own.
 
-use finance_ai::Assistant;
-use finance_core::service::Service;
-use finance_types::report::review::TransactionSearchQuery;
 use serde::Deserialize;
 use serde_json::Value;
+use this_is_giedrius_ai::Assistant;
+use this_is_giedrius_core::service::Service;
+use this_is_giedrius_types::report::review::TransactionSearchQuery;
 
 #[derive(Deserialize)]
 struct PlanArgs {
-    plan: finance_types::gateway::BudgetPlan,
+    plan: this_is_giedrius_types::gateway::BudgetPlan,
 }
 
 #[derive(Deserialize)]
 struct PlannedPaymentArgs {
-    request: finance_types::gateway::PlannedPaymentRequest,
+    request: this_is_giedrius_types::gateway::PlannedPaymentRequest,
 }
 
 #[derive(Deserialize)]
@@ -31,12 +31,12 @@ struct MonthArgs {
 
 #[derive(Deserialize)]
 struct ClosureActionArgs {
-    action: finance_types::report::closure::ClosureAction,
+    action: this_is_giedrius_types::report::closure::ClosureAction,
 }
 
 #[derive(Deserialize)]
 struct WishDraftArgs {
-    draft: finance_types::gateway::WishDraft,
+    draft: this_is_giedrius_types::gateway::WishDraft,
 }
 
 #[derive(Deserialize)]
@@ -74,7 +74,7 @@ struct EventDatesArgs {
 struct EventTransactionArgs {
     wish_id: String,
     transaction_id: String,
-    pick: finance_types::gateway::EventPick,
+    pick: this_is_giedrius_types::gateway::EventPick,
 }
 
 #[derive(Deserialize)]
@@ -86,7 +86,7 @@ struct WishMustArgs {
 #[derive(Deserialize)]
 struct WishBoughtArgs {
     wish_id: String,
-    purchase: finance_types::gateway::WishPurchase,
+    purchase: this_is_giedrius_types::gateway::WishPurchase,
 }
 
 #[derive(Deserialize)]
@@ -98,17 +98,17 @@ struct WishStartArgs {
 
 #[derive(Deserialize)]
 struct WishSettingsArgs {
-    settings: finance_types::gateway::WishSettings,
+    settings: this_is_giedrius_types::gateway::WishSettings,
 }
 
 #[derive(Deserialize)]
 struct UiLayoutArgs {
-    layout: finance_types::ui::UiLayout,
+    layout: this_is_giedrius_types::ui::UiLayout,
 }
 
 #[derive(Deserialize)]
 struct RoleArgs {
-    role: finance_types::report::closure::AccountRoleDraft,
+    role: this_is_giedrius_types::report::closure::AccountRoleDraft,
 }
 
 #[derive(Deserialize)]

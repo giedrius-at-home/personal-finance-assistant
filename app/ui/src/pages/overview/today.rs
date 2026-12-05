@@ -2,9 +2,9 @@
 //! and which purchases could have been skipped, with what to do instead.
 //! The same summary reaches the phone in the evening.
 
-use finance_types::notify::DaySummary;
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::notify::DaySummary;
 
 use crate::api::{NoArgs, load};
 use crate::ds::patterns::{HINT, MUTED, STATUS_NOTE};

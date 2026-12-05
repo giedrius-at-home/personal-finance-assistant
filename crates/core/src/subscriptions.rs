@@ -8,14 +8,14 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use finance_types::gateway::{CardSettings, SubscriptionCategoryRule};
-use finance_types::report::subscriptions::{
-    BillLinkCandidate, ScheduledBillPayment, SubscriptionReport, SubscriptionRow,
-};
-use finance_types::report::{Currency, UnitMoney};
 use jiff::civil::Date;
 use jiff::{Span, Timestamp, ToSpan, Zoned};
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{CardSettings, SubscriptionCategoryRule};
+use this_is_giedrius_types::report::subscriptions::{
+    BillLinkCandidate, ScheduledBillPayment, SubscriptionReport, SubscriptionRow,
+};
+use this_is_giedrius_types::report::{Currency, UnitMoney};
 
 use crate::load::Bill;
 use crate::model::{Kind, Tx};

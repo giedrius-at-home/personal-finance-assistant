@@ -8,17 +8,17 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use finance_types::gateway::{
-    BILL_FREQUENCIES, BillCreateRequest, BillEditRequest, BillMatchRequest, BillRef, BillSaved,
-    SubscriptionCategoriesRequest, SubscriptionCategoryRule,
-};
-use finance_types::report::subscriptions::{
-    BillLinkCandidate, SubscriptionReport, SubscriptionRow,
-};
 use jiff::Zoned;
 use jiff::civil::Date;
 use rusqlite::{OptionalExtension, params};
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{
+    BILL_FREQUENCIES, BillCreateRequest, BillEditRequest, BillMatchRequest, BillRef, BillSaved,
+    SubscriptionCategoriesRequest, SubscriptionCategoryRule,
+};
+use this_is_giedrius_types::report::subscriptions::{
+    BillLinkCandidate, SubscriptionReport, SubscriptionRow,
+};
 
 use super::{Writer, invalid};
 use crate::model::{Kind, Tx};
@@ -463,8 +463,8 @@ pub fn link_bill_payment(
 mod tests {
     use std::path::Path;
 
-    use finance_storage::Store;
-    use finance_types::report::Currency;
+    use this_is_giedrius_storage::Store;
+    use this_is_giedrius_types::report::Currency;
 
     use super::*;
     use crate::reporting::tests::tx;

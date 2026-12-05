@@ -12,14 +12,6 @@
 use std::collections::{BTreeMap, HashMap};
 use std::sync::LazyLock;
 
-use finance_types::notify::{
-    Brief, BriefBill, BriefFacts, BriefGroup, BriefHabit, BriefLeft, BriefLength, BriefSettings,
-    EMOTION_TAGS, EXPRESSIVENESS_RANGE, PACE_TAGS, SOUND_TAGS, VoiceOption, known_tag,
-    mood_versions, plain_script,
-};
-use finance_types::report::Currency;
-use finance_types::report::allocation::GroupAllocation;
-use finance_types::report::subscriptions::ScheduledBillPayment;
 use jiff::civil::Date;
 use jiff::{Timestamp, Zoned};
 use regex::Regex;
@@ -27,6 +19,14 @@ use rusqlite::{Connection, OptionalExtension, params};
 use rust_decimal::Decimal;
 use rust_decimal::prelude::ToPrimitive;
 use serde::Deserialize;
+use this_is_giedrius_types::notify::{
+    Brief, BriefBill, BriefFacts, BriefGroup, BriefHabit, BriefLeft, BriefLength, BriefSettings,
+    EMOTION_TAGS, EXPRESSIVENESS_RANGE, PACE_TAGS, SOUND_TAGS, VoiceOption, known_tag,
+    mood_versions, plain_script,
+};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::allocation::GroupAllocation;
+use this_is_giedrius_types::report::subscriptions::ScheduledBillPayment;
 
 use crate::groups::is_recurring_debit;
 use crate::load::Snapshot;

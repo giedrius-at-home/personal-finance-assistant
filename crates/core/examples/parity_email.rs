@@ -5,11 +5,11 @@
 //!
 //! usage: parity_email <db copy> <rfc3339 moment> <python golden.json>
 
-use finance_core::Snapshot;
-use finance_core::spending_email::{self, DIGEST_INTRO, Risk, html};
-use finance_storage::Store;
 use jiff::Timestamp;
 use serde_json::Value;
+use this_is_giedrius_core::Snapshot;
+use this_is_giedrius_core::spending_email::{self, DIGEST_INTRO, Risk, html};
+use this_is_giedrius_storage::Store;
 
 fn report(name: &str, rust: &str, python: Option<&str>) {
     match python {
@@ -73,7 +73,7 @@ fn main() -> anyhow::Result<()> {
     let store = Store::open_read_only(path.as_ref())?;
     let snap = Snapshot::load(&store)?;
     let zoned = now.to_zoned(snap.zone.clone());
-    let dash = finance_core::dashboard::dashboard(&store, &snap, &zoned, None)?;
+    let dash = this_is_giedrius_core::dashboard::dashboard(&store, &snap, &zoned, None)?;
     let risk = spending_email::spending_risk(&dash, &snap, &zoned);
     let risk_json = serde_json::to_value(&risk)?;
     if risk_json == golden["risk"] {

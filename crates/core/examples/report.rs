@@ -3,14 +3,14 @@
 
 use std::time::Instant;
 
-use finance_core::{Snapshot, dashboard};
-use finance_storage::Store;
+use this_is_giedrius_core::{Snapshot, dashboard};
+use this_is_giedrius_storage::Store;
 
 fn main() -> anyhow::Result<()> {
     let path = std::env::args()
         .nth(1)
         .map(Into::into)
-        .unwrap_or(finance_storage::default_db_path()?);
+        .unwrap_or(this_is_giedrius_storage::default_db_path()?);
     let now = std::env::args()
         .nth(2)
         .unwrap_or_else(|| "2026-10-26T21:00:00+01:00[Europe/Amsterdam]".into())

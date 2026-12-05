@@ -3,18 +3,18 @@
 
 use std::collections::HashSet;
 
-use finance_core::reporting::{
+use this_is_giedrius_core::reporting::{
     ReportInputs, assignments, merge_aggregates, net_worth_report, taxonomy_aggregates,
     taxonomy_recommendations, weekly_report,
 };
-use finance_core::{Ctx, Snapshot, cash, catalog, groups};
-use finance_storage::Store;
+use this_is_giedrius_core::{Ctx, Snapshot, cash, catalog, groups};
+use this_is_giedrius_storage::Store;
 
 fn main() -> anyhow::Result<()> {
     let path = std::env::args()
         .nth(1)
         .map(Into::into)
-        .unwrap_or(finance_storage::default_db_path()?);
+        .unwrap_or(this_is_giedrius_storage::default_db_path()?);
     let now = std::env::args()
         .nth(2)
         .unwrap_or_else(|| "2026-10-26T21:00:00+01:00[Europe/Amsterdam]".into())

@@ -2,12 +2,12 @@
 //! [`Choice`] is applied by [`with_choice`], which repairs whatever it made
 //! invalid; the menus' labels; titles; and where focus goes on closing.
 
-use finance_types::plot::{
+use rust_decimal::Decimal;
+use this_is_giedrius_types::plot::{
     Axis, Chart, Compare, Draw, Filters, Measure, MeasureSpec, Period, PeriodBasis, PlotSpec,
     Split, Value,
 };
-use finance_types::ui::MAX_NAME;
-use rust_decimal::Decimal;
+use this_is_giedrius_types::ui::MAX_NAME;
 
 use crate::ds::arrange::in_panel;
 
@@ -473,7 +473,7 @@ pub fn focus_after_builder(closed: &Closed, opener: &str, editing: bool) -> Stri
 
 #[cfg(test)]
 mod tests {
-    use finance_types::plot::refusal_before_rows;
+    use this_is_giedrius_types::plot::refusal_before_rows;
 
     use super::*;
 
@@ -490,7 +490,7 @@ mod tests {
 
     /// Six specs that cover every chart family and option.
     fn samples() -> Vec<PlotSpec> {
-        let mut out: Vec<PlotSpec> = finance_types::plot::ready_made()
+        let mut out: Vec<PlotSpec> = this_is_giedrius_types::plot::ready_made()
             .into_iter()
             .map(|(_, s)| s)
             .collect();

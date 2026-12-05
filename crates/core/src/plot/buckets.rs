@@ -2,10 +2,10 @@
 
 use std::collections::HashMap;
 
-use finance_types::plot::{Axis, Period, Split};
 use jiff::Span;
 use jiff::civil::Date;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::plot::{Axis, Period, Split};
 
 use super::{Column, Def, Dim, Frame, Row, WEEKDAYS, measure};
 use crate::model::Tx;
@@ -356,7 +356,7 @@ impl Frame<'_> {
             .spec
             .measures
             .iter()
-            .any(|m| m.measure == finance_types::plot::Measure::AveragePerDay)
+            .any(|m| m.measure == this_is_giedrius_types::plot::Measure::AveragePerDay)
         {
             return days;
         }

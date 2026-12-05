@@ -3,10 +3,10 @@
 //! summary). The browser's side is the service worker (`sw.js`) and the
 //! JS below; the server keeps the subscriptions and signs every push.
 
-use finance_types::notify::{PushStatus, PushSubscription};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde::Serialize;
+use this_is_giedrius_types::notify::{PushStatus, PushSubscription};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;

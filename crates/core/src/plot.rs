@@ -8,13 +8,13 @@ mod options;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use finance_types::plot::{
+use jiff::civil::Date;
+use rust_decimal::Decimal;
+use this_is_giedrius_types::plot::{
     Axis, Draw, Filters, Measure, MeasureSpec, Period, PeriodBasis, PlotData, PlotSeries, PlotSpec,
     Split, Unit, Value, refusal_before_rows,
 };
-use finance_types::report::Currency;
-use jiff::civil::Date;
-use rust_decimal::Decimal;
+use this_is_giedrius_types::report::Currency;
 
 use buckets::point_key;
 

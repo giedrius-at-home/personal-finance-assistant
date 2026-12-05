@@ -53,7 +53,7 @@ pub use load::Snapshot;
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error(transparent)]
-    Store(#[from] finance_storage::Error),
+    Store(#[from] this_is_giedrius_storage::Error),
     #[error("database error: {0}")]
     Sqlite(#[from] rusqlite::Error),
     #[error("stored value is not valid: {0}")]

@@ -16,9 +16,9 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use finance_storage::Store;
 use jiff::Zoned;
 use sha2::{Digest, Sha256};
+use this_is_giedrius_storage::Store;
 
 use crate::Snapshot;
 use crate::daily::SeriesForecaster;

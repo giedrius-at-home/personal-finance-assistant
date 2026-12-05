@@ -1416,30 +1416,30 @@ dependencies = [
 ]
 
 [[package]]
-name = "finance-ai"
+name = "this-is-giedrius-ai"
 version = "0.3.0"
 dependencies = [
- "finance-core",
- "finance-mistral",
- "finance-secrets",
- "finance-types",
+ "this-is-giedrius-core",
+ "this-is-giedrius-mistral",
+ "this-is-giedrius-secrets",
+ "this-is-giedrius-types",
  "jiff",
  "reqwest",
  "serde_json",
 ]
 
 [[package]]
-name = "finance-app"
+name = "this-is-giedrius-app"
 version = "0.3.0"
 dependencies = [
- "finance-ai",
- "finance-bank",
- "finance-core",
- "finance-notify",
- "finance-secrets",
- "finance-storage",
- "finance-timesfm",
- "finance-types",
+ "this-is-giedrius-ai",
+ "this-is-giedrius-bank",
+ "this-is-giedrius-core",
+ "this-is-giedrius-notify",
+ "this-is-giedrius-secrets",
+ "this-is-giedrius-storage",
+ "this-is-giedrius-timesfm",
+ "this-is-giedrius-types",
  "jiff",
  "reqwest",
  "rust_decimal",
@@ -1456,14 +1456,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "finance-bank"
+name = "this-is-giedrius-bank"
 version = "0.3.0"
 dependencies = [
  "aws-lc-rs",
  "base64 0.23.1",
- "finance-core",
- "finance-secrets",
- "finance-types",
+ "this-is-giedrius-core",
+ "this-is-giedrius-secrets",
+ "this-is-giedrius-types",
  "jiff",
  "reqwest",
  "serde_json",
@@ -1471,12 +1471,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "finance-core"
+name = "this-is-giedrius-core"
 version = "0.3.0"
 dependencies = [
  "anyhow",
- "finance-storage",
- "finance-types",
+ "this-is-giedrius-storage",
+ "this-is-giedrius-types",
  "jiff",
  "regex",
  "roxmltree",
@@ -1490,53 +1490,53 @@ dependencies = [
 ]
 
 [[package]]
-name = "finance-devserver"
+name = "this-is-giedrius-devserver"
 version = "0.3.0"
 dependencies = [
  "anyhow",
- "finance-ai",
- "finance-core",
- "finance-server",
- "finance-storage",
- "finance-types",
+ "this-is-giedrius-ai",
+ "this-is-giedrius-core",
+ "this-is-giedrius-server",
+ "this-is-giedrius-storage",
+ "this-is-giedrius-types",
  "move-core",
  "serde_json",
 ]
 
 [[package]]
-name = "finance-migrate"
+name = "this-is-giedrius-migrate"
 version = "0.3.0"
 dependencies = [
  "anyhow",
  "clap",
- "finance-storage",
- "finance-types",
+ "this-is-giedrius-storage",
+ "this-is-giedrius-types",
  "rust_decimal",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "finance-mistral"
+name = "this-is-giedrius-mistral"
 version = "0.3.0"
 dependencies = [
  "base64 0.23.1",
- "finance-core",
- "finance-secrets",
+ "this-is-giedrius-core",
+ "this-is-giedrius-secrets",
  "reqwest",
  "serde_json",
 ]
 
 [[package]]
-name = "finance-notify"
+name = "this-is-giedrius-notify"
 version = "0.3.0"
 dependencies = [
  "aws-lc-rs",
  "base64 0.23.1",
- "finance-core",
- "finance-mistral",
- "finance-secrets",
- "finance-types",
+ "this-is-giedrius-core",
+ "this-is-giedrius-mistral",
+ "this-is-giedrius-secrets",
+ "this-is-giedrius-types",
  "jiff",
  "lettre",
  "reqwest",
@@ -1544,7 +1544,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "finance-secrets"
+name = "this-is-giedrius-secrets"
 version = "0.3.0"
 dependencies = [
  "thiserror 2.0.21",
@@ -1552,21 +1552,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "finance-server"
+name = "this-is-giedrius-server"
 version = "0.3.0"
 dependencies = [
  "anyhow",
  "aws-lc-rs",
  "base64 0.23.1",
- "finance-ai",
- "finance-bank",
- "finance-core",
- "finance-mistral",
- "finance-notify",
- "finance-secrets",
- "finance-storage",
- "finance-timesfm",
- "finance-types",
+ "this-is-giedrius-ai",
+ "this-is-giedrius-bank",
+ "this-is-giedrius-core",
+ "this-is-giedrius-mistral",
+ "this-is-giedrius-notify",
+ "this-is-giedrius-secrets",
+ "this-is-giedrius-storage",
+ "this-is-giedrius-timesfm",
+ "this-is-giedrius-types",
  "jiff",
  "move-core",
  "move-types",
@@ -1577,11 +1577,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "finance-storage"
+name = "this-is-giedrius-storage"
 version = "0.3.0"
 dependencies = [
  "dirs",
- "finance-types",
+ "this-is-giedrius-types",
  "rusqlite",
  "rust_decimal",
  "serde",
@@ -1590,13 +1590,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "finance-timesfm"
+name = "this-is-giedrius-timesfm"
 version = "0.3.0"
 dependencies = [
  "anyhow",
  "blas-src",
- "finance-core",
- "finance-storage",
+ "this-is-giedrius-core",
+ "this-is-giedrius-storage",
  "jiff",
  "ndarray",
  "serde",
@@ -1605,7 +1605,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "finance-types"
+name = "this-is-giedrius-types"
 version = "0.3.0"
 dependencies = [
  "rust_decimal",
@@ -1614,11 +1614,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "finance-ui"
+name = "this-is-giedrius-ui"
 version = "0.3.0"
 dependencies = [
  "console_error_panic_hook",
- "finance-types",
+ "this-is-giedrius-types",
  "js-sys",
  "leptos",
  "move-types",

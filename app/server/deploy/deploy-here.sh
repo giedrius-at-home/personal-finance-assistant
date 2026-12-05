@@ -21,7 +21,7 @@ if ! trunk --version 2>/dev/null | grep -q "$TRUNK"; then
     | tar -xz -C ~/.cargo/bin trunk || cargo install --locked trunk --version "$TRUNK"
 fi
 
-cargo build --release --locked -p finance-server
+cargo build --release --locked -p this-is-giedrius-server
 (cd app/ui && trunk build --release)
 app/server/deploy/stage.sh target/release/finance-server app/ui/dist
 

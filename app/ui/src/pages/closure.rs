@@ -15,14 +15,14 @@ use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::future::Future;
 
-use finance_types::report::Dashboard;
-use finance_types::report::closure::{
-    AccountReview, AccountRoleKind, AllocationLine, ClosureAction, ClosureStatus, ClosureView,
-    LineKind, TransferStatus, UnclassifiedAccounts,
-};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::report::Dashboard;
+use this_is_giedrius_types::report::closure::{
+    AccountReview, AccountRoleKind, AllocationLine, ClosureAction, ClosureStatus, ClosureView,
+    LineKind, TransferStatus, UnclassifiedAccounts,
+};
 
 use self::balances::{BalancesPanel, balances_locked, parse_balance, shows_balances};
 use self::bank_sync::{BankSyncPanel, bank_name};

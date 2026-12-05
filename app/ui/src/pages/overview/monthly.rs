@@ -1,14 +1,14 @@
 //! This and next month's plan per currency (`owner-monthly-overview.tsx`).
 
-use finance_types::report::allocation::{
-    CurrencyAllocation, MonthlyAllocation, spare_split, wish_shares,
-};
-use finance_types::report::closure::MoneyPlan;
-use finance_types::report::trends::SpendingForecast;
-use finance_types::report::{Currency, Dashboard};
 use leptos::ev;
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::report::allocation::{
+    CurrencyAllocation, MonthlyAllocation, spare_split, wish_shares,
+};
+use this_is_giedrius_types::report::closure::MoneyPlan;
+use this_is_giedrius_types::report::trends::SpendingForecast;
+use this_is_giedrius_types::report::{Currency, Dashboard};
 
 use crate::ds::charts::{BudgetBar, fmt};
 use crate::ds::{

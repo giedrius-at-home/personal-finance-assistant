@@ -1,5 +1,5 @@
 [package]
-name = "finance-migrate"
+name = "this-is-giedrius-migrate"
 description = "One-off copy of the finance data from laptopthree over SSH."
 version.workspace = true
 edition.workspace = true
@@ -8,12 +8,12 @@ license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "finance-migrate"
+name = "this-is-giedrius-migrate"
 path = "src/main.rs"
 
 [dependencies]
-finance-storage.workspace = true
-finance-types.workspace = true
+this-is-giedrius-storage.workspace = true
+this-is-giedrius-types.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 rust_decimal.workspace = true

@@ -1,11 +1,11 @@
 //! "Compare categories": up to three categories plotted over the months
 //! (personal-site `category-trends.tsx`).
 
-use finance_types::gateway::GroupMapping;
-use finance_types::report::Currency;
-use finance_types::report::trends::{CategoryTrend, CurrencyTrends, MonthSpending};
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::GroupMapping;
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::trends::{CategoryTrend, CurrencyTrends, MonthSpending};
 
 use crate::ds::charts::{LineChart, Series, fmt};
 use crate::ds::patterns::{CHIPS, EMPHASIS, META_ROW, META_VALUE, MUTED, STACK, SWATCH, TOOLBAR};

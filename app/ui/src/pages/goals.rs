@@ -2,11 +2,11 @@
 //! fund need a month, what current habits leave, and where to spend less.
 //! The emergency fund's settings are edited on the Wishes page.
 
-use finance_types::gateway::WishSettings;
-use finance_types::report::Currency;
-use finance_types::report::wishes::{GoalOutlook, GoalStatus, HabitCut, WishesView};
 use leptos::prelude::*;
 use rust_decimal::{Decimal, RoundingStrategy};
+use this_is_giedrius_types::gateway::WishSettings;
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::wishes::{GoalOutlook, GoalStatus, HabitCut, WishesView};
 
 use crate::api::{NoArgs, load};
 use crate::ds::patterns::{HINT, PAGE_SECTION, TITLE_BLOCK};
@@ -593,8 +593,8 @@ pub fn GoalsCard() -> impl IntoView {
 
 #[cfg(test)]
 mod tests {
-    use finance_types::report::wishes::HabitCut;
     use rust_decimal::Decimal;
+    use this_is_giedrius_types::report::wishes::HabitCut;
 
     use super::*;
 
@@ -629,7 +629,7 @@ mod tests {
 
     #[test]
     fn the_picked_hours_choose_the_outlook_shown() {
-        use finance_types::report::wishes::{OvertimeOutlook, OvertimeScenario};
+        use this_is_giedrius_types::report::wishes::{OvertimeOutlook, OvertimeScenario};
         let scenario = |hours_week, extra: &str, gap: &str| OvertimeScenario {
             hours_week,
             extra_monthly: dec(extra),

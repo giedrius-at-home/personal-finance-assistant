@@ -1,11 +1,11 @@
 //! Savings goal progress (Python domain/goals.py).
 
-use finance_types::gateway::SavingsGoal;
-use finance_types::report::reporting::GoalEvaluation;
 use jiff::ToSpan;
 use jiff::civil::Date;
 use rust_decimal::Decimal;
 use rust_decimal::prelude::ToPrimitive;
+use this_is_giedrius_types::gateway::SavingsGoal;
+use this_is_giedrius_types::report::reporting::GoalEvaluation;
 
 use crate::reporting::py_div;
 
@@ -87,8 +87,8 @@ pub fn evaluate_goal(goal: &SavingsGoal, as_of: Date) -> GoalEvaluation {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use finance_types::report::{Currency, UnitMoney};
     use jiff::civil::date;
+    use this_is_giedrius_types::report::{Currency, UnitMoney};
 
     fn goal(current: &str) -> SavingsGoal {
         let money = |amount: &str| UnitMoney {

@@ -10,10 +10,10 @@ use std::cell::RefCell;
 use std::time::Instant;
 
 use anyhow::Context;
-use finance_core::daily::SeriesForecaster;
-use finance_core::{Snapshot, dashboard};
-use finance_storage::Store;
-use finance_timesfm::TimesFm;
+use this_is_giedrius_core::daily::SeriesForecaster;
+use this_is_giedrius_core::{Snapshot, dashboard};
+use this_is_giedrius_storage::Store;
+use this_is_giedrius_timesfm::TimesFm;
 
 /// Times every model call.
 #[derive(Debug)]

@@ -13,11 +13,11 @@
 //! syncs a day per bank, the usual PSD2 allowance; a rate limit still backs
 //! off for six hours ([`crate::bank_sync::next_eligible`]).
 
-use finance_types::bank::{BankRun, PurchaseTiming, SyncStatus};
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp, ToSpan};
 use rusqlite::{Connection, OptionalExtension, params};
+use this_is_giedrius_types::bank::{BankRun, PurchaseTiming, SyncStatus};
 
 use crate::Result;
 use crate::bank_sync::Entry;

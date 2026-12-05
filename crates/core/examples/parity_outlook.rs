@@ -3,21 +3,21 @@
 //!
 //! usage: parity_outlook DB [NOW, default 2026-10-26T21:00:00+01:00[Europe/Amsterdam]]
 
-use finance_core::daily::{DailyInputs, daily_spending_forecasts, forecast_plans};
-use finance_core::outlook::{OutlookInputs, data_fresh, savings_outlooks};
-use finance_core::personal::apply_personal_spending;
-use finance_core::plans::{net_spending_transactions, planned_payment_views};
-use finance_core::subscriptions::{BillWindow, subscription_report};
-use finance_core::{Ctx, Snapshot, groups};
-use finance_storage::Store;
-use finance_types::report::Currency;
+use this_is_giedrius_core::daily::{DailyInputs, daily_spending_forecasts, forecast_plans};
+use this_is_giedrius_core::outlook::{OutlookInputs, data_fresh, savings_outlooks};
+use this_is_giedrius_core::personal::apply_personal_spending;
+use this_is_giedrius_core::plans::{net_spending_transactions, planned_payment_views};
+use this_is_giedrius_core::subscriptions::{BillWindow, subscription_report};
+use this_is_giedrius_core::{Ctx, Snapshot, groups};
+use this_is_giedrius_storage::Store;
+use this_is_giedrius_types::report::Currency;
 
 fn main() -> anyhow::Result<()> {
     let mut args = std::env::args().skip(1);
     let path = args
         .next()
         .map(Into::into)
-        .unwrap_or(finance_storage::default_db_path()?);
+        .unwrap_or(this_is_giedrius_storage::default_db_path()?);
     let now = args
         .next()
         .unwrap_or_else(|| "2026-10-26T21:00:00+01:00[Europe/Amsterdam]".into())

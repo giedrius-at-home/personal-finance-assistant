@@ -14,10 +14,10 @@ mod moves;
 mod pages;
 mod plots;
 
-use finance_types::report::Dashboard;
 use leptos::ev;
 use leptos::prelude::*;
 use leptos::tachys::reactive_graph::OwnedView;
+use this_is_giedrius_types::report::Dashboard;
 
 use crate::api::{Loaded, NoArgs, load};
 use crate::ds::arrange::{

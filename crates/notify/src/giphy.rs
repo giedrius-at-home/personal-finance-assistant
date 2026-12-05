@@ -7,8 +7,8 @@
 use std::io::Read;
 use std::time::Duration;
 
-use finance_secrets::Secret;
 use serde_json::Value;
+use this_is_giedrius_secrets::Secret;
 
 /// Hits to choose from.
 const HITS: usize = 8;

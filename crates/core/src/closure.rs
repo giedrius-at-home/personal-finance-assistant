@@ -10,25 +10,25 @@ pub mod transfers;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::LazyLock;
 
-use finance_storage::Store;
-use finance_types::gateway::{
-    AccountRole, BudgetPlan, Direction, GroupMapping, PotEntryRecord, PotRecord, Wish, WishKind,
-    WishStatus,
-};
-use finance_types::report::Currency;
-use finance_types::report::allocation::CurrencyAllocation;
-use finance_types::report::closure::{
-    AccountReview, AccountRoleKind, AccountRoleView, AllocationLine, BalanceState, BalanceStatus,
-    ClosureReview, ClosureStatus, ClosureView, GroupReview, KnownPayment, MoneyPlan, MonthPeriod,
-    NamedAccount, PotView, SavingsSuggestion, TransferStatus, UnclassifiedAccounts, WishOption,
-};
-use finance_types::report::outlook::{DailySpendingForecast, ForecastExclusions};
-use finance_types::report::plans::{PlanStatus, PlannedPaymentView};
 use jiff::civil::Date;
 use jiff::{Timestamp, Zoned};
 use regex::Regex;
 use rusqlite::Connection;
 use rust_decimal::Decimal;
+use this_is_giedrius_storage::Store;
+use this_is_giedrius_types::gateway::{
+    AccountRole, BudgetPlan, Direction, GroupMapping, PotEntryRecord, PotRecord, Wish, WishKind,
+    WishStatus,
+};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::allocation::CurrencyAllocation;
+use this_is_giedrius_types::report::closure::{
+    AccountReview, AccountRoleKind, AccountRoleView, AllocationLine, BalanceState, BalanceStatus,
+    ClosureReview, ClosureStatus, ClosureView, GroupReview, KnownPayment, MoneyPlan, MonthPeriod,
+    NamedAccount, PotView, SavingsSuggestion, TransferStatus, UnclassifiedAccounts, WishOption,
+};
+use this_is_giedrius_types::report::outlook::{DailySpendingForecast, ForecastExclusions};
+use this_is_giedrius_types::report::plans::{PlanStatus, PlannedPaymentView};
 
 use crate::budget::budget_owner;
 use crate::groups::{fixed_category_names, fixed_transaction_ids};
@@ -954,7 +954,7 @@ pub fn period_or_new(
 pub fn candidates(
     snap: &Snapshot,
     period: &MonthPeriod,
-) -> Vec<finance_types::report::closure::TransferCandidate> {
+) -> Vec<this_is_giedrius_types::report::closure::TransferCandidate> {
     let Some(settled_at) = period.settled_at.as_deref().and_then(parse_instant) else {
         return Vec::new();
     };

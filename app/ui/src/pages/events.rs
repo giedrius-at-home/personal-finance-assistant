@@ -3,15 +3,15 @@
 //! is paced while it runs. Each event is the wish row it also is (parts,
 //! saved money, must), with its own numbers, payments and dates around it.
 
-use finance_types::gateway::{EventDetails, EventPick, WishKind, WishSource};
-use finance_types::report::Currency;
-use finance_types::report::events::{EventPhase, EventRow, EventsView, Pace};
-use finance_types::report::review::SearchRow;
-use finance_types::report::wishes::WishMonth;
 use leptos::ev::SubmitEvent;
 use leptos::prelude::*;
 use rust_decimal::Decimal;
 use serde::Serialize;
+use this_is_giedrius_types::gateway::{EventDetails, EventPick, WishKind, WishSource};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::events::{EventPhase, EventRow, EventsView, Pace};
+use this_is_giedrius_types::report::review::SearchRow;
+use this_is_giedrius_types::report::wishes::WishMonth;
 
 use crate::api::{NoArgs, load};
 use crate::ds::patterns::{
@@ -83,8 +83,8 @@ pub fn planned_total(e: &EventRow) -> Decimal {
             .children
             .iter()
             .map(|c| match c.wish.status {
-                finance_types::gateway::WishStatus::Planned => c.wish.amount,
-                finance_types::gateway::WishStatus::Bought => {
+                this_is_giedrius_types::gateway::WishStatus::Planned => c.wish.amount,
+                this_is_giedrius_types::gateway::WishStatus::Bought => {
                     c.wish.bought.as_ref().map_or(c.wish.amount, |p| p.amount)
                 }
                 _ => Decimal::ZERO,
@@ -109,7 +109,7 @@ pub fn event_facts(e: &EventRow, code: &str) -> Vec<Fact> {
         .row
         .children
         .iter()
-        .filter(|c| c.wish.status == finance_types::gateway::WishStatus::Planned)
+        .filter(|c| c.wish.status == this_is_giedrius_types::gateway::WishStatus::Planned)
         .map(|c| c.wish.amount)
         .sum();
     if parts > Decimal::ZERO {
@@ -477,7 +477,7 @@ fn event_box(ui: Ui, event: &EventRow, code: &str) -> impl IntoView + use<> {
             .children
             .iter()
             .map(|part| {
-                let bought = part.wish.status == finance_types::gateway::WishStatus::Bought;
+                let bought = part.wish.status == this_is_giedrius_types::gateway::WishStatus::Bought;
                 let cost = part.wish.bought.as_ref().map_or(part.wish.amount, |p| p.amount);
                 view! {
                     <li class="flex items-baseline justify-between gap-2 rounded-sm bg-soft px-2 py-1 text-xs">
@@ -903,8 +903,8 @@ fn event_block(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use finance_types::gateway::{Wish, WishStatus};
-    use finance_types::report::wishes::WishRow;
+    use this_is_giedrius_types::gateway::{Wish, WishStatus};
+    use this_is_giedrius_types::report::wishes::WishRow;
 
     fn d(text: &str) -> Decimal {
         text.parse().unwrap()

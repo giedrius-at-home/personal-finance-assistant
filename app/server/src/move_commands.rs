@@ -53,7 +53,7 @@ pub fn run(service: &Service, cmd: &str, args: Value) -> Option<Result<Value, St
 pub fn db_path() -> Result<std::path::PathBuf, String> {
     match std::env::var_os("MOVE_DB") {
         Some(path) => Ok(path.into()),
-        None => finance_storage::data_dir()
+        None => this_is_giedrius_storage::data_dir()
             .map(|dir| dir.join("move.sqlite3"))
             .map_err(|e| e.to_string()),
     }

@@ -1,5 +1,5 @@
 [package]
-name = "finance-server"
+name = "this-is-giedrius-server"
 description = "The app's commands, bank sync, email, suggestions and forecasts as a headless server on a private network, for the phone and a closed laptop. Also the command table the devserver uses."
 version.workspace = true
 edition.workspace = true
@@ -7,16 +7,22 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+# The program keeps its name until the server's own names move
+# (app/server/deploy installs and restarts `finance-server`).
+[[bin]]
+name = "finance-server"
+path = "src/main.rs"
+
 [dependencies]
-finance-ai.workspace = true
-finance-bank.workspace = true
-finance-core.workspace = true
-finance-mistral.workspace = true
-finance-notify.workspace = true
-finance-secrets.workspace = true
-finance-storage.workspace = true
-finance-timesfm.workspace = true
-finance-types.workspace = true
+this-is-giedrius-ai.workspace = true
+this-is-giedrius-bank.workspace = true
+this-is-giedrius-core.workspace = true
+this-is-giedrius-mistral.workspace = true
+this-is-giedrius-notify.workspace = true
+this-is-giedrius-secrets.workspace = true
+this-is-giedrius-storage.workspace = true
+this-is-giedrius-timesfm.workspace = true
+this-is-giedrius-types.workspace = true
 move-core.workspace = true
 move-types.workspace = true
 anyhow.workspace = true

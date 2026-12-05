@@ -1,12 +1,12 @@
 //! Panel registry types and the pure logic that turns a saved layout into the
 //! panels a page shows.
 
-use finance_types::plot::{PlotSpec, ready_made};
-use finance_types::report::Dashboard;
-use finance_types::ui::{PageLayout, PanelItem, SavedPlot, UiLayout};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde::Serialize;
+use this_is_giedrius_types::plot::{PlotSpec, ready_made};
+use this_is_giedrius_types::report::Dashboard;
+use this_is_giedrius_types::ui::{PageLayout, PanelItem, SavedPlot, UiLayout};
 
 use crate::api::{self, NoArgs};
 use crate::ds::arrange::{Edited, drop_move, focus_after, focus_on, in_panel, moves};

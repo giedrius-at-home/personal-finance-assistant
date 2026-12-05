@@ -14,11 +14,11 @@ use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::Parser;
-use finance_storage::{
-    Ledger, LedgerAccount, LedgerBill, LedgerCategory, LedgerPosting, LedgerTransaction, Store,
-};
 use rust_decimal::Decimal;
 use serde::Deserialize;
+use this_is_giedrius_storage::{
+    Ledger, LedgerAccount, LedgerBill, LedgerCategory, LedgerPosting, LedgerTransaction, Store,
+};
 
 const EXPORT_SQL: &str = include_str!("../sql/export.sql");
 const VERIFY_SQL: &str = include_str!("../sql/verify.sql");
@@ -128,7 +128,7 @@ fn main() -> Result<()> {
     let remote = Remote(&args);
     let target = match &args.db {
         Some(path) => path.clone(),
-        None => finance_storage::default_db_path()?,
+        None => this_is_giedrius_storage::default_db_path()?,
     };
     let dir = target.parent().context("database path has no folder")?;
     fs::create_dir_all(dir)?;

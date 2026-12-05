@@ -4,17 +4,17 @@ use std::collections::{BTreeMap, HashMap};
 use std::str::FromStr;
 use std::sync::LazyLock;
 
-use finance_types::gateway::SavingsGoalRecord;
-use finance_types::report::reporting::{
-    AlertCount, AlertSeverity, CurrencyAmount, CurrencyWeek, NetWorthComponent, NetWorthReport,
-    TaxonomyRecommendation, TaxonomySignal, WeekCategory, WeeklyReport,
-};
-use finance_types::report::{Currency, UnitMoney};
 use jiff::civil::Date;
 use jiff::{SignedDuration, Timestamp, ToSpan, Zoned};
 use regex::Regex;
 use rusqlite::{Connection, OptionalExtension};
 use rust_decimal::{Decimal, RoundingStrategy};
+use this_is_giedrius_types::gateway::SavingsGoalRecord;
+use this_is_giedrius_types::report::reporting::{
+    AlertCount, AlertSeverity, CurrencyAmount, CurrencyWeek, NetWorthComponent, NetWorthReport,
+    TaxonomyRecommendation, TaxonomySignal, WeekCategory, WeeklyReport,
+};
+use this_is_giedrius_types::report::{Currency, UnitMoney};
 
 use crate::Result;
 use crate::goals::evaluate_goal;

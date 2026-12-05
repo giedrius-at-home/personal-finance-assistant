@@ -1,19 +1,21 @@
 //! Development check: print the monthly budgets and allocation as JSON, keyed
 //! like the Python `DashboardView`, for `cmp_report.py`.
 
-use finance_core::allocation::{AllocationInputs, monthly_allocation, savings_roles};
-use finance_core::budget::{monthly_budgets, spending_transactions};
-use finance_core::plans::planned_payment_views;
-use finance_core::reporting::{ReportInputs, assignments, weekly_report};
-use finance_core::subscriptions::{BillWindow, budget_calendar_offset, subscription_report};
-use finance_core::{Ctx, Snapshot, cash};
-use finance_storage::Store;
+use this_is_giedrius_core::allocation::{AllocationInputs, monthly_allocation, savings_roles};
+use this_is_giedrius_core::budget::{monthly_budgets, spending_transactions};
+use this_is_giedrius_core::plans::planned_payment_views;
+use this_is_giedrius_core::reporting::{ReportInputs, assignments, weekly_report};
+use this_is_giedrius_core::subscriptions::{
+    BillWindow, budget_calendar_offset, subscription_report,
+};
+use this_is_giedrius_core::{Ctx, Snapshot, cash};
+use this_is_giedrius_storage::Store;
 
 fn main() -> anyhow::Result<()> {
     let path = std::env::args()
         .nth(1)
         .map(Into::into)
-        .unwrap_or(finance_storage::default_db_path()?);
+        .unwrap_or(this_is_giedrius_storage::default_db_path()?);
     let now = std::env::args()
         .nth(2)
         .unwrap_or_else(|| "2026-10-26T21:00:00+01:00[Europe/Amsterdam]".into())

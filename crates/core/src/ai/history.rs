@@ -188,8 +188,8 @@ pub fn build(transactions: &[Tx]) -> History {
 pub(crate) mod tests {
     use super::*;
     use crate::model::Tx;
-    use finance_types::report::Currency;
     use rust_decimal::Decimal;
+    use this_is_giedrius_types::report::Currency;
 
     pub fn tx(id: i64, description: &str, category: Option<&str>, kind: Kind) -> Tx {
         Tx {

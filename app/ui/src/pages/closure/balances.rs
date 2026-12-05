@@ -1,10 +1,10 @@
 //! The sync step's balance check (not on the site): each checked account's
 //! ledger balance next to the bank's, confirmed one by one before the split.
 
-use finance_types::report::Currency;
-use finance_types::report::closure::{BalanceState, BalanceStatus, ClosureStatus};
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::closure::{BalanceState, BalanceStatus, ClosureStatus};
 
 use super::Wizard;
 use super::ui::{ACTIONS, money};
@@ -208,7 +208,7 @@ pub fn BalancesPanel(balances: Vec<BalanceStatus>, disabled: Signal<bool>) -> im
 #[cfg(test)]
 mod tests {
     use super::*;
-    use finance_types::report::closure::BalanceCheck;
+    use this_is_giedrius_types::report::closure::BalanceCheck;
 
     fn d(n: i64, scale: u32) -> Decimal {
         Decimal::new(n, scale)

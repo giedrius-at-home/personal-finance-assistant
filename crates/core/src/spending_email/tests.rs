@@ -283,7 +283,7 @@ fn service(name: &str) -> (Service, std::path::PathBuf) {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("finance.sqlite3");
-    let store = finance_storage::Store::open(&path).unwrap();
+    let store = this_is_giedrius_storage::Store::open(&path).unwrap();
     store
         .connection()
         .execute_batch(include_str!("../writes/test_fixture.sql"))

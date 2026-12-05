@@ -2,7 +2,7 @@
 //! budget alerts reach the phone as email), the SMTP sender (Python
 //! `SmtpSpendingEmailSender`) and Gisel's writer on Mistral (Python
 //! `QwenSpendingMessageWriter`). The content and every decision come from
-//! `finance_core::spending_email`; this crate only talks to the mail server
+//! `this_is_giedrius_core::spending_email`; this crate only talks to the mail server
 //! and to Mistral. Both block, so callers run them on their own thread,
 //! never on the async runtime.
 
@@ -12,17 +12,17 @@ pub mod telegram;
 
 use std::time::Duration;
 
-use finance_core::alerts::{Notification, Notifier, Outcome};
-use finance_core::brief::{BriefWriter, Speaker, Written, parse_brief, system_prompt};
-use finance_core::spending_email::{
-    Copy, Message, Risk, Sender, Smtp, Writer, parse_writer_reply, writer_prompt, writer_system,
-};
-use finance_mistral::Mistral;
-use finance_secrets::Secret;
-use finance_types::notify::{BriefFacts, BriefSettings, EmailSettings, SmtpSecurity};
 use lettre::message::{Mailbox, MultiPart, SinglePart, header::ContentType};
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{SmtpTransport, Transport};
+use this_is_giedrius_core::alerts::{Notification, Notifier, Outcome};
+use this_is_giedrius_core::brief::{BriefWriter, Speaker, Written, parse_brief, system_prompt};
+use this_is_giedrius_core::spending_email::{
+    Copy, Message, Risk, Sender, Smtp, Writer, parse_writer_reply, writer_prompt, writer_system,
+};
+use this_is_giedrius_mistral::Mistral;
+use this_is_giedrius_secrets::Secret;
+use this_is_giedrius_types::notify::{BriefFacts, BriefSettings, EmailSettings, SmtpSecurity};
 
 /// The email as the mail server receives it: from the persona, plain text with
 /// an HTML alternative when there is one.
@@ -116,13 +116,15 @@ pub fn alert_email(n: &Notification) -> Message {
     let today = jiff::Timestamp::now()
         .to_zoned(jiff::tz::TimeZone::UTC)
         .date();
-    let (subject, body) =
-        finance_core::rafael::alert(n, finance_core::rafael::seed(&n.name, today));
+    let (subject, body) = this_is_giedrius_core::rafael::alert(
+        n,
+        this_is_giedrius_core::rafael::seed(&n.name, today),
+    );
     Message {
         subject,
         body: format!(
             "{body}\n\nOpen your plan: {}\n",
-            finance_core::spending_email::PLAN_LINK
+            this_is_giedrius_core::spending_email::PLAN_LINK
         ),
         html_body: None,
     }
@@ -171,7 +173,7 @@ where
         if !settings.alerts {
             return Outcome::Disabled;
         }
-        let Ok(settings) = finance_core::spending_email::validate(settings) else {
+        let Ok(settings) = this_is_giedrius_core::spending_email::validate(settings) else {
             return Outcome::Unavailable;
         };
         if settings.recipient.is_empty() {
@@ -235,7 +237,7 @@ impl Writer for MistralWriter {
                 &writer_prompt(risk),
                 0.0,
             )
-            .map_err(|e| finance_mistral::message(&e))?;
+            .map_err(|e| this_is_giedrius_mistral::message(&e))?;
         parse_writer_reply(&reply)
     }
 }
@@ -265,7 +267,7 @@ impl BriefWriter for MistralBrief {
         for _ in 0..2 {
             let reply = client
                 .chat_json(&self.model, Some(&system), &prompt, 0.7)
-                .map_err(|e| finance_mistral::message(&e))?;
+                .map_err(|e| this_is_giedrius_mistral::message(&e))?;
             match parse_brief(&reply, facts, settings.length) {
                 Ok(brief) => return Ok(brief),
                 Err(e) => last = e,
@@ -279,7 +281,7 @@ impl Speaker for MistralBrief {
     fn speak(&self, script: &str, voice: &str, expressiveness: f64) -> Result<Vec<u8>, String> {
         self.client()?
             .speech(script, Some(voice), Some(expressiveness))
-            .map_err(|e| finance_mistral::message(&e))
+            .map_err(|e| this_is_giedrius_mistral::message(&e))
     }
 }
 

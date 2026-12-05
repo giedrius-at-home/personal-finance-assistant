@@ -3,9 +3,9 @@
 //! of `integrated-finance.tsx`), with the local ledger standing in for the
 //! Firefly and bank-importer state.
 
-use finance_types::manage::{ImportRun, ManageWorkspace};
-use finance_types::report::ReviewReport;
 use leptos::prelude::*;
+use this_is_giedrius_types::manage::{ImportRun, ManageWorkspace};
+use this_is_giedrius_types::report::ReviewReport;
 
 use super::ui::{
     FEEDBACK, Ops, PREVIEW, frame, load_workspace, local_date, with_workspace, workspace_loaded,

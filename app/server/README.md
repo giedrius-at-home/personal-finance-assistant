@@ -57,7 +57,7 @@ Forecasts use TimesFM when its two files (`config.json`, `model.safetensors`,
 ```bash
 FINANCE_LISTEN=127.0.0.1:18443 FINANCE_UI_DIST=app/ui/dist \
 FINANCE_SECRETS_DIR=/path/to/scratch/secrets FINANCE_DB=/path/to/copy.sqlite3 \
-cargo run -p finance-server
+cargo run -p this-is-giedrius-server
 ```
 
 `FINANCE_SECRETS_DIR` needs a `server-token` (`openssl rand -hex 32`). Never

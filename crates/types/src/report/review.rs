@@ -1,4 +1,4 @@
-//! Report section types for `finance_core::review`: the category review
+//! Report section types for `this_is_giedrius_core::review`: the category review
 //! inbox, the daily review and the transaction search.
 //!
 //! The proposal parts double as the stored `category_proposals.payload_json`

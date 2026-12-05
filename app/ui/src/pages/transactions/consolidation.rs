@@ -1,11 +1,13 @@
 //! "Category library": merge a less-used category spelling into another
 //! after a preview (personal-site `category-consolidation.tsx`).
 
-use finance_types::report::catalog::CategoryCatalog;
-use finance_types::report::review::{Consolidation, ConsolidationApplied, ConsolidationPreview};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde::Serialize;
+use this_is_giedrius_types::report::catalog::CategoryCatalog;
+use this_is_giedrius_types::report::review::{
+    Consolidation, ConsolidationApplied, ConsolidationPreview,
+};
 
 use super::{Choice, clean_error, options};
 use crate::api::invoke;

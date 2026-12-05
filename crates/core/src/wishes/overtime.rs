@@ -5,8 +5,8 @@
 //! premium) and taxed at the payslip's special rate, which is the marginal
 //! rate: the bracket's tax plus the tax credits that shrink as pay grows.
 
-use finance_types::gateway::OwnerSettings;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::OwnerSettings;
 
 /// Every hour a week has: the owner may try any number of extra hours, so
 /// the scenarios run to what the week holds, not to what the law allows.

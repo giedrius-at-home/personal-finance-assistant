@@ -1,7 +1,7 @@
 //! Reading the stored wishes and their settings.
 
-use finance_types::gateway::{Wish, WishSettings};
 use rusqlite::{Connection, OptionalExtension};
+use this_is_giedrius_types::gateway::{Wish, WishSettings};
 
 use crate::{Error, Result};
 
@@ -50,11 +50,11 @@ pub fn load_wish_settings(conn: &Connection) -> Result<WishSettings> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use finance_storage::Store;
-    use finance_types::gateway::{CardSettings, WishSource, WishStatus};
-    use finance_types::report::Currency;
     use rust_decimal::Decimal;
     use std::path::Path;
+    use this_is_giedrius_storage::Store;
+    use this_is_giedrius_types::gateway::{CardSettings, WishSource, WishStatus};
+    use this_is_giedrius_types::report::Currency;
 
     #[test]
     fn missing_tables_give_defaults() {

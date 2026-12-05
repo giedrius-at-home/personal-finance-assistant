@@ -1,7 +1,7 @@
 //! The app side of bank sync: the Enable Banking application credentials and
 //! each bank's consent in the secret store, an authenticated HTTP client, and
 //! [`Syncer`], which runs one sync at a time for the commands and the daily
-//! scheduler. The sync itself is `finance_core::bank_sync`.
+//! scheduler. The sync itself is `this_is_giedrius_core::bank_sync`.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -13,15 +13,15 @@ use aws_lc_rs::rand::SystemRandom;
 use aws_lc_rs::signature::{RSA_PKCS1_SHA256, RsaKeyPair};
 use base64::Engine;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
-use finance_core::bank_sync::link::{self, Session};
-use finance_core::bank_sync::{self, Api, ApiError, Connection, Context};
-use finance_core::service::Service;
-use finance_secrets::{Bank, Item, Secret};
-use finance_types::bank::{
-    BANKS, BankConsent, BankCredentials, BankSyncReport, BankSyncResult, SyncStatus, bank_name,
-};
 use jiff::Timestamp;
 use serde_json::Value;
+use this_is_giedrius_core::bank_sync::link::{self, Session};
+use this_is_giedrius_core::bank_sync::{self, Api, ApiError, Connection, Context};
+use this_is_giedrius_core::service::Service;
+use this_is_giedrius_secrets::{Bank, Item, Secret};
+use this_is_giedrius_types::bank::{
+    BANKS, BankConsent, BankCredentials, BankSyncReport, BankSyncResult, SyncStatus, bank_name,
+};
 
 const API: &str = "https://api.enablebanking.com";
 /// Enable Banking accepts application tokens for at most a day; the
@@ -35,7 +35,7 @@ pub enum Error {
     #[error("The application id is empty")]
     AppId,
     #[error("Secret store: {0}")]
-    Secrets(#[from] finance_secrets::Error),
+    Secrets(#[from] this_is_giedrius_secrets::Error),
 }
 
 /// The Enable Banking application: its id and private key.
@@ -90,8 +90,8 @@ impl Credentials {
     /// The stored credentials, if both parts are stored.
     pub fn load() -> Result<Option<Self>, Error> {
         let (Some(app_id), Some(key)) = (
-            finance_secrets::get(Item::EnableBankingAppId)?,
-            finance_secrets::get(Item::EnableBankingKey)?,
+            this_is_giedrius_secrets::get(Item::EnableBankingAppId)?,
+            this_is_giedrius_secrets::get(Item::EnableBankingKey)?,
         ) else {
             return Ok(None);
         };
@@ -103,17 +103,17 @@ impl Credentials {
     pub fn store(credentials: &BankCredentials) -> Result<(), Error> {
         let key = Secret::new(credentials.private_key.trim().to_owned());
         Self::parse(&credentials.app_id, key.expose())?;
-        finance_secrets::set(
+        this_is_giedrius_secrets::set(
             Item::EnableBankingAppId,
             &Secret::new(credentials.app_id.trim().to_owned()),
         )?;
-        finance_secrets::set(Item::EnableBankingKey, &key)?;
+        this_is_giedrius_secrets::set(Item::EnableBankingKey, &key)?;
         Ok(())
     }
 
     pub fn forget() -> Result<(), Error> {
-        finance_secrets::delete(Item::EnableBankingAppId)?;
-        finance_secrets::delete(Item::EnableBankingKey)?;
+        this_is_giedrius_secrets::delete(Item::EnableBankingAppId)?;
+        this_is_giedrius_secrets::delete(Item::EnableBankingKey)?;
         Ok(())
     }
 
@@ -296,7 +296,7 @@ fn keychain_bank(bank: &str) -> Result<Bank, String> {
 /// The stored consent of `bank`.
 pub fn consent(bank: &str) -> Result<Option<Connection>, String> {
     let item = Item::BankConsent(keychain_bank(bank)?);
-    let Some(secret) = finance_secrets::get(item).map_err(|e| e.to_string())? else {
+    let Some(secret) = this_is_giedrius_secrets::get(item).map_err(|e| e.to_string())? else {
         return Ok(None);
     };
     Ok(serde_json::from_str(secret.expose()).ok())
@@ -305,7 +305,7 @@ pub fn consent(bank: &str) -> Result<Option<Connection>, String> {
 fn store_consent(bank: &str, connection: &Connection) -> Result<(), String> {
     let item = Item::BankConsent(keychain_bank(bank)?);
     let json = serde_json::to_string(connection).map_err(|e| e.to_string())?;
-    finance_secrets::set(item, &Secret::new(json)).map_err(|e| e.to_string())
+    this_is_giedrius_secrets::set(item, &Secret::new(json)).map_err(|e| e.to_string())
 }
 
 /// Where the old importer kept its consents and `status.json`.
@@ -395,8 +395,8 @@ impl Syncer {
         }
         let credentials = matches!(
             (
-                finance_secrets::get(Item::EnableBankingAppId),
-                finance_secrets::get(Item::EnableBankingKey)
+                this_is_giedrius_secrets::get(Item::EnableBankingAppId),
+                this_is_giedrius_secrets::get(Item::EnableBankingKey)
             ),
             (Ok(Some(_)), Ok(Some(_)))
         );
@@ -482,7 +482,7 @@ impl Syncer {
         for (bank, _) in BANKS {
             let due = runs
                 .get(bank)
-                .is_none_or(|run| finance_core::timing::is_due_adaptive(run, now, &slots));
+                .is_none_or(|run| this_is_giedrius_core::timing::is_due_adaptive(run, now, &slots));
             if !due || !matches!(consent(bank), Ok(Some(_))) {
                 continue;
             }
@@ -524,8 +524,12 @@ impl Syncer {
 
     /// Start connecting `start.bank`: returns the Enable Banking address
     /// where the owner approves access at the bank.
-    pub fn link_start(&self, start: &finance_types::bank::BankLinkStart) -> Result<String, String> {
-        let (_, country) = finance_types::bank::aspsp(&start.bank).ok_or("Unknown bank")?;
+    pub fn link_start(
+        &self,
+        start: &this_is_giedrius_types::bank::BankLinkStart,
+    ) -> Result<String, String> {
+        let (_, country) =
+            this_is_giedrius_types::bank::aspsp(&start.bank).ok_or("Unknown bank")?;
         let mut client = Self::client().map_err(|s| s.reason().to_owned())?;
         let aspsps = client.get(&format!("aspsps?country={country}")).ok();
         let state = random_state()?;
@@ -558,7 +562,7 @@ impl Syncer {
         service: &Service,
         bank: &str,
         address: &str,
-    ) -> Result<finance_types::bank::BankLinkProposal, String> {
+    ) -> Result<this_is_giedrius_types::bank::BankLinkProposal, String> {
         let mut guard = self.link.lock().map_err(|_| "link-poisoned".to_owned())?;
         let pending = guard
             .as_mut()
@@ -582,7 +586,7 @@ impl Syncer {
     pub fn link_confirm(
         &self,
         service: &Service,
-        request: &finance_types::bank::BankLinkConfirm,
+        request: &this_is_giedrius_types::bank::BankLinkConfirm,
     ) -> Result<BankSyncResult, String> {
         let bank = request.bank.as_str();
         keychain_bank(bank)?;

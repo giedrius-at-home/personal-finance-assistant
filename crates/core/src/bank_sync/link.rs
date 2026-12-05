@@ -6,9 +6,11 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use finance_types::bank::{BankLinkAccount, BankLinkChoice, BankLinkProposal, LedgerTarget, aspsp};
 use jiff::{SignedDuration, Timestamp};
 use serde_json::{Value, json};
+use this_is_giedrius_types::bank::{
+    BankLinkAccount, BankLinkChoice, BankLinkProposal, LedgerTarget, aspsp,
+};
 
 use super::{Connection, Identity, OwnAccount, normalize_iban, sha256_hex};
 use crate::writes::utc_stamp;

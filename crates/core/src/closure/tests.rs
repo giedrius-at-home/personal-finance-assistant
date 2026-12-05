@@ -4,20 +4,20 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::str::FromStr;
 
-use finance_types::gateway::{
-    AccountRole, OwnerSettings, PotRecord, Repeat, SavingsGoal, SavingsGoalRecord, Wish, WishKind,
-    WishPurchase, WishSource, WishStatus,
-};
-use finance_types::report::closure::{
-    AccountReview, AccountRoleKind, AllocationLine, ClosureReview, ClosureStatus, LineKind,
-    MonthPeriod, TransferHop, TransferStatus,
-};
-use finance_types::report::plans::{PlanStatus, PlannedPaymentView};
-use finance_types::report::{Currency, UnitMoney};
 use jiff::civil::date;
 use jiff::tz::TimeZone;
 use jiff::{Timestamp, Zoned};
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{
+    AccountRole, OwnerSettings, PotRecord, Repeat, SavingsGoal, SavingsGoalRecord, Wish, WishKind,
+    WishPurchase, WishSource, WishStatus,
+};
+use this_is_giedrius_types::report::closure::{
+    AccountReview, AccountRoleKind, AllocationLine, ClosureReview, ClosureStatus, LineKind,
+    MonthPeriod, TransferHop, TransferStatus,
+};
+use this_is_giedrius_types::report::plans::{PlanStatus, PlannedPaymentView};
+use this_is_giedrius_types::report::{Currency, UnitMoney};
 
 use super::transfers::{
     mark_transfer, match_transfers, own_transfers, reroute_pending, unmark_transfer,
@@ -689,7 +689,7 @@ fn parent_cap_is_its_rest_and_earlier_lines_count_back() {
 #[test]
 fn an_event_on_top_of_its_parts_keeps_its_whole_amount() {
     let event = Wish {
-        event: Some(finance_types::gateway::EventDetails {
+        event: Some(this_is_giedrius_types::gateway::EventDetails {
             on_top: true,
             ..Default::default()
         }),
@@ -1028,7 +1028,7 @@ fn manual_mark_covers_a_hop_at_another_amount() {
 
 fn payment(
     plan_id: &str,
-    direction: finance_types::gateway::Direction,
+    direction: this_is_giedrius_types::gateway::Direction,
     amount: &str,
     due: &str,
 ) -> PlannedPaymentView {
@@ -1058,7 +1058,7 @@ fn payment(
 
 #[test]
 fn suggestion_starts_from_overview_and_reserves_what_is_still_to_come() {
-    use finance_types::gateway::Direction::{Inflow, Outflow};
+    use this_is_giedrius_types::gateway::Direction::{Inflow, Outflow};
     let allocation: CurrencyAllocation = serde_json::from_value(serde_json::json!({
         "currency": {"code": "EUR", "minor_unit": 2},
         "current_month": "2026-10-01", "funded_month": "2026-11-01",
@@ -1138,7 +1138,7 @@ fn stored_instants_drop_zero_microseconds() {
 
 #[test]
 fn unconfirmed_names_lists_everything_not_confirmed_in_order() {
-    use finance_types::report::closure::{BalanceState, BalanceStatus};
+    use this_is_giedrius_types::report::closure::{BalanceState, BalanceStatus};
     let status = |name: &str, state| BalanceStatus {
         account_id: format!("firefly:{name}"),
         name: name.into(),

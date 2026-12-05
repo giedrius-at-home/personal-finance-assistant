@@ -1,14 +1,14 @@
 //! Wishes: planned purchases the owner saves toward, drops or buys.
 
-use finance_types::gateway::{
+use jiff::civil::Date;
+use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{
     BillCreateRequest, BillEditRequest, BillRef, CardCharge, Direction, EventDetails, EventPick,
     PlannedPayment, Repeat, Wish, WishDraft, WishKind, WishPurchase, WishSettings, WishSource,
     WishStatus,
 };
-use finance_types::report::wishes::Cut;
-use finance_types::report::{Currency, UnitMoney};
-use jiff::civil::Date;
-use rust_decimal::Decimal;
+use this_is_giedrius_types::report::wishes::Cut;
+use this_is_giedrius_types::report::{Currency, UnitMoney};
 
 use super::bills::{Checks, archive_bill, create_bill, edit_bill};
 use super::budget::save_budget_plan;
@@ -905,10 +905,10 @@ pub fn save_wish_settings(w: &Writer<'_>, mut settings: WishSettings) -> Result<
 mod tests {
     use super::*;
     use crate::writes::fixture::{Db, db};
-    use finance_types::gateway::{
+    use this_is_giedrius_types::gateway::{
         BudgetGroup, BudgetPlan, CardSettings, EventDetails, Repeat, WishKind,
     };
-    use finance_types::report::Currency;
+    use this_is_giedrius_types::report::Currency;
 
     fn draft(name: &str) -> WishDraft {
         WishDraft {

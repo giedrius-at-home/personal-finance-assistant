@@ -4,22 +4,22 @@
 
 use std::collections::HashMap;
 
-use finance_types::gateway::PlannedPaymentRequest;
-use finance_types::gateway::{
-    BILL_FREQUENCIES, BillCreateRequest, BillEditRequest, BillMatchRequest, BillRef, BillSaved,
-    Direction, SubscriptionCategoriesRequest, SubscriptionCategoryRule,
-};
-use finance_types::report::Dashboard;
-use finance_types::report::plans::{PlanStatus, PlannedPaymentView};
-use finance_types::report::subscriptions::{
-    BillLinkCandidate, ScheduledBillPayment, SubscriptionRow,
-};
 use leptos::ev::SubmitEvent;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use rust_decimal::Decimal;
 use serde::Serialize;
 use serde::de::IgnoredAny;
+use this_is_giedrius_types::gateway::PlannedPaymentRequest;
+use this_is_giedrius_types::gateway::{
+    BILL_FREQUENCIES, BillCreateRequest, BillEditRequest, BillMatchRequest, BillRef, BillSaved,
+    Direction, SubscriptionCategoriesRequest, SubscriptionCategoryRule,
+};
+use this_is_giedrius_types::report::Dashboard;
+use this_is_giedrius_types::report::plans::{PlanStatus, PlannedPaymentView};
+use this_is_giedrius_types::report::subscriptions::{
+    BillLinkCandidate, ScheduledBillPayment, SubscriptionRow,
+};
 
 use crate::api::invoke;
 use crate::ds::money_plan::MoneyPlanFields;
@@ -322,7 +322,7 @@ pub fn Plan() -> impl IntoView {
         <PaymentPicker
             ask=ui.ask
             busy=ui.plan_busy
-            on_pick=Callback::new(move |(ask, row): (Ask, finance_types::report::review::SearchRow)| {
+            on_pick=Callback::new(move |(ask, row): (Ask, this_is_giedrius_types::report::review::SearchRow)| {
                 tie_plan(ui, ask.id, Some(row.transaction_id));
             })
             otherwise="Newest first, the ones of the same amount on top. No payment yet? Close this: the box stays where it is."

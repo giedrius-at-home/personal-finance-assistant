@@ -3,12 +3,12 @@
 
 use std::time::Duration;
 
-use finance_ai::Assistant;
-use finance_core::service::Service;
-use finance_types::ai::{
+use tauri::{AppHandle, Emitter, Manager};
+use this_is_giedrius_ai::Assistant;
+use this_is_giedrius_core::service::Service;
+use this_is_giedrius_types::ai::{
     AiSettings, AiStatus, GroupSuggestion, MerchantResearchResult, SuggestionPass,
 };
-use tauri::{AppHandle, Emitter, Manager};
 
 /// Event the UI listens to so the inbox reloads after a pass changed data.
 pub const SUGGESTED: &str = "ai-suggestions";

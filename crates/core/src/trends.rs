@@ -4,16 +4,16 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use finance_types::gateway::GroupMapping;
-use finance_types::report::Currency;
-use finance_types::report::trends::{
-    CategoryTrend, CurrencyTrends, DailySpending, GroupTrend, MonthSpending, TimeTrends,
-    WeekdaySpending,
-};
 use jiff::Zoned;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use rust_decimal::{Decimal, RoundingStrategy};
+use this_is_giedrius_types::gateway::GroupMapping;
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::trends::{
+    CategoryTrend, CurrencyTrends, DailySpending, GroupTrend, MonthSpending, TimeTrends,
+    WeekdaySpending,
+};
 
 use crate::forecast::signed;
 use crate::groups::{group_index, net};

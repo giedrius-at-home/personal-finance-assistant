@@ -12,21 +12,23 @@ mod notify;
 mod remote;
 mod update;
 
-use finance_core::service::Service;
-use finance_secrets::{Item, Secret};
-use finance_types::gateway::{BudgetPlan, EventPick, Wish, WishDraft, WishPurchase, WishSettings};
-use finance_types::plot::{PlotData, PlotSpec};
-use finance_types::report::closure::{
-    AccountRoleDraft, ClosureAction, ClosureView, UnclassifiedAccounts,
-};
-use finance_types::report::events::EventsView;
-use finance_types::report::review::{TransactionSearchQuery, TransactionSearchResult};
-use finance_types::report::wishes::WishesView;
-use finance_types::report::{Dashboard, ReviewReport};
-use finance_types::ui::UiLayout;
-use finance_types::{DataStatus, UpdateStatus};
 use rust_decimal::Decimal;
 use tauri::{AppHandle, Manager, State};
+use this_is_giedrius_core::service::Service;
+use this_is_giedrius_secrets::{Item, Secret};
+use this_is_giedrius_types::gateway::{
+    BudgetPlan, EventPick, Wish, WishDraft, WishPurchase, WishSettings,
+};
+use this_is_giedrius_types::plot::{PlotData, PlotSpec};
+use this_is_giedrius_types::report::closure::{
+    AccountRoleDraft, ClosureAction, ClosureView, UnclassifiedAccounts,
+};
+use this_is_giedrius_types::report::events::EventsView;
+use this_is_giedrius_types::report::review::{TransactionSearchQuery, TransactionSearchResult};
+use this_is_giedrius_types::report::wishes::WishesView;
+use this_is_giedrius_types::report::{Dashboard, ReviewReport};
+use this_is_giedrius_types::ui::UiLayout;
+use this_is_giedrius_types::{DataStatus, UpdateStatus};
 use update::Updates;
 
 /// `FINANCE_TRACE` is set: print outcomes (never data) to stderr.
@@ -52,14 +54,16 @@ fn dashboard(service: State<'_, Service>) -> Result<Dashboard, String> {
 
 /// Overview → Today: the overspend summary.
 #[tauri::command(async)]
-fn day_summary(service: State<'_, Service>) -> Result<finance_types::notify::DaySummary, String> {
+fn day_summary(
+    service: State<'_, Service>,
+) -> Result<this_is_giedrius_types::notify::DaySummary, String> {
     traced("day_summary", service.day_summary())
 }
 
 #[tauri::command(async)]
 fn avoidable_groups(
     service: State<'_, Service>,
-) -> Result<Vec<finance_types::notify::AvoidableGroup>, String> {
+) -> Result<Vec<this_is_giedrius_types::notify::AvoidableGroup>, String> {
     traced("avoidable_groups", service.avoidable_groups())
 }
 
@@ -68,7 +72,7 @@ fn set_avoidable_group(
     service: State<'_, Service>,
     group: String,
     avoidable: Option<bool>,
-) -> Result<Vec<finance_types::notify::AvoidableGroup>, String> {
+) -> Result<Vec<this_is_giedrius_types::notify::AvoidableGroup>, String> {
     traced(
         "set_avoidable_group",
         service.set_avoidable_group(&group, avoidable),
@@ -78,7 +82,7 @@ fn set_avoidable_group(
 #[tauri::command(async)]
 fn purchase_timing(
     service: State<'_, Service>,
-) -> Result<finance_types::bank::PurchaseTiming, String> {
+) -> Result<this_is_giedrius_types::bank::PurchaseTiming, String> {
     traced("purchase_timing", service.purchase_timing())
 }
 
@@ -132,8 +136,8 @@ fn create_spending_group(service: State<'_, Service>, group: String) -> Result<S
 #[tauri::command(async)]
 fn create_planned_payment(
     service: State<'_, Service>,
-    request: finance_types::gateway::PlannedPaymentRequest,
-) -> Result<finance_types::gateway::PlannedPayment, String> {
+    request: this_is_giedrius_types::gateway::PlannedPaymentRequest,
+) -> Result<this_is_giedrius_types::gateway::PlannedPayment, String> {
     traced(
         "create_planned_payment",
         service.create_planned_payment(&request),
@@ -154,7 +158,7 @@ fn tie_planned_payment(
     service: State<'_, Service>,
     plan_id: String,
     transaction_id: Option<String>,
-) -> Result<finance_types::gateway::PlannedPayment, String> {
+) -> Result<this_is_giedrius_types::gateway::PlannedPayment, String> {
     traced(
         "tie_planned_payment",
         service.tie_planned_payment(&plan_id, transaction_id.as_deref()),
@@ -373,7 +377,7 @@ fn review_batch(
 fn save_review_details(
     service: State<'_, Service>,
     details: rv::DetailsSave,
-) -> Result<finance_types::gateway::SavedDetails, String> {
+) -> Result<this_is_giedrius_types::gateway::SavedDetails, String> {
     traced("save_review_details", service.save_review_details(details))
 }
 
@@ -407,7 +411,7 @@ fn apply_consolidation(
     traced("apply_consolidation", service.apply_consolidation(request))
 }
 
-use finance_types::report::review as rv;
+use this_is_giedrius_types::report::review as rv;
 
 #[tauri::command]
 fn update_status(app: AppHandle, updates: State<'_, Updates>) -> UpdateStatus {
@@ -432,56 +436,58 @@ async fn set_release_token(app: AppHandle, token: String) -> Result<(), String> 
     if token.expose().is_empty() {
         return Err("The token is empty".to_owned());
     }
-    finance_secrets::set(Item::ReleaseToken, &token).map_err(|e| e.to_string())?;
+    this_is_giedrius_secrets::set(Item::ReleaseToken, &token).map_err(|e| e.to_string())?;
     update::check(app).await;
     Ok(())
 }
 
 #[tauri::command]
 fn forget_release_token() -> Result<(), String> {
-    finance_secrets::delete(Item::ReleaseToken).map_err(|e| e.to_string())
+    this_is_giedrius_secrets::delete(Item::ReleaseToken).map_err(|e| e.to_string())
 }
 
 #[tauri::command(async)]
 fn manage_workspace(
     service: State<'_, Service>,
-) -> Result<finance_types::manage::ManageWorkspace, String> {
+) -> Result<this_is_giedrius_types::manage::ManageWorkspace, String> {
     traced("manage_workspace", service.manage_workspace())
 }
 
 #[tauri::command(async)]
-fn banks(service: State<'_, Service>) -> Result<finance_types::manage::BanksReport, String> {
+fn banks(
+    service: State<'_, Service>,
+) -> Result<this_is_giedrius_types::manage::BanksReport, String> {
     traced("banks", service.banks())
 }
 
 #[tauri::command(async)]
 fn preview_csv_import(
     service: State<'_, Service>,
-    upload: finance_types::manage::CsvUpload,
-) -> Result<finance_types::manage::CsvPreview, String> {
+    upload: this_is_giedrius_types::manage::CsvUpload,
+) -> Result<this_is_giedrius_types::manage::CsvPreview, String> {
     traced("preview_csv_import", service.preview_csv_import(upload))
 }
 
 #[tauri::command(async)]
 fn commit_csv_import(
     service: State<'_, Service>,
-    commit: finance_types::manage::CsvCommit,
-) -> Result<finance_types::manage::CsvCommitResult, String> {
+    commit: this_is_giedrius_types::manage::CsvCommit,
+) -> Result<this_is_giedrius_types::manage::CsvCommitResult, String> {
     traced("commit_csv_import", service.commit_csv_import(commit))
 }
 
 #[tauri::command(async)]
 fn preview_settings(
     service: State<'_, Service>,
-    form: finance_types::manage::SettingsForm,
-) -> Result<finance_types::manage::SettingsPreview, String> {
+    form: this_is_giedrius_types::manage::SettingsForm,
+) -> Result<this_is_giedrius_types::manage::SettingsPreview, String> {
     traced("preview_settings", service.preview_settings(form))
 }
 
 #[tauri::command(async)]
 fn apply_settings(
     service: State<'_, Service>,
-    apply: finance_types::manage::SettingsApply,
+    apply: this_is_giedrius_types::manage::SettingsApply,
 ) -> Result<i64, String> {
     traced("apply_settings", service.apply_settings(apply))
 }
@@ -524,15 +530,15 @@ fn apply_glass(window: &tauri::WebviewWindow) {
 #[tauri::command(async)]
 fn create_bill(
     service: State<'_, Service>,
-    request: finance_types::gateway::BillCreateRequest,
-) -> Result<finance_types::gateway::BillSaved, String> {
+    request: this_is_giedrius_types::gateway::BillCreateRequest,
+) -> Result<this_is_giedrius_types::gateway::BillSaved, String> {
     traced("create_bill", service.create_bill(request))
 }
 
 #[tauri::command(async)]
 fn edit_bill(
     service: State<'_, Service>,
-    request: finance_types::gateway::BillEditRequest,
+    request: this_is_giedrius_types::gateway::BillEditRequest,
 ) -> Result<(), String> {
     traced("edit_bill", service.edit_bill(request))
 }
@@ -540,7 +546,7 @@ fn edit_bill(
 #[tauri::command(async)]
 fn archive_bill(
     service: State<'_, Service>,
-    request: finance_types::gateway::BillRef,
+    request: this_is_giedrius_types::gateway::BillRef,
 ) -> Result<(), String> {
     traced("archive_bill", service.archive_bill(request))
 }
@@ -548,8 +554,8 @@ fn archive_bill(
 #[tauri::command(async)]
 fn save_subscription_categories(
     service: State<'_, Service>,
-    request: finance_types::gateway::SubscriptionCategoriesRequest,
-) -> Result<finance_types::gateway::SubscriptionCategoryRule, String> {
+    request: this_is_giedrius_types::gateway::SubscriptionCategoriesRequest,
+) -> Result<this_is_giedrius_types::gateway::SubscriptionCategoryRule, String> {
     traced(
         "save_subscription_categories",
         service.save_subscription_categories(request),
@@ -559,7 +565,7 @@ fn save_subscription_categories(
 #[tauri::command(async)]
 fn link_bill_payment(
     service: State<'_, Service>,
-    request: finance_types::gateway::BillMatchRequest,
+    request: this_is_giedrius_types::gateway::BillMatchRequest,
 ) -> Result<(), String> {
     traced("link_bill_payment", service.link_bill_payment(request))
 }
@@ -567,13 +573,13 @@ fn link_bill_payment(
 #[tauri::command(async)]
 fn decline_bill_match(
     service: State<'_, Service>,
-    request: finance_types::gateway::BillMatchRequest,
+    request: this_is_giedrius_types::gateway::BillMatchRequest,
 ) -> Result<(), String> {
     traced("decline_bill_match", service.decline_bill_match(request))
 }
 
 fn main() {
-    let path = finance_storage::default_db_path().expect("application data folder");
+    let path = this_is_giedrius_storage::default_db_path().expect("application data folder");
     // Server mode (`remote.rs`): the server answers the commands and does
     // the background work; a bad address stops the app rather than quietly
     // using the local ledger.
@@ -679,9 +685,9 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         .manage(Service::new(path))
         .manage(Updates::default())
-        .manage(finance_bank::Syncer::default())
+        .manage(this_is_giedrius_bank::Syncer::default())
         .manage(model::Model::default())
-        .manage(finance_ai::Assistant::default())
+        .manage(this_is_giedrius_ai::Assistant::default())
         .invoke_handler(move |invoke| match remote {
             Some(remote) if remote.takes(invoke.message.command()) => {
                 remote.forward(invoke);

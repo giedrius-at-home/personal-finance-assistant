@@ -4,11 +4,11 @@
 
 use std::collections::{HashMap, HashSet};
 
-use finance_types::gateway::{Wish, WishKind, WishStatus};
-use finance_types::report::Currency;
-use finance_types::report::events::{EventMonth, EventPhase, EventSpend, Pace};
 use jiff::civil::Date;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{Wish, WishKind, WishStatus};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::events::{EventMonth, EventPhase, EventSpend, Pace};
 
 use crate::closure::day_of;
 use crate::period::shift_month;
@@ -391,8 +391,8 @@ pub fn pace(
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use finance_types::gateway::{EventDetails, WishPurchase, WishSource};
     use jiff::civil::date;
+    use this_is_giedrius_types::gateway::{EventDetails, WishPurchase, WishSource};
 
     fn d(text: &str) -> Decimal {
         text.parse().unwrap()

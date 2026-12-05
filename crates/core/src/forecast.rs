@@ -32,12 +32,12 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use finance_types::gateway::GroupMapping;
-use finance_types::report::Currency;
-use finance_types::report::trends::{ForecastMethod, SpendingForecast};
 use jiff::Zoned;
 use jiff::civil::Date;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::GroupMapping;
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::trends::{ForecastMethod, SpendingForecast};
 
 use crate::daily::SeriesForecaster;
 use crate::groups::group_index;

@@ -3,8 +3,8 @@
 
 use std::collections::HashSet;
 
-use finance_types::report::closure::{AccountRoleKind, AccountRoleView};
 use leptos::prelude::*;
+use this_is_giedrius_types::report::closure::{AccountRoleKind, AccountRoleView};
 
 use super::Wizard;
 use super::ui::{Choice, FieldBox, GROW, INLINE_FORM, LIST, StepCard, field_id};

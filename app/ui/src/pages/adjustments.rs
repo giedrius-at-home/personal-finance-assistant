@@ -2,14 +2,14 @@
 //! the owner's own typical month, what drives a group that runs above it,
 //! one budget action, and how often the owner goes where.
 
-use finance_types::gateway::{BudgetGroup, BudgetPlan};
-use finance_types::report::adjustments::{AdjustmentRow, Adjustments, Habit};
-use finance_types::report::budget::{BudgetRow, MonthlyBudget};
-use finance_types::report::{Currency, Dashboard};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use rust_decimal::{Decimal, RoundingStrategy};
 use serde::Serialize;
+use this_is_giedrius_types::gateway::{BudgetGroup, BudgetPlan};
+use this_is_giedrius_types::report::adjustments::{AdjustmentRow, Adjustments, Habit};
+use this_is_giedrius_types::report::budget::{BudgetRow, MonthlyBudget};
+use this_is_giedrius_types::report::{Currency, Dashboard};
 
 use crate::api::invoke;
 use crate::ds::patterns::{
@@ -777,11 +777,11 @@ pub fn AdjustmentsCard() -> impl IntoView {
 
 #[cfg(test)]
 mod tests {
-    use finance_types::gateway::{BudgetGroup, BudgetPlan};
-    use finance_types::report::Currency;
-    use finance_types::report::adjustments::{AdjustmentRow, Habit, StoreHabit};
-    use finance_types::report::budget::BudgetRow;
     use rust_decimal::Decimal;
+    use this_is_giedrius_types::gateway::{BudgetGroup, BudgetPlan};
+    use this_is_giedrius_types::report::Currency;
+    use this_is_giedrius_types::report::adjustments::{AdjustmentRow, Habit, StoreHabit};
+    use this_is_giedrius_types::report::budget::BudgetRow;
 
     use super::*;
 

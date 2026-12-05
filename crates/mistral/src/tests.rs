@@ -1,9 +1,9 @@
 use std::time::Duration;
 
 use base64::Engine;
-use finance_core::ai::{BackendError, Generate};
-use finance_secrets::Secret;
 use serde_json::{Value, json};
+use this_is_giedrius_core::ai::{BackendError, Generate};
+use this_is_giedrius_secrets::Secret;
 
 use crate::fake::{chat, serve};
 use crate::{Chat, Mistral, valid_key};

@@ -1,5 +1,5 @@
-//! Report section types for `finance_core::reporting` (weekly report, net
-//! worth, taxonomy hints) and `finance_core::groups` (monthly spending).
+//! Report section types for `this_is_giedrius_core::reporting` (weekly report, net
+//! worth, taxonomy hints) and `this_is_giedrius_core::groups` (monthly spending).
 
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};

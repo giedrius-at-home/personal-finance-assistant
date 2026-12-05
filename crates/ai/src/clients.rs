@@ -7,13 +7,13 @@ use std::io::Read;
 use std::net::{IpAddr, SocketAddr, ToSocketAddrs};
 use std::time::Duration;
 
-use finance_core::ai::research::{self, Fetch, Fetched, Provider};
-use finance_core::ai::typesafe::{self, ChoiceRequest, ChoiceResult};
-use finance_core::ai::{BackendError, Choose};
-use finance_secrets::Secret;
 use reqwest::blocking::{Client, Response};
 use reqwest::redirect::Policy;
 use serde_json::Value;
+use this_is_giedrius_core::ai::research::{self, Fetch, Fetched, Provider};
+use this_is_giedrius_core::ai::typesafe::{self, ChoiceRequest, ChoiceResult};
+use this_is_giedrius_core::ai::{BackendError, Choose};
+use this_is_giedrius_secrets::Secret;
 
 const RETRYABLE: [u16; 4] = [429, 502, 503, 504];
 

@@ -16,17 +16,17 @@
 
 use std::collections::{HashMap, HashSet};
 
-use finance_types::gateway::{BudgetPlan, Direction, GroupMapping};
-use finance_types::report::Currency;
-use finance_types::report::outlook::{
-    DailyPoint, DailySpendingForecast, ExcludedCategory, FlowSource, ForecastExclusions,
-    GroupMonthForecast, MonthHabitForecast, PlannedFlow, WeekdayHabit,
-};
-use finance_types::report::plans::{PlanStatus, PlannedPaymentView};
-use finance_types::report::subscriptions::SubscriptionReport;
 use jiff::Zoned;
 use jiff::civil::Date;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{BudgetPlan, Direction, GroupMapping};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::outlook::{
+    DailyPoint, DailySpendingForecast, ExcludedCategory, FlowSource, ForecastExclusions,
+    GroupMonthForecast, MonthHabitForecast, PlannedFlow, WeekdayHabit,
+};
+use this_is_giedrius_types::report::plans::{PlanStatus, PlannedPaymentView};
+use this_is_giedrius_types::report::subscriptions::SubscriptionReport;
 
 use crate::budget::{budget_owner, plan_for};
 use crate::groups::{group_index, is_recurring_debit};
@@ -951,10 +951,10 @@ fn weekday_habits(values: &[f64], spend_days: &[bool], first_weekday: usize) -> 
 mod tests {
     use super::*;
     use crate::budget::default_budget;
-    use finance_types::report::UnitMoney;
-    use finance_types::report::subscriptions::ScheduledBillPayment;
     use jiff::civil::Weekday;
     use jiff::civil::date;
+    use this_is_giedrius_types::report::UnitMoney;
+    use this_is_giedrius_types::report::subscriptions::ScheduledBillPayment;
 
     fn now() -> Zoned {
         "2026-09-24T18:00:00+00:00[UTC]".parse().unwrap()

@@ -7,23 +7,23 @@ pub mod overtime;
 pub mod schedule;
 pub mod store;
 
-use finance_types::gateway::{
-    BudgetPlan, Repeat, Wish, WishKind, WishPurchase, WishSettings, WishSource, WishStatus,
-};
-use finance_types::report::allocation::CurrencyAllocation;
-use finance_types::report::wishes::{
-    ChangeableBill, Cut, EventOption, GoalOutlook, GoalStatus, OvertimeOutlook, OvertimeScenario,
-    Verdict, WishMonth, WishRow, WishesView,
-};
-use finance_types::report::{Currency, Dashboard};
 use jiff::civil::Date;
 use rust_decimal::Decimal;
 use schedule::{BillNow, Family, Planned, Saver};
+use this_is_giedrius_types::gateway::{
+    BudgetPlan, Repeat, Wish, WishKind, WishPurchase, WishSettings, WishSource, WishStatus,
+};
+use this_is_giedrius_types::report::allocation::CurrencyAllocation;
+use this_is_giedrius_types::report::wishes::{
+    ChangeableBill, Cut, EventOption, GoalOutlook, GoalStatus, OvertimeOutlook, OvertimeScenario,
+    Verdict, WishMonth, WishRow, WishesView,
+};
+use this_is_giedrius_types::report::{Currency, Dashboard};
 
 use crate::events::{EventNeed, GroupUsual};
-use finance_types::report::adjustments::Adjustments;
-use finance_types::report::events::{EventPhase, EventRow, EventSpend, EventsView};
 use std::collections::HashMap;
+use this_is_giedrius_types::report::adjustments::Adjustments;
+use this_is_giedrius_types::report::events::{EventPhase, EventRow, EventSpend, EventsView};
 
 use crate::load::Bill;
 
@@ -1115,9 +1115,9 @@ mod tests {
 
     use super::baseline::tests::{alloc, d, plan, plan_group, row};
     use super::*;
-    use finance_types::gateway::{CardSettings, WishPurchase, WishSource, WishStatus};
-    use finance_types::report::Currency;
     use jiff::civil::date;
+    use this_is_giedrius_types::gateway::{CardSettings, WishPurchase, WishSource, WishStatus};
+    use this_is_giedrius_types::report::Currency;
 
     #[test]
     fn set_asides_are_totalled_per_wish_in_the_order_money_reaches_them() {
@@ -1804,7 +1804,7 @@ mod tests {
         // November and 283.33 of December.
         let a = alloc("500", "500", vec![], vec![]);
         let parents = Wish {
-            event: Some(finance_types::gateway::EventDetails {
+            event: Some(this_is_giedrius_types::gateway::EventDetails {
                 starts_on: "2026-11-30".into(),
                 ends_on: "2026-12-05".into(),
                 ..Default::default()

@@ -5,16 +5,16 @@
 use std::collections::{BTreeMap, HashSet};
 use std::time::Duration;
 
-use finance_types::report::ReviewReport;
-use finance_types::report::review::{
-    Audited, BatchDecision, BatchSaved, CategoryChange, CategorySaved, DailyInboxItem,
-    DecisionStatus, DecisionsSaved, ProposalStatus, ReviewAction, ReviewDecision, ReviewItem,
-};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use rust_decimal::Decimal;
 use rust_decimal::prelude::ToPrimitive;
 use serde::Serialize;
+use this_is_giedrius_types::report::ReviewReport;
+use this_is_giedrius_types::report::review::{
+    Audited, BatchDecision, BatchSaved, CategoryChange, CategorySaved, DailyInboxItem,
+    DecisionStatus, DecisionsSaved, ProposalStatus, ReviewAction, ReviewDecision, ReviewItem,
+};
 
 use super::consolidation::CategoryConsolidation;
 use super::details::TransactionDetails;
@@ -1357,7 +1357,9 @@ fn ReviewRow(
         "Source".to_owned(),
         if jev {
             "Jev"
-        } else if item.method == finance_types::report::review::CategorisationMethod::Baseline {
+        } else if item.method
+            == this_is_giedrius_types::report::review::CategorisationMethod::Baseline
+        {
             "Transaction history"
         } else {
             "Suggestion"

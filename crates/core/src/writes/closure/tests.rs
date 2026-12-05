@@ -3,11 +3,11 @@
 
 use std::collections::BTreeMap;
 
-use finance_types::report::closure::{
-    AccountRoleDraft, AllocationLine, BalanceCheck, ClosureStatus, MonthPeriod, TransferStatus,
-};
 use jiff::civil::date;
 use rusqlite::Connection;
+use this_is_giedrius_types::report::closure::{
+    AccountRoleDraft, AllocationLine, BalanceCheck, ClosureStatus, MonthPeriod, TransferStatus,
+};
 
 use super::*;
 use crate::Snapshot;
@@ -15,7 +15,7 @@ use crate::closure::tests::{
     account, at, d, goal, line, period, review, role, snapshot, transfer, tx,
 };
 use crate::model::Kind;
-use finance_types::gateway::{Wish, WishDraft, WishPurchase, WishSource, WishStatus};
+use this_is_giedrius_types::gateway::{Wish, WishDraft, WishPurchase, WishSource, WishStatus};
 
 const TABLES: &str = "
 CREATE TABLE month_periods (month TEXT PRIMARY KEY, revision INTEGER NOT NULL,
@@ -665,7 +665,9 @@ fn confirm_refuses_closed_months_and_unchecked_accounts() {
     assert_eq!(error(result), "account cannot be confirmed");
 }
 
-fn statuses(db: &crate::writes::fixture::Db) -> Vec<finance_types::report::closure::BalanceStatus> {
+fn statuses(
+    db: &crate::writes::fixture::Db,
+) -> Vec<this_is_giedrius_types::report::closure::BalanceStatus> {
     let snap = db.snap();
     let period = stored(db.store.connection(), "2026-10-01");
     let roles = load_roles(db.store.connection()).unwrap();
@@ -697,7 +699,7 @@ fn settle_needs_every_account_confirmed() {
 
 #[test]
 fn banks_screen_reconciliation_makes_the_check_stale() {
-    use finance_types::report::closure::BalanceState;
+    use this_is_giedrius_types::report::closure::BalanceState;
     let mut db = confirm_db(ClosureStatus::Settling);
     let base = ledger(&db);
     db.write(|w, snap| confirm_balance(w, snap, october(), 1, "firefly:1", base + d("40")))
@@ -764,7 +766,7 @@ fn confirm_never_deletes_a_stored_id_that_is_not_its_reconciliation() {
 
 #[test]
 fn the_newest_bank_figure_and_its_date_reach_the_status() {
-    use finance_types::bank::{AccountBalance, BankRun};
+    use this_is_giedrius_types::bank::{AccountBalance, BankRun};
     let mut db = confirm_db(ClosureStatus::Settling);
     let balance = |currency: &str, bank: &str, on: Option<&str>| AccountBalance {
         account_id: 1,

@@ -2,8 +2,8 @@
 //! registry as `defs` and write the page's full resolved list, as `toggled` does.
 //! A saved plot's panel (`plot:<id>`) has no def: the layout's `plots` say it exists.
 
-use finance_types::plot::PlotSpec;
-use finance_types::ui::{
+use this_is_giedrius_types::plot::PlotSpec;
+use this_is_giedrius_types::ui::{
     MAX_NAME, MAX_PLOTS, MAX_TABS, PageLayout, PanelItem, SavedPlot, TabLayout, UiLayout,
 };
 
@@ -895,7 +895,7 @@ mod tests {
 
     #[test]
     fn saved_plots_survive_reset_and_tab_delete() {
-        let plots = vec![finance_types::ui::SavedPlot {
+        let plots = vec![this_is_giedrius_types::ui::SavedPlot {
             id: "p".into(),
             title: "P".into(),
             spec: Default::default(),

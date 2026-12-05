@@ -2,12 +2,12 @@
 //! baselines rewritten so every spending group costs its typical month, and
 //! what that judging says to cut. Pure arithmetic, nothing is saved.
 
-use finance_types::gateway::{BudgetPlan, Repeat};
-use finance_types::report::Currency;
-use finance_types::report::adjustments::Adjustments;
-use finance_types::report::allocation::CurrencyAllocation;
-use finance_types::report::wishes::{EmergencyFund, HabitCut, WishMonth};
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{BudgetPlan, Repeat};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::adjustments::Adjustments;
+use this_is_giedrius_types::report::allocation::CurrencyAllocation;
+use this_is_giedrius_types::report::wishes::{EmergencyFund, HabitCut, WishMonth};
 
 use super::baseline::{parse_month, ranking};
 use super::ladder::MonthBaseline;
@@ -267,12 +267,12 @@ pub fn fund(
 
 #[cfg(test)]
 mod tests {
-    use finance_types::gateway::Repeat;
-    use finance_types::report::Currency;
-    use finance_types::report::adjustments::{AdjustmentRow, Adjustments, Habit};
-    use finance_types::report::budget::BudgetRow;
-    use finance_types::report::wishes::{CardUsed, WishMonth};
     use jiff::civil::date;
+    use this_is_giedrius_types::gateway::Repeat;
+    use this_is_giedrius_types::report::Currency;
+    use this_is_giedrius_types::report::adjustments::{AdjustmentRow, Adjustments, Habit};
+    use this_is_giedrius_types::report::budget::BudgetRow;
+    use this_is_giedrius_types::report::wishes::{CardUsed, WishMonth};
 
     use super::*;
     use crate::wishes::baseline::tests::{alloc, d, plan, plan_group};

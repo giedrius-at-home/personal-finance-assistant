@@ -3,8 +3,8 @@
 //! approval. Python read these from `PFA_*` environment variables
 //! (`CategorySuggestionSettings.from_environment`).
 
-use finance_types::ai::AiSettings;
 use rusqlite::{Connection, OptionalExtension};
+use this_is_giedrius_types::ai::AiSettings;
 
 use crate::writes::{Writer, invalid};
 use crate::{Error, Result};
@@ -67,7 +67,7 @@ pub fn save(w: &Writer<'_>, settings: AiSettings) -> Result<AiSettings> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use finance_types::ai::Classifier;
+    use this_is_giedrius_types::ai::Classifier;
 
     #[test]
     fn settings_saved_for_ollama_read_as_mistral() {

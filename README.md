@@ -59,7 +59,7 @@ every account's postings and sums against MariaDB before replacing the local
 database (the previous file is kept as `finance.sqlite3.before-migrate`).
 
 ```bash
-cargo run --release -p finance-migrate
+cargo run --release -p this-is-giedrius-migrate
 ```
 
 ## Run
@@ -72,11 +72,11 @@ cd app/src-tauri && cargo tauri build --bundles app   # needs the signing key, s
 To look at the UI in a browser against the real data:
 
 ```bash
-(cd app/ui && trunk build) && cargo run --release -p finance-devserver -- app/ui/dist 1430
+(cd app/ui && trunk build) && cargo run --release -p this-is-giedrius-devserver -- app/ui/dist 1430
 ```
 
 The development server writes too. Point it at a copy, never the real file,
-when trying edits: `DEV_DB=/path/to/copy.sqlite3 cargo run --release -p finance-devserver …`.
+when trying edits: `DEV_DB=/path/to/copy.sqlite3 cargo run --release -p this-is-giedrius-devserver …`.
 
 Before the first write of each session the app saves a copy of the database
 to `~/Library/Application Support/Finance/backups/` (the last ten are kept).
@@ -191,7 +191,7 @@ To try Move locally on scratch data (never the real files):
 
 ```bash
 (cd app/ui && trunk build) && DEV_DB=/path/to/scratch/finance.sqlite3 \
-MOVE_DB=/path/to/scratch/move.sqlite3 cargo run -p finance-devserver -- app/ui/dist 1430
+MOVE_DB=/path/to/scratch/move.sqlite3 cargo run -p this-is-giedrius-devserver -- app/ui/dist 1430
 ```
 
 Then open `http://127.0.0.1:1430/#move`.
@@ -201,7 +201,7 @@ Then open `http://127.0.0.1:1430/#move`.
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
-cargo clippy -p finance-ui --target wasm32-unknown-unknown -- -D warnings
+cargo clippy -p this-is-giedrius-ui --target wasm32-unknown-unknown -- -D warnings
 cargo test --workspace
 cargo deny check
 ```

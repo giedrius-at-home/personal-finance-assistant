@@ -7,11 +7,13 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use finance_storage::{NewTransaction, counterparty_account, insert_transaction, search_text};
 use jiff::civil::Date;
 use regex::Regex;
 use rusqlite::{Connection, OptionalExtension, params};
 use rust_decimal::Decimal;
+use this_is_giedrius_storage::{
+    NewTransaction, counterparty_account, insert_transaction, search_text,
+};
 
 use super::{Connection as Consent, Entry, Window, normalize_iban};
 use crate::Result;

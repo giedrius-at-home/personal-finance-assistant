@@ -10,16 +10,16 @@ license = "UNLICENSED"
 publish = false
 
 [workspace.dependencies]
-finance-types = { path = "crates/types" }
-finance-storage = { path = "crates/storage" }
-finance-secrets = { path = "crates/secrets" }
-finance-core = { path = "crates/core" }
-finance-bank = { path = "crates/bank" }
-finance-notify = { path = "crates/notify" }
-finance-timesfm = { path = "crates/timesfm" }
-finance-ai = { path = "crates/ai" }
-finance-mistral = { path = "crates/mistral" }
-finance-server = { path = "app/server" }
+this-is-giedrius-types = { path = "crates/types" }
+this-is-giedrius-storage = { path = "crates/storage" }
+this-is-giedrius-secrets = { path = "crates/secrets" }
+this-is-giedrius-core = { path = "crates/core" }
+this-is-giedrius-bank = { path = "crates/bank" }
+this-is-giedrius-notify = { path = "crates/notify" }
+this-is-giedrius-timesfm = { path = "crates/timesfm" }
+this-is-giedrius-ai = { path = "crates/ai" }
+this-is-giedrius-mistral = { path = "crates/mistral" }
+this-is-giedrius-server = { path = "app/server" }
 move-types = { path = "crates/move-types" }
 move-core = { path = "crates/move-core" }
 anyhow = "1.0.104"

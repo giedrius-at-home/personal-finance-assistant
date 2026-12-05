@@ -5,18 +5,20 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use finance_storage::Store;
-use finance_types::DataStatus;
-use finance_types::gateway::{EventPick, Wish, WishDraft, WishPurchase, WishSettings};
-use finance_types::report::closure::{
-    AccountRoleDraft, ClosureAction, ClosureView, UnclassifiedAccounts,
-};
-use finance_types::report::events::EventsView;
-use finance_types::report::review::{self as rv, TransactionSearchQuery, TransactionSearchResult};
-use finance_types::report::wishes::WishesView;
-use finance_types::report::{Dashboard, ReviewReport};
 use jiff::Zoned;
 use rust_decimal::Decimal;
+use this_is_giedrius_storage::Store;
+use this_is_giedrius_types::DataStatus;
+use this_is_giedrius_types::gateway::{EventPick, Wish, WishDraft, WishPurchase, WishSettings};
+use this_is_giedrius_types::report::closure::{
+    AccountRoleDraft, ClosureAction, ClosureView, UnclassifiedAccounts,
+};
+use this_is_giedrius_types::report::events::EventsView;
+use this_is_giedrius_types::report::review::{
+    self as rv, TransactionSearchQuery, TransactionSearchResult,
+};
+use this_is_giedrius_types::report::wishes::WishesView;
+use this_is_giedrius_types::report::{Dashboard, ReviewReport};
 
 use crate::alerts::{Notification, Notifier, Outcome};
 use crate::daily::SeriesForecaster;
@@ -314,15 +316,15 @@ impl Service {
     /// backup (the layout is not ledger data).
     pub fn save_ui_layout(
         &self,
-        layout: finance_types::ui::UiLayout,
-    ) -> Result<finance_types::ui::UiLayout, String> {
+        layout: this_is_giedrius_types::ui::UiLayout,
+    ) -> Result<this_is_giedrius_types::ui::UiLayout, String> {
         self.write_with(false, |w| {
             crate::ui_layout::save(w, &layout)?;
             Ok(layout)
         })
     }
 
-    pub fn ui_layout(&self) -> Result<finance_types::ui::UiLayout, String> {
+    pub fn ui_layout(&self) -> Result<this_is_giedrius_types::ui::UiLayout, String> {
         self.read_store(crate::ui_layout::load)
     }
 
@@ -578,22 +580,22 @@ impl Service {
 
     pub fn plot_query(
         &self,
-        spec: finance_types::plot::PlotSpec,
-    ) -> Result<finance_types::plot::PlotData, String> {
+        spec: this_is_giedrius_types::plot::PlotSpec,
+    ) -> Result<this_is_giedrius_types::plot::PlotData, String> {
         self.read(|_, snap| crate::plot::plot_query(&Ctx::new(snap, &Zoned::now()), &spec))
     }
 
     pub fn save_budget_plan(
         &self,
-        plan: finance_types::gateway::BudgetPlan,
-    ) -> Result<finance_types::gateway::BudgetPlan, String> {
+        plan: this_is_giedrius_types::gateway::BudgetPlan,
+    ) -> Result<this_is_giedrius_types::gateway::BudgetPlan, String> {
         self.write(|w, snap| crate::writes::budget::save_budget_plan(w, snap, plan))
     }
 
     pub fn create_bill(
         &self,
-        request: finance_types::gateway::BillCreateRequest,
-    ) -> Result<finance_types::gateway::BillSaved, String> {
+        request: this_is_giedrius_types::gateway::BillCreateRequest,
+    ) -> Result<this_is_giedrius_types::gateway::BillSaved, String> {
         self.write(|w, snap| {
             let checks = crate::writes::bills::Checks::new(snap, &w.now)?;
             crate::writes::bills::create_bill(w, &checks, request)
@@ -602,7 +604,7 @@ impl Service {
 
     pub fn edit_bill(
         &self,
-        request: finance_types::gateway::BillEditRequest,
+        request: this_is_giedrius_types::gateway::BillEditRequest,
     ) -> Result<(), String> {
         self.write(|w, snap| {
             let checks = crate::writes::bills::Checks::new(snap, &w.now)?;
@@ -610,14 +612,17 @@ impl Service {
         })
     }
 
-    pub fn archive_bill(&self, request: finance_types::gateway::BillRef) -> Result<(), String> {
+    pub fn archive_bill(
+        &self,
+        request: this_is_giedrius_types::gateway::BillRef,
+    ) -> Result<(), String> {
         self.write(|w, _| crate::writes::bills::archive_bill(w, request))
     }
 
     pub fn save_subscription_categories(
         &self,
-        request: finance_types::gateway::SubscriptionCategoriesRequest,
-    ) -> Result<finance_types::gateway::SubscriptionCategoryRule, String> {
+        request: this_is_giedrius_types::gateway::SubscriptionCategoriesRequest,
+    ) -> Result<this_is_giedrius_types::gateway::SubscriptionCategoryRule, String> {
         self.write(|w, snap| {
             let checks = crate::writes::bills::Checks::new(snap, &w.now)?;
             crate::writes::bills::save_subscription_categories(w, &checks, request)
@@ -626,7 +631,7 @@ impl Service {
 
     pub fn link_bill_payment(
         &self,
-        request: finance_types::gateway::BillMatchRequest,
+        request: this_is_giedrius_types::gateway::BillMatchRequest,
     ) -> Result<(), String> {
         self.write(|w, snap| {
             let checks = crate::writes::bills::Checks::new(snap, &w.now)?;
@@ -636,7 +641,7 @@ impl Service {
 
     pub fn decline_bill_match(
         &self,
-        request: finance_types::gateway::BillMatchRequest,
+        request: this_is_giedrius_types::gateway::BillMatchRequest,
     ) -> Result<(), String> {
         self.write(|w, snap| {
             let checks = crate::writes::bills::Checks::new(snap, &w.now)?;
@@ -646,8 +651,8 @@ impl Service {
 
     pub fn create_planned_payment(
         &self,
-        request: &finance_types::gateway::PlannedPaymentRequest,
-    ) -> Result<finance_types::gateway::PlannedPayment, String> {
+        request: &this_is_giedrius_types::gateway::PlannedPaymentRequest,
+    ) -> Result<this_is_giedrius_types::gateway::PlannedPayment, String> {
         self.write(|w, snap| crate::writes::plans::create_planned_payment(w, snap, request))
     }
 
@@ -659,7 +664,7 @@ impl Service {
         &self,
         plan_id: &str,
         transaction_id: Option<&str>,
-    ) -> Result<finance_types::gateway::PlannedPayment, String> {
+    ) -> Result<this_is_giedrius_types::gateway::PlannedPayment, String> {
         self.write(|w, snap| {
             crate::writes::plans::tie_planned_payment(w, snap, plan_id, transaction_id)
         })
@@ -727,19 +732,21 @@ impl Service {
     }
 
     /// The Import, Status and Settings screens' data.
-    pub fn manage_workspace(&self) -> Result<finance_types::manage::ManageWorkspace, String> {
+    pub fn manage_workspace(
+        &self,
+    ) -> Result<this_is_giedrius_types::manage::ManageWorkspace, String> {
         let last_write = last_write(&self.path);
         self.read(|store, snap| crate::manage::workspace(store, snap, last_write))
     }
 
-    pub fn banks(&self) -> Result<finance_types::manage::BanksReport, String> {
+    pub fn banks(&self) -> Result<this_is_giedrius_types::manage::BanksReport, String> {
         self.read(|store, _| crate::manage::banks(store))
     }
 
     pub fn preview_csv_import(
         &self,
-        upload: finance_types::manage::CsvUpload,
-    ) -> Result<finance_types::manage::CsvPreview, String> {
+        upload: this_is_giedrius_types::manage::CsvUpload,
+    ) -> Result<this_is_giedrius_types::manage::CsvPreview, String> {
         self.read(|store, snap| {
             let conn = store.connection();
             let targets = crate::manage::import_targets(conn, snap)?;
@@ -760,8 +767,8 @@ impl Service {
 
     pub fn commit_csv_import(
         &self,
-        commit: finance_types::manage::CsvCommit,
-    ) -> Result<finance_types::manage::CsvCommitResult, String> {
+        commit: this_is_giedrius_types::manage::CsvCommit,
+    ) -> Result<this_is_giedrius_types::manage::CsvCommitResult, String> {
         let result = self.write(|w, snap| {
             let targets = crate::manage::import_targets(&w.tx, snap)?;
             crate::writes::csv_import::commit(w, &targets, &commit)
@@ -774,8 +781,8 @@ impl Service {
 
     pub fn preview_settings(
         &self,
-        form: finance_types::manage::SettingsForm,
-    ) -> Result<finance_types::manage::SettingsPreview, String> {
+        form: this_is_giedrius_types::manage::SettingsForm,
+    ) -> Result<this_is_giedrius_types::manage::SettingsPreview, String> {
         self.read(|store, snap| {
             crate::writes::settings::preview(
                 store.connection(),
@@ -787,7 +794,7 @@ impl Service {
 
     pub fn apply_settings(
         &self,
-        apply: finance_types::manage::SettingsApply,
+        apply: this_is_giedrius_types::manage::SettingsApply,
     ) -> Result<i64, String> {
         self.write(|w, snap| {
             crate::writes::settings::apply(w, &apply, &crate::manage::salary_accounts(snap))
@@ -832,7 +839,7 @@ impl Service {
     pub fn save_review_details(
         &self,
         details: rv::DetailsSave,
-    ) -> Result<finance_types::gateway::SavedDetails, String> {
+    ) -> Result<this_is_giedrius_types::gateway::SavedDetails, String> {
         self.write(|w, _| crate::writes::transactions::save_review_details(w, details))
     }
 
