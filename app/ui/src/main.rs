@@ -1,5 +1,7 @@
-//! Finance UI: the app shell, shared state and navigation. The layout and
-//! look follow the owner's web finance UI (personal-site `integrated-finance.tsx`).
+//! "This is Giedrius": the owner's apps in one window. A home screen picks
+//! Money (the finance app: this file's shell, shared state and navigation,
+//! after the owner's web finance UI, personal-site `integrated-finance.tsx`)
+//! or Move (`moves`: gym, food and body).
 
 mod api;
 // The whole design system is ported so screens can follow the site; not
@@ -8,6 +10,7 @@ mod api;
 mod ds;
 mod format;
 mod layout;
+mod moves;
 mod pages;
 mod plots;
 
@@ -184,8 +187,127 @@ pub fn state() -> AppState {
     expect_context::<AppState>()
 }
 
+/// The apps of "This is Giedrius".
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Which {
+    Home,
+    Money,
+    Move,
+}
+
+impl Which {
+    /// The address fragment that opens it (`/#move`, as notifications link).
+    fn hash(self) -> &'static str {
+        match self {
+            Self::Home => "",
+            Self::Money => "#money",
+            Self::Move => "#move",
+        }
+    }
+
+    /// What the address asks for: its fragment, or else the site's name
+    /// (`move.…` opens Move, `money.…` Money), or else the home screen.
+    fn from_address(hash: &str, host: &str) -> Self {
+        match hash {
+            "#money" => Self::Money,
+            "#move" => Self::Move,
+            "#home" => Self::Home,
+            _ if host.starts_with("move.") => Self::Move,
+            _ if host.starts_with("money.") || host.starts_with("finance.") => Self::Money,
+            _ => Self::Home,
+        }
+    }
+}
+
+/// Lets a screen inside an app go back to the home screen.
+#[derive(Clone, Copy, Debug)]
+struct Apps(RwSignal<Which>);
+
 #[component]
 fn App() -> impl IntoView {
+    let host = moves::js::host_name();
+    let which = RwSignal::new(Which::from_address(&moves::js::hash(), &host));
+    provide_context(Apps(which));
+    // Back and forward, and a notification's link while the app is open.
+    let on_hash = window_event_listener(ev::hashchange, {
+        let host = host.clone();
+        move |_| which.set(Which::from_address(&moves::js::hash(), &host))
+    });
+    on_cleanup(move || on_hash.remove());
+    Effect::new(move |_| {
+        let now = which.get();
+        // On its own site an app is the address itself; "#home" leaves it.
+        let own = Which::from_address("", &host);
+        moves::js::set_hash(match now {
+            Which::Home if own != Which::Home => "#home",
+            _ if now == own => "",
+            _ => now.hash(),
+        });
+        moves::js::set_accent(if now == Which::Move {
+            "personal"
+        } else {
+            "finance"
+        });
+        moves::js::set_title(match now {
+            Which::Home => "This is Giedrius",
+            Which::Money => "Money · This is Giedrius",
+            Which::Move => "Move · This is Giedrius",
+        });
+    });
+    if api::in_app()
+        && let Some(root) = document().document_element()
+    {
+        let _ = root.class_list().add_1("glass");
+    }
+    move || match which.get() {
+        Which::Home => view! { <Home which /> }.into_any(),
+        Which::Money => view! { <Money /> }.into_any(),
+        Which::Move => {
+            view! { <moves::Move on_home=Callback::new(move |()| which.set(Which::Home)) /> }
+                .into_any()
+        }
+    }
+}
+
+/// The home screen: one card per app.
+#[component]
+fn Home(which: RwSignal<Which>) -> impl IntoView {
+    let card = move |to: Which, icon: Icon, name: &'static str, about: &'static str| {
+        view! {
+            <button
+                type="button"
+                class="glass-card group grid content-start gap-3 rounded-xl border border-border bg-card-muted p-6 text-left transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-8"
+                on:click=move |_| which.set(to)
+            >
+                <span class="flex size-10 items-center justify-center rounded-pill bg-contrast text-fg-on-contrast">
+                    <Lucide icon=icon size=18 />
+                </span>
+                <span class="text-2xl font-semibold tracking-tight">{name}</span>
+                <span class="text-sm text-fg-muted">{about}</span>
+                <span class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-fg-muted group-hover:text-fg">
+                    "Open" <Lucide icon=Icon::ArrowRight size=13 />
+                </span>
+            </button>
+        }
+    };
+    view! {
+        <div class="app-surface h-full overflow-y-auto font-sans text-fg">
+            <div class="fixed inset-x-0 top-0 z-40 hidden h-10 [.glass_&]:block" data-tauri-drag-region=""></div>
+            <main class="mx-auto w-full max-w-4xl px-4 pb-[calc(3rem+env(safe-area-inset-bottom))] pt-[calc(4rem+env(safe-area-inset-top))] sm:px-8 sm:pt-[calc(6rem+env(safe-area-inset-top))]">
+                <Eyebrow level=Heading::P>"This is Giedrius"</Eyebrow>
+                <h1 class="mt-1.5 text-display font-semibold leading-none tracking-tight">"Your apps"</h1>
+                <div class="mt-8 grid gap-4 sm:grid-cols-2">
+                    {card(Which::Money, Icon::Wallet, "Money", "Spending, plans, wishes and the banks.")}
+                    {card(Which::Move, Icon::Activity, "Move", "Gym, food and drink, body and the watch.")}
+                </div>
+            </main>
+        </div>
+    }
+}
+
+/// The Money app.
+#[component]
+fn Money() -> impl IntoView {
     let revision = RwSignal::new(0_u32);
     let app = AppState {
         tab: RwSignal::new(Tab::Overview),
@@ -229,12 +351,6 @@ fn App() -> impl IntoView {
             }
         }
     });
-    if api::in_app()
-        && let Some(root) = document().document_element()
-    {
-        let _ = root.class_list().add_1("glass");
-    }
-
     // A scheduled bank sync wrote new transactions: reload every screen.
     let on_sync = wasm_bindgen::closure::Closure::<dyn FnMut()>::new(move || {
         revision.try_update(|n| *n += 1);
@@ -321,7 +437,7 @@ fn Header() -> impl IntoView {
     view! {
         <div class="mb-6 flex items-start justify-between gap-4 sm:mb-7 sm:items-center" data-tauri-drag-region="">
             <div class="min-w-0" data-tauri-drag-region="">
-                <Eyebrow level=Heading::P>"Finance"</Eyebrow>
+                <Eyebrow level=Heading::P>"Money"</Eyebrow>
                 <h1 class="mt-1.5 text-display font-semibold leading-none tracking-tight">"Your money"</h1>
                 <p class="mt-2 flex items-center gap-2 text-xs text-fg-muted">
                     <span
@@ -335,6 +451,15 @@ fn Header() -> impl IntoView {
                 </p>
             </div>
             <div class="flex shrink-0 items-center gap-2">
+                <button
+                    type="button"
+                    class=cn([button_class(Variant::Secondary, Size::Md).as_str(), "size-9 px-0 sm:size-auto sm:h-10 sm:px-4"])
+                    aria-label="All apps"
+                    on:click={move |_| expect_context::<Apps>().0.set(Which::Home)}
+                >
+                    <Lucide icon=Icon::House size=15 />
+                    <span class="sr-only sm:not-sr-only">"All apps"</span>
+                </button>
                 <button
                     type="button"
                     class=cn([button_class(Variant::Secondary, Size::Md).as_str(), "size-9 px-0 sm:size-auto sm:h-10 sm:px-4"])

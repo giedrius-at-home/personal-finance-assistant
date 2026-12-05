@@ -183,6 +183,37 @@ impl Mistral {
         prompt: &str,
         temperature: f64,
     ) -> Result<String, BackendError> {
+        self.chat(model, system, json!(prompt), temperature)
+    }
+
+    /// [`Self::chat_json`] about a picture (a vision model): `image` is a
+    /// JPEG, PNG or WebP of type `mime`.
+    pub fn chat_json_image(
+        &self,
+        model: &str,
+        system: Option<&str>,
+        prompt: &str,
+        mime: &str,
+        image: &[u8],
+    ) -> Result<String, BackendError> {
+        if !matches!(mime, "image/jpeg" | "image/png" | "image/webp") {
+            return Err(BackendError::Invalid("Use a JPEG, PNG or WebP picture."));
+        }
+        let encoded = base64::engine::general_purpose::STANDARD.encode(image);
+        let content = json!([
+            {"type": "text", "text": prompt},
+            {"type": "image_url", "image_url": format!("data:{mime};base64,{encoded}")},
+        ]);
+        self.chat(model, system, content, 0.0)
+    }
+
+    fn chat(
+        &self,
+        model: &str,
+        system: Option<&str>,
+        content: Value,
+        temperature: f64,
+    ) -> Result<String, BackendError> {
         if !valid_model(model) {
             return Err(BackendError::Invalid("Enter a Mistral model."));
         }
@@ -190,7 +221,7 @@ impl Mistral {
         if let Some(system) = system {
             messages.push(json!({"role": "system", "content": system}));
         }
-        messages.push(json!({"role": "user", "content": prompt}));
+        messages.push(json!({"role": "user", "content": content}));
         let document = self.json(
             "/v1/chat/completions",
             Some(&json!({

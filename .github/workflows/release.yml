@@ -1,6 +1,6 @@
 name: Release
 
-# Builds, signs and publishes Finance.app as a new release after every push
+# Builds, signs and publishes the app ("This is Giedrius") as a new release after every push
 # to main that passes CI (which also deploys the Oracle server), so the app
 # and the server stay in step. It can also be started by hand (Actions ->
 # Release -> Run workflow, or `gh workflow run release.yml`).
@@ -80,19 +80,23 @@ jobs:
 
       - name: Publish release
         run: |
-          bundle=target/release/bundle
-          gh release create "$TAG" --target "$SHA" --title "Finance $TAG" --generate-notes \
-            "$bundle/macos/Finance.app.tar.gz" \
-            "$bundle/macos/Finance.app.tar.gz.sig"
+          # GitHub turns the spaces of an asset's name into dots, so the
+          # bundle is published under a name without any. The signature is
+          # of the file's contents and stays valid.
+          bundle="target/release/bundle/macos/This is Giedrius.app.tar.gz"
+          cp "$bundle" Giedrius.app.tar.gz
+          cp "$bundle.sig" Giedrius.app.tar.gz.sig
+          gh release create "$TAG" --target "$SHA" --title "This is Giedrius $TAG" --generate-notes \
+            Giedrius.app.tar.gz Giedrius.app.tar.gz.sig
 
       - name: Publish latest.json
         run: |
           # API asset URLs, because the repository is private: the app sends
           # its token and Accept: application/octet-stream to download them.
           url=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
-            --jq '.assets[] | select(.name == "Finance.app.tar.gz") | .url')
+            --jq '.assets[] | select(.name == "Giedrius.app.tar.gz") | .url')
           notes=$(gh release view "$TAG" --json body --jq .body)
-          SIG="$(cat target/release/bundle/macos/Finance.app.tar.gz.sig)" URL="$url" NOTES="$notes" \
+          SIG="$(cat Giedrius.app.tar.gz.sig)" URL="$url" NOTES="$notes" \
           python3 - <<'PY'
           import datetime, json, os
           entry = {"signature": os.environ["SIG"], "url": os.environ["URL"]}

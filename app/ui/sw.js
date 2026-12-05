@@ -12,7 +12,7 @@ self.addEventListener('push', (event) => {
     data = { body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'Finance', {
+    self.registration.showNotification(data.title || 'This is Giedrius', {
       body: data.body || '',
       tag: data.tag || undefined,
       renotify: !!data.tag,

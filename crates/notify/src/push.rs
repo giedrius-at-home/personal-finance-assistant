@@ -431,7 +431,8 @@ where
         let message = PushMessage {
             title,
             body,
-            url: "/".into(),
+            // Money, also where the address opens the home screen.
+            url: "/#money".into(),
             tag: format!("alert:{}", n.name),
             urgent: true,
         };
