@@ -1,12 +1,15 @@
-//! Move → Gym: log an exercise between sets (any name, any number of sets,
-//! each with its own repetitions and weight or help), see the day's
-//! workout, earlier ones, and how one exercise has gone over time.
+//! Move → Gym: log a session by answering three fixed questions in your own
+//! words (the server has Mistral turn "what did you do" into exercises and
+//! sets), or one exercise by hand (any name, any number of sets, each with
+//! its own repetitions and weight or help); see the day's workout, earlier
+//! ones, and how one exercise has gone over time.
 
 use std::sync::Arc;
 
 use leptos::prelude::*;
 use move_types::{
-    Exercise, ExerciseDay, KnownExercise, Load, Set as LiftSet, Workout, number, sets_text,
+    Exercise, ExerciseDay, KnownExercise, Load, SESSION_KINDS, SessionAnswers, Set as LiftSet,
+    Workout, number, sets_text,
 };
 use serde_json::json;
 
@@ -14,10 +17,10 @@ use super::today::Unavailable;
 use super::{Refusal, day_label, send, state};
 use crate::api::load;
 use crate::ds::charts::{Line, LineChart, Series};
-use crate::ds::patterns::{ACTIONS, FIELD_ROW, HINT, MUTED, SECTION_GRID};
+use crate::ds::patterns::{ACTIONS, CHIPS, FIELD_ROW, HINT, MUTED, SECTION_GRID};
 use crate::ds::{
     Button, CONTROL, Card, CardDescription, CardHeader, CardTitle, Field, Heading, Icon, Input,
-    Lucide, Select, Size, Skeleton, Variant,
+    Lucide, Select, Size, Skeleton, StepState, Variant, step_class,
 };
 
 /// One set being typed: (key, repetitions, kilograms).
@@ -251,6 +254,156 @@ fn ExerciseForm(form: Form, known: Signal<Vec<KnownExercise>>) -> impl IntoView 
     }
 }
 
+/// [`CONTROL`] for a few lines of text.
+const TEXT_AREA: &str = "min-h-24 w-full rounded-sm border border-border bg-card-strong px-3 py-2 text-sm text-fg placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
+
+/// A workout the way the owner would say it: "Pull ups 3 × 8 @ 40 kg help, …".
+fn said(workout: &Workout) -> String {
+    workout
+        .exercises
+        .iter()
+        .map(|e| format!("{} {}", e.name, sets_text(e.load, &e.sets)))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// The session as three questions, always the same: what kind, what was
+/// done, how it went. The answers are free text; the server reads them.
+#[component]
+fn SessionForm(date: RwSignal<String>, workouts: Signal<Vec<Workout>>) -> impl IntoView {
+    let kind = RwSignal::new(String::new());
+    let did = RwSignal::new(String::new());
+    let went = RwSignal::new(String::new());
+    let error = RwSignal::new(None::<String>);
+    let (busy, logged) = (RwSignal::new(false), RwSignal::new(false));
+    // Reading ends with the workouts loaded anew or a refusal.
+    Effect::new(move |_| {
+        workouts.track();
+        error.track();
+        busy.set(false);
+    });
+    // The kinds offered, then the owner's own session names.
+    let kinds = Memo::new(move |_| {
+        let mut kinds: Vec<String> = SESSION_KINDS.iter().map(|k| (*k).to_owned()).collect();
+        workouts.with(|all| {
+            for w in all {
+                let title = w.title.trim();
+                if !title.is_empty()
+                    && kinds.len() < SESSION_KINDS.len() + 6
+                    && !kinds.iter().any(|k| k.eq_ignore_ascii_case(title))
+                {
+                    kinds.push(title.to_owned());
+                }
+            }
+        });
+        kinds
+    });
+    // The last session of the chosen kind, to go by.
+    let last = Memo::new(move |_| {
+        let (kind, date) = (kind.get(), date.get());
+        if kind.is_empty() {
+            return None;
+        }
+        workouts.with(|all| {
+            all.iter()
+                .find(|w| {
+                    w.title.trim().eq_ignore_ascii_case(&kind)
+                        && w.date != date
+                        && !w.exercises.is_empty()
+                })
+                .map(|w| (day_label(&w.date), said(w)))
+        })
+    });
+    let log = move |_| {
+        let answers = SessionAnswers {
+            date: date.get_untracked(),
+            kind: kind.get_untracked(),
+            did: did.get_untracked(),
+            went: went.get_untracked(),
+        };
+        if answers.did.trim().is_empty() && answers.went.trim().is_empty() {
+            return error.set(Some("Say what you did.".to_owned()));
+        }
+        busy.set(true);
+        logged.set(false);
+        send::<Workout>(
+            "move_log_session",
+            json!({ "answers": answers }),
+            error,
+            move |_| {
+                kind.set(String::new());
+                did.set(String::new());
+                went.set(String::new());
+                logged.set(true);
+            },
+        );
+    };
+    view! {
+        <div class="grid gap-5">
+            <Field label="Day" id="session-date" class="max-w-44">
+                <Input value=date id="session-date" kind="date" />
+            </Field>
+            <div class="grid gap-1.5">
+                <span class="text-sm font-medium">"1. What kind of session?"</span>
+                <div class=CHIPS role="group" aria-label="Kind of session">
+                    {move || kinds.get().into_iter().map(|name| {
+                        let (shown, picked) = (name.clone(), name.clone());
+                        let on = move || kind.with(|k| *k == name);
+                        view! {
+                            <button
+                                type="button"
+                                aria-pressed={let on = on.clone(); move || on().to_string()}
+                                class={let on = on.clone(); move || step_class(if on() { StepState::Current } else { StepState::Upcoming })}
+                                on:click=move |_| kind.update(|k| {
+                                    *k = if *k == picked { String::new() } else { picked.clone() };
+                                })
+                            >
+                                {shown}
+                            </button>
+                        }
+                    }).collect_view()}
+                </div>
+            </div>
+            <Field label="2. What did you do?" id="session-did" hint="Say it as you would to a friend: the exercises, the sets and repetitions, the weight. \"With 40 kg help\" for assisted machines and bands.">
+                <textarea
+                    id="session-did"
+                    class=TEXT_AREA
+                    rows="4"
+                    maxlength="2000"
+                    placeholder="Pull ups 3x8 with 40 kg help, lat pulldown 55 kg 10, 10, 8, curls 3x12 at 12.5, 10 min on the bike"
+                    prop:value=move || did.get()
+                    on:input=move |e| did.set(event_target_value(&e))
+                ></textarea>
+            </Field>
+            {move || last.get().map(|(day, text)| {
+                let again = text.clone();
+                view! {
+                    <div class="grid gap-2">
+                        <p class=HINT><span class="font-medium text-fg">{format!("Last time ({day}): ")}</span>{text}</p>
+                        <div>
+                            <Button variant=Variant::Secondary size=Size::Sm on_click=Callback::new(move |_| did.set(again.clone()))>
+                                "Start from last time"
+                            </Button>
+                        </div>
+                    </div>
+                }
+            })}
+            <Field label="3. How did it go?" id="session-went">
+                <Input value=went id="session-went" placeholder="Optional: strong, tired, shoulder felt off" />
+            </Field>
+            <div class=ACTIONS>
+                <Button on_click=Callback::new(log) disabled=busy>
+                    {move || if busy.get() { "Reading…" } else { "Log the session" }}
+                </Button>
+                {move || logged.get().then(|| view! {
+                    <span class=HINT role="status">"Logged. It is in the workout below; change anything there."</span>
+                })}
+            </div>
+            <Refusal error />
+        </div>
+    }
+}
+
 /// The exercises of one workout; with `form`, each can be changed or removed.
 fn exercise_list(workout: &Workout, form: Option<Form>) -> impl IntoView + use<> {
     let error = RwSignal::new(None::<String>);
@@ -390,6 +543,7 @@ pub fn Gym() -> impl IntoView {
             .and_then(Result::ok)
             .and_then(|all| all.into_iter().find(|w| w.date == date))
     });
+    let all = Signal::derive(move || workouts.data.get().and_then(Result::ok).unwrap_or_default());
     let (title, note) = (RwSignal::new(String::new()), RwSignal::new(String::new()));
     Effect::new(move |_| {
         let workout = of_day.get();
@@ -416,7 +570,16 @@ pub fn Gym() -> impl IntoView {
             <Card>
                 <CardHeader>
                     <div>
-                        <CardTitle level=Heading::H2>{move || if form.id.get().is_empty() { "Log an exercise" } else { "Change the exercise" }}</CardTitle>
+                        <CardTitle level=Heading::H2>"Log a session"</CardTitle>
+                        <CardDescription>"Three questions, answered in your own words; the exercises and sets are read from what you say."</CardDescription>
+                    </div>
+                </CardHeader>
+                <SessionForm date=form.date workouts=all />
+            </Card>
+            <Card>
+                <CardHeader>
+                    <div>
+                        <CardTitle level=Heading::H2>{move || if form.id.get().is_empty() { "Or one exercise by hand" } else { "Change the exercise" }}</CardTitle>
                         <CardDescription>"Type any exercise; one done before fills in last time's sets."</CardDescription>
                     </div>
                 </CardHeader>

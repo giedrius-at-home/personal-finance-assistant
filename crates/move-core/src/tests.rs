@@ -1,5 +1,6 @@
 use move_types::{
-    Exercise, ExerciseDraft, Food, Load, MeasurementsDraft, Picture, Scan, Set, Settings,
+    Exercise, ExerciseDraft, Food, Load, MeasurementsDraft, Picture, Scan, SessionAnswers, Set,
+    Settings,
 };
 
 use super::*;
@@ -62,6 +63,73 @@ fn an_exercise_makes_the_days_workout_and_is_remembered() {
 }
 
 #[test]
+fn a_described_session_becomes_the_days_workout() {
+    let (s, dir) = service();
+    s.save_exercise(pull_ups("2026-12-01")).unwrap();
+    let answers = |did: &str, went: &str| SessionAnswers {
+        date: "2026-12-03".into(),
+        kind: "Pull".into(),
+        did: did.into(),
+        went: went.into(),
+    };
+    // A model that is down, or an answer that cannot be saved whole, saves nothing.
+    assert!(
+        s.log_session(&answers("pullups 3x8", ""), |_, _| Err("down".into()))
+            .is_err()
+    );
+    let too_many = format!(
+        r#"{{"exercises": [{{"name": "Rows", "sets": [{{"reps": 8, "kg": 50}}]}},
+            {{"name": "Curls", "sets": [{}]}}]}}"#,
+        vec![r#"{"reps": 1, "kg": 5}"#; 31].join(",")
+    );
+    assert!(
+        s.log_session(&answers("rows and curls", ""), |_, _| Ok(too_many))
+            .is_err()
+    );
+    assert_eq!(s.workouts(10).unwrap().len(), 1);
+
+    let workout = s
+        .log_session(&answers("pullups 2x8 with 35 help, bike", "Strong"), |model, prompt| {
+            assert_eq!(model, "mistral-small-latest");
+            assert!(prompt.contains("\"Pull ups\" (assist)"));
+            Ok(r#"{"exercises": [{"name": "pull ups", "sets": [{"reps": 8, "kg": 35}, {"reps": 8, "kg": 35}]}],
+                   "other": "bike"}"#
+                .into())
+        })
+        .unwrap();
+    assert_eq!(workout.title, "Pull");
+    assert_eq!(workout.note, "Strong; bike");
+    assert_eq!(workout.exercises.len(), 1);
+    assert_eq!(workout.exercises[0].name, "Pull ups");
+    assert_eq!(workout.exercises[0].load, Load::Assist);
+
+    // More of the same day is added; without a description the model is not asked.
+    let more = s
+        .log_session(
+            &SessionAnswers {
+                kind: String::new(),
+                ..answers("", "Tired at the end")
+            },
+            |_, _| unreachable!(),
+        )
+        .unwrap();
+    assert_eq!(more.title, "Pull");
+    assert_eq!(more.note, "Strong; bike; Tired at the end");
+    assert_eq!(more.exercises.len(), 1);
+    assert!(
+        s.log_session(
+            &SessionAnswers {
+                date: "2026-12-03".into(),
+                ..SessionAnswers::default()
+            },
+            |_, _| unreachable!()
+        )
+        .is_err()
+    );
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
 fn bad_exercises_are_refused() {
     let (s, dir) = service();
     let mut draft = pull_ups("2026-12-01");
@@ -109,38 +177,28 @@ fn today_counts_the_week_against_the_plan() {
 }
 
 #[test]
-fn food_adds_up_with_the_drinks() {
+fn food_is_kept_with_the_drinks() {
     let (s, dir) = service();
-    let food = |date: &str, name: &str, kcal: f64, drinks: Option<f64>| Food {
+    let food = |date: &str, name: &str, drinks: Option<f64>| Food {
         date: date.into(),
         name: name.into(),
-        kcal: Some(kcal),
-        protein: Some(10.0),
         drinks,
         ..Food::default()
     };
-    s.save_food(food("2026-11-30", "Beer", 150.0, Some(1.5)))
-        .unwrap();
-    let saved = s
-        .save_food(food("2026-12-02", "Skyr", 120.0, None))
-        .unwrap();
-    s.save_food(food("2026-12-02", "Wine", 250.0, Some(2.0)))
-        .unwrap();
+    s.save_food(food("2026-11-30", "Beer", Some(1.5))).unwrap();
+    let saved = s.save_food(food("2026-12-02", "Skyr", None)).unwrap();
+    s.save_food(food("2026-12-02", "Wine", Some(2.0))).unwrap();
     let day = s.food_day("2026-12-02").unwrap();
     assert_eq!(day.entries.len(), 2);
-    assert_eq!(day.total.kcal, 370.0);
-    assert_eq!(day.total.drinks, 2.0);
+    assert_eq!(day.drinks, 2.0);
     assert_eq!(day.history.len(), 14);
     assert_eq!(day.known.len(), 3);
+    assert_eq!(day.unsorted, 3);
     // Monday to Wednesday.
-    assert_eq!(s.today("2026-12-02").unwrap().drinks_week, 3.5);
+    let today = s.today("2026-12-02").unwrap();
+    assert_eq!(today.drinks_week, 3.5);
+    assert_eq!((today.food_entries, today.drinks_today), (2, 2.0));
 
-    s.save_food(Food {
-        kcal: Some(100.0),
-        ..saved.clone()
-    })
-    .unwrap();
-    assert_eq!(s.food_day("2026-12-02").unwrap().total.kcal, 350.0);
     s.delete_food(&saved.id).unwrap();
     assert_eq!(s.food_day("2026-12-02").unwrap().entries.len(), 1);
     assert!(
@@ -150,6 +208,132 @@ fn food_adds_up_with_the_drinks() {
         })
         .is_err()
     );
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn food_is_sorted_into_kinds_and_shows_as_trends() {
+    let (s, dir) = service();
+    let food = |date: &str, name: &str| Food {
+        date: date.into(),
+        name: name.into(),
+        ..Food::default()
+    };
+    let kinds = |list: &[&str]| list.iter().map(|k| (*k).to_owned()).collect::<Vec<_>>();
+    s.save_food(food("2026-11-10", "Salmon salad")).unwrap();
+    s.save_food(food("2026-11-30", "salmon salad")).unwrap();
+    let beer = s.save_food(food("2026-12-02", "A pint of beer")).unwrap();
+    assert_eq!(beer.kinds, None);
+    assert_eq!(
+        s.unsorted_foods(10).unwrap(),
+        ["A pint of beer", "salmon salad"]
+    );
+
+    s.sort_food(
+        "Salmon salad",
+        &food::Sorted {
+            kinds: kinds(&["vegetables", "fish", "nonsense"]),
+            drinks: None,
+        },
+    )
+    .unwrap();
+    s.sort_food(
+        "A pint of beer",
+        &food::Sorted {
+            kinds: kinds(&["alcohol"]),
+            drinks: Some(2.0),
+        },
+    )
+    .unwrap();
+    assert!(s.unsorted_foods(10).unwrap().is_empty());
+
+    let day = s.food_day("2026-12-02").unwrap();
+    assert_eq!(day.unsorted, 0);
+    assert_eq!(day.entries[0].kinds, Some(kinds(&["alcohol"])));
+    assert_eq!(day.drinks, 2.0);
+    assert_eq!(day.logged_before, 1);
+    let trend = |kind: &str| {
+        day.trends
+            .iter()
+            .find(|t| t.kind == kind)
+            .map(|t| (t.days, t.before))
+    };
+    assert_eq!(trend("fish"), Some((1, 1)));
+    assert_eq!(trend("alcohol"), Some((1, 0)));
+    assert_eq!(trend("fruit"), None);
+    let last = day.history.last().unwrap();
+    assert!(last.logged && last.kinds == kinds(&["alcohol"]));
+    assert_eq!(
+        s.today("2026-12-02").unwrap().food_kinds,
+        kinds(&["alcohol"])
+    );
+
+    // A food eaten before needs no sorting, and brings its drinks.
+    let again = s.save_food(food("2026-12-03", "a pint of beer")).unwrap();
+    assert_eq!(again.kinds, Some(kinds(&["alcohol"])));
+    assert_eq!(again.drinks, Some(2.0));
+    // The owner's own kinds stay while the name does…
+    let fixed = s
+        .save_food(Food {
+            kinds: Some(kinds(&["sugary_drinks", "alcohol", "nonsense"])),
+            ..again.clone()
+        })
+        .unwrap();
+    assert_eq!(fixed.kinds, Some(kinds(&["sugary_drinks", "alcohol"])));
+    let kept = s
+        .save_food(Food {
+            kinds: None,
+            meal: "Drink".into(),
+            ..fixed.clone()
+        })
+        .unwrap();
+    assert_eq!(kept.kinds, fixed.kinds);
+    // …and a new name waits to be sorted again.
+    let renamed = s
+        .save_food(Food {
+            kinds: None,
+            name: "Radler".into(),
+            ..fixed
+        })
+        .unwrap();
+    assert_eq!(renamed.kinds, None);
+    std::fs::remove_dir_all(dir).ok();
+}
+
+#[test]
+fn waiting_food_is_sorted_in_one_call() {
+    let (s, dir) = service();
+    for name in ["Oats with banana", "Kebab"] {
+        s.save_food(Food {
+            date: "2026-12-02".into(),
+            name: name.into(),
+            ..Food::default()
+        })
+        .unwrap();
+    }
+    // A failed call leaves everything waiting.
+    assert!(s.sort_waiting_foods(|_, _| Err("down".into())).is_err());
+    let done = s
+        .sort_waiting_foods(|model, prompt| {
+            assert_eq!(model, "mistral-small-latest");
+            assert!(prompt.contains("1. \"Kebab\"") && prompt.contains("2. \"Oats with banana\""));
+            Ok(
+                r#"{"items": [{"n": 2, "kinds": ["whole_grains", "fruit"], "drinks": null}]}"#
+                    .into(),
+            )
+        })
+        .unwrap();
+    assert_eq!(done, 1);
+    assert_eq!(s.unsorted_foods(10).unwrap(), ["Kebab"]);
+    let day = s.food_day("2026-12-02").unwrap();
+    assert_eq!(
+        day.entries[0].kinds,
+        Some(vec!["fruit".to_owned(), "whole_grains".to_owned()])
+    );
+    s.sort_waiting_foods(|_, _| Ok(r#"{"items": [{"n": 1, "kinds": ["fried"]}]}"#.into()))
+        .unwrap();
+    // Nothing waits: the model is not asked.
+    assert_eq!(s.sort_waiting_foods(|_, _| unreachable!()), Ok(0));
     std::fs::remove_dir_all(dir).ok();
 }
 

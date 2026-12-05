@@ -64,6 +64,9 @@ const WRONG_LOGIN: Duration = Duration::from_secs(1);
 const REMINDER_EVERY: Duration = Duration::from_secs(10 * 60);
 /// Reading a scan sheet's picture.
 const SCAN_TIMEOUT: Duration = Duration::from_secs(90);
+/// Reading what the owner typed (food to sort, a gym session): a short
+/// answer, and the owner waits.
+const TEXT_TIMEOUT: Duration = Duration::from_secs(30);
 /// The phone's Health Connect export, uploaded as one file.
 const HEALTH_IMPORT: &str = "/move/health-import";
 const MAX_HEALTH_IMPORT: usize = 96 << 20;
@@ -392,15 +395,79 @@ fn read_scan(app: &App, picture: &move_types::Picture) -> Result<move_types::Sca
     move_core::scan::parse(&answer)
 }
 
+/// One question to Mistral about text the owner typed in Move; `what` names
+/// the thing that failed ("The food could not be sorted").
+fn ask_mistral(
+    app: &App,
+    system: &str,
+    what: &str,
+    model: &str,
+    prompt: &str,
+) -> Result<String, String> {
+    let client = app
+        .assistant
+        .mistral(TEXT_TIMEOUT)
+        .map_err(|_| "Save the Mistral key first (Money → Manage → Settings → AI).".to_owned())?;
+    client
+        .attempts(2)
+        .chat_json(model, Some(system), prompt, 0.0)
+        .map_err(|e| format!("{what}: {}", finance_mistral::message(&e)))
+}
+
+/// Sort the food entries that wait into kinds with Mistral; how many
+/// names were sorted.
+fn sort_foods(app: &App) -> Result<u32, String> {
+    moves(app)?.sort_waiting_foods(|model, prompt| {
+        ask_mistral(
+            app,
+            move_core::food::SYSTEM,
+            "The food could not be sorted",
+            model,
+            prompt,
+        )
+    })
+}
+
+/// Log a gym session from the owner's answers, read by Mistral.
+fn log_session(
+    app: &App,
+    answers: &move_types::SessionAnswers,
+) -> Result<move_types::Workout, String> {
+    moves(app)?.log_session(answers, |model, prompt| {
+        ask_mistral(
+            app,
+            move_core::session::SYSTEM,
+            "The session could not be read",
+            model,
+            prompt,
+        )
+    })
+}
+
 /// The commands that need the server's own parts; the rest are shared.
 fn run(app: &App, cmd: &str, args: Value) -> Result<Value, String> {
     let (service, syncer) = (&app.service, &app.syncer);
     if cmd == "move_read_scan" {
         return arg(args, "picture").and_then(|p| ok(read_scan(app, &p)));
     }
+    if cmd == "move_sort_foods" {
+        return ok(sort_foods(app));
+    }
+    if cmd == "move_log_session" {
+        return arg(args, "answers").and_then(|a| ok(log_session(app, &a)));
+    }
     if cmd.starts_with("move_") {
-        return move_commands::run(moves(app)?, cmd, args)
+        let done = move_commands::run(moves(app)?, cmd, args)
             .unwrap_or_else(|| Err(format!("unknown command {cmd}")));
+        // A new food is sorted right away; when that fails it waits for
+        // the next one (or "Sort now"), and the entry is saved all the same.
+        if cmd == "move_save_food"
+            && done.is_ok()
+            && let Err(why) = sort_foods(app)
+        {
+            eprintln!("move: {why}");
+        }
+        return done;
     }
     match cmd {
         "bank_sync_status" => ok(syncer.report(service)),

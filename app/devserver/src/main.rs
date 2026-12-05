@@ -98,6 +98,12 @@ fn run(service: &Service, cmd: &str, args: Value) -> Result<Value, String> {
     if cmd == "move_read_scan" {
         return Err("Scan sheets are read on the server only.".to_owned());
     }
+    if cmd == "move_log_session" {
+        return Err("A described session is read on the server only.".to_owned());
+    }
+    if cmd == "move_sort_foods" {
+        return Err("Food is sorted on the server only.".to_owned());
+    }
     if cmd.starts_with("move_") {
         return move_commands::run(MOVES.as_ref().map_err(Clone::clone)?, cmd, args)
             .unwrap_or_else(|| Err(format!("unknown command {cmd}")));

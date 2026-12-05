@@ -1,20 +1,20 @@
-//! Move → Food & drink: what was eaten and drunk on a day, typed by the
-//! owner (every figure optional), with alcohol counted in standard drinks.
-
-use std::sync::Arc;
+//! Move → Food & drink: what was eaten and drunk on a day, in the owner's
+//! own words. Nothing is counted: each entry is sorted into kinds of food
+//! (by Mistral, on the server), and the kinds show as the trend of the last
+//! weeks. Alcohol is counted in standard drinks.
 
 use leptos::prelude::*;
-use move_types::{Food, FoodDay, Settings, number};
+use move_types::{FOOD_GROUPS, FOOD_KINDS, Food, FoodDay, food_kind_label, number};
 use serde_json::json;
 
 use super::today::Unavailable;
 use super::{Refusal, day_label, send, shift_day, state};
 use crate::api::load;
-use crate::ds::charts::{BarChart, Series};
 use crate::ds::patterns::{ACTIONS, CHIPS, FIELD_ROW, HINT, MUTED, SECTION_GRID};
 use crate::ds::{
     Button, CONTROL, Card, CardDescription, CardHeader, CardTitle, Field, Heading, Icon, Input,
-    Lucide, METRIC_STRIP, Metric, Select, Size, Skeleton, Variant,
+    Lucide, METRIC_STRIP, Metric, Select, Size, Skeleton, StepState, TABLE, TABLE_CONTAINER, TCELL,
+    TCELL_NUM, TH, TH_NUM, TROW, Variant, step_class,
 };
 
 const MEALS: [&str; 5] = ["Breakfast", "Lunch", "Dinner", "Snack", "Drink"];
@@ -24,91 +24,154 @@ struct Form {
     id: RwSignal<String>,
     name: RwSignal<String>,
     meal: RwSignal<String>,
-    grams: RwSignal<String>,
-    kcal: RwSignal<String>,
-    protein: RwSignal<String>,
-    carbs: RwSignal<String>,
-    fat: RwSignal<String>,
     drinks: RwSignal<String>,
+    /// The kinds of the entry being changed; `None` while it is not sorted.
+    kinds: RwSignal<Option<Vec<String>>>,
+    /// The owner changed the kinds by hand.
+    kinds_touched: RwSignal<bool>,
     error: RwSignal<Option<String>>,
-}
-
-fn shown(value: Option<f64>) -> String {
-    value.map(number).unwrap_or_default()
 }
 
 impl Form {
     fn new() -> Self {
-        let blank = || RwSignal::new(String::new());
         Self {
-            id: blank(),
-            name: blank(),
+            id: RwSignal::new(String::new()),
+            name: RwSignal::new(String::new()),
             meal: RwSignal::new(MEALS[0].to_owned()),
-            grams: blank(),
-            kcal: blank(),
-            protein: blank(),
-            carbs: blank(),
-            fat: blank(),
-            drinks: blank(),
+            drinks: RwSignal::new(String::new()),
+            kinds: RwSignal::new(None),
+            kinds_touched: RwSignal::new(false),
             error: RwSignal::new(None),
         }
     }
 
-    /// The figures of `food`; `whole` also takes its id and meal (a change,
-    /// not a new entry like an earlier one).
-    fn fill(&self, food: &Food, whole: bool) {
-        if whole {
-            self.id.set(food.id.clone());
-            self.meal.set(food.meal.clone());
-        }
+    /// `food` as the entry to change.
+    fn fill(&self, food: &Food) {
+        self.id.set(food.id.clone());
+        self.meal.set(food.meal.clone());
         self.name.set(food.name.clone());
-        self.grams.set(shown(food.grams));
-        self.kcal.set(shown(food.kcal));
-        self.protein.set(shown(food.protein));
-        self.carbs.set(shown(food.carbs));
-        self.fat.set(shown(food.fat));
-        self.drinks.set(shown(food.drinks));
+        self.drinks.set(food.drinks.map(number).unwrap_or_default());
+        self.kinds.set(food.kinds.clone());
+        self.kinds_touched.set(false);
         self.error.set(None);
     }
 
     fn clear(&self) {
         let meal = self.meal.get_untracked();
-        self.fill(&Food::default(), true);
+        self.fill(&Food::default());
         self.meal.set(meal);
     }
 
+    /// The entry to save. The kinds go along only when the owner set them:
+    /// otherwise the server keeps or finds them.
     fn food(&self, date: String) -> Result<Food, String> {
-        let figure = |s: RwSignal<String>| super::number(&s.get_untracked());
         Ok(Food {
             id: self.id.get_untracked(),
             date,
             meal: self.meal.get_untracked(),
             name: self.name.get_untracked(),
-            grams: figure(self.grams)?,
-            kcal: figure(self.kcal)?,
-            protein: figure(self.protein)?,
-            carbs: figure(self.carbs)?,
-            fat: figure(self.fat)?,
-            drinks: figure(self.drinks)?,
+            drinks: super::number(&self.drinks.get_untracked())?,
+            kinds: self
+                .kinds_touched
+                .get_untracked()
+                .then(|| self.kinds.get_untracked().unwrap_or_default()),
         })
     }
 }
 
-fn figures(food: &Food) -> String {
-    let mut parts = Vec::new();
-    if let Some(g) = food.grams {
-        parts.push(format!("{} g", number(g)));
+/// "Vegetables · Fish and seafood", or that the entry waits.
+fn kinds_text(food: &Food) -> String {
+    match &food.kinds {
+        None => "Not sorted yet".to_owned(),
+        Some(kinds) => kinds
+            .iter()
+            .map(|k| food_kind_label(k))
+            .collect::<Vec<_>>()
+            .join(" · "),
     }
-    if let Some(k) = food.kcal {
-        parts.push(format!("{} kcal", number(k)));
+}
+
+fn drinks_text(food: &Food) -> Option<String> {
+    food.drinks
+        .filter(|d| *d > 0.0)
+        .map(|d| format!("{} drinks", number(d)))
+}
+
+/// The kinds of the last two weeks, a row each: the days as a strip of
+/// squares, the count, and the count of the two weeks before.
+fn trends(day: &FoodDay) -> AnyView {
+    let logged = day.history.iter().filter(|d| d.logged).count();
+    if day.trends.is_empty() {
+        let why = if logged == 0 {
+            "Log what you eat and the kinds of food show here."
+        } else {
+            "Nothing of these days is sorted yet."
+        };
+        return view! { <p class=MUTED>{why}</p> }.into_any();
     }
-    if let Some(p) = food.protein {
-        parts.push(format!("{} g protein", number(p)));
+    let before = day.logged_before > 0;
+    let rows = FOOD_GROUPS
+        .iter()
+        .filter_map(|(group, title)| {
+            let of_group: Vec<_> = day
+                .trends
+                .iter()
+                .filter(|t| FOOD_KINDS.iter().any(|(k, _, g)| *k == t.kind && g == group))
+                .cloned()
+                .collect();
+            (!of_group.is_empty()).then(|| {
+                let kinds = of_group
+                    .into_iter()
+                    .map(|trend| {
+                        let strip = day
+                            .history
+                            .iter()
+                            .map(|d| {
+                                let class = if d.kinds.contains(&trend.kind) {
+                                    "size-2.5 rounded-sm bg-accent"
+                                } else if d.logged {
+                                    "size-2.5 rounded-sm bg-accent-soft"
+                                } else {
+                                    "size-2.5 rounded-sm border border-line"
+                                };
+                                view! { <span class=class title=day_label(&d.date)></span> }
+                            })
+                            .collect_view();
+                        view! {
+                            <tr class=TROW>
+                                <th scope="row" class=format!("{TCELL} text-left font-normal")>{food_kind_label(&trend.kind).to_owned()}</th>
+                                <td class=TCELL aria-hidden="true"><span class="flex gap-0.5">{strip}</span></td>
+                                <td class=TCELL_NUM>{trend.days}</td>
+                                {before.then(|| view! { <td class=format!("{TCELL_NUM} text-fg-muted")>{trend.before}</td> })}
+                            </tr>
+                        }
+                    })
+                    .collect_view();
+                view! {
+                    <tr>
+                        <th scope="colgroup" colspan=if before { "4" } else { "3" } class="px-3 pb-1 pt-4 text-left text-xs font-semibold text-fg-muted">{*title}</th>
+                    </tr>
+                    {kinds}
+                }
+            })
+        })
+        .collect_view();
+    view! {
+        <div class=TABLE_CONTAINER>
+            <table class=TABLE>
+                <thead>
+                    <tr>
+                        <th scope="col" class=TH>"Kind of food"</th>
+                        <th scope="col" class=TH aria-hidden="true">"Day by day"</th>
+                        <th scope="col" class=TH_NUM>{format!("Days of {logged} logged")}</th>
+                        {before.then(|| view! { <th scope="col" class=TH_NUM>{format!("Two weeks before, of {}", day.logged_before)}</th> })}
+                    </tr>
+                </thead>
+                <tbody>{rows}</tbody>
+            </table>
+        </div>
     }
-    if let Some(d) = food.drinks.filter(|d| *d > 0.0) {
-        parts.push(format!("{} drinks", number(d)));
-    }
-    parts.join(" · ")
+    .into_any()
 }
 
 #[component]
@@ -120,10 +183,6 @@ pub fn FoodPage() -> impl IntoView {
         app.revision.track();
         json!({ "date": date.get() })
     });
-    let settings = load::<Settings, _>("move_settings", move || {
-        app.revision.track();
-        json!({})
-    });
     let known = Signal::derive(move || {
         day.data
             .get()
@@ -131,19 +190,6 @@ pub fn FoodPage() -> impl IntoView {
             .map(|d| d.known)
             .unwrap_or_default()
     });
-    let recall = move |name: &str| {
-        if !form.id.get_untracked().is_empty() {
-            return;
-        }
-        let found = known.with_untracked(|k| {
-            k.iter()
-                .find(|f| f.name.eq_ignore_ascii_case(name.trim()))
-                .cloned()
-        });
-        if let Some(food) = found {
-            form.fill(&food, false);
-        }
-    };
     let save = move |_| match form.food(date.get_untracked()) {
         Ok(food) => send::<Food>(
             "move_save_food",
@@ -154,24 +200,19 @@ pub fn FoodPage() -> impl IntoView {
         Err(why) => form.error.set(Some(why)),
     };
     let list_error = RwSignal::new(None::<String>);
+    let sorting = RwSignal::new(false);
+    // Sorting ends with a fresh day or a refusal.
+    Effect::new(move |_| {
+        day.data.track();
+        list_error.track();
+        sorting.set(false);
+    });
     let meals = Signal::derive(|| {
         MEALS
             .iter()
             .map(|m| ((*m).to_owned(), (*m).to_owned()))
             .collect::<Vec<_>>()
     });
-    let small = |label: &'static str,
-                 id: &'static str,
-                 value: RwSignal<String>,
-                 hint: Option<&'static str>| {
-        let field = view! { <Input value id=id kind="number" min="0" step="any" /> };
-        match hint {
-            Some(hint) => {
-                view! { <Field label id class="basis-24 flex-1" hint>{field}</Field> }.into_any()
-            }
-            None => view! { <Field label id class="basis-24 flex-1">{field}</Field> }.into_any(),
-        }
-    };
     view! {
         <div class=SECTION_GRID>
             <Card>
@@ -198,26 +239,18 @@ pub fn FoodPage() -> impl IntoView {
                     None => view! { <Skeleton class="h-24 rounded-xl" /> }.into_any(),
                     Some(Err(why)) => view! { <Unavailable why /> }.into_any(),
                     Some(Ok(d)) => {
-                        let targets = settings.data.get().and_then(Result::ok);
-                        let target = |value: Option<f64>, unit: &str| {
-                            value
-                                .filter(|v| *v > 0.0)
-                                .map(|v| vec![("Target".to_owned(), format!("{} {unit}", number(v)))])
-                                .unwrap_or_default()
+                        let eaten = d.history.last().map(|h| h.kinds.clone()).unwrap_or_default();
+                        let kinds = if eaten.is_empty() {
+                            "None yet".to_owned()
+                        } else {
+                            eaten.iter().map(|k| food_kind_label(k)).collect::<Vec<_>>().join(", ")
                         };
-                        let t = d.total;
                         view! {
                             <div class=METRIC_STRIP>
-                                <Metric label="Calories" facts=target(targets.as_ref().and_then(|s| s.kcal_target), "kcal")>
-                                    {format!("{} kcal", number(t.kcal.round()))}
-                                </Metric>
-                                <Metric label="Protein" facts=target(targets.as_ref().and_then(|s| s.protein_target), "g")>
-                                    {format!("{} g", number(t.protein.round()))}
-                                </Metric>
-                                <Metric label="Carbs">{format!("{} g", number(t.carbs.round()))}</Metric>
-                                <Metric label="Fat">{format!("{} g", number(t.fat.round()))}</Metric>
-                                <Metric label="Alcohol">{format!("{} drinks", number(t.drinks))}</Metric>
+                                <Metric label="Logged">{d.entries.len().to_string()}</Metric>
+                                <Metric label="Alcohol">{format!("{} drinks", number(d.drinks))}</Metric>
                             </div>
+                            <p class=format!("{MUTED} mt-4")><span class="font-medium text-fg">"Kinds of food: "</span>{kinds}</p>
                         }.into_any()
                     }
                 }}
@@ -226,7 +259,7 @@ pub fn FoodPage() -> impl IntoView {
                 <CardHeader>
                     <div>
                         <CardTitle level=Heading::H2>{move || if form.id.get().is_empty() { "Add food or a drink" } else { "Change the entry" }}</CardTitle>
-                        <CardDescription>"Only the name is needed; fill in the figures you know."</CardDescription>
+                        <CardDescription>"Say what it was, in your own words. It is sorted into kinds of food for you; nothing to count."</CardDescription>
                     </div>
                 </CardHeader>
                 <div class="grid gap-4">
@@ -236,11 +269,10 @@ pub fn FoodPage() -> impl IntoView {
                                 id="food-name"
                                 class=CONTROL
                                 list="food-known"
-                                placeholder="Skyr with oats"
+                                placeholder="Chicken curry with rice and a beer"
                                 autocomplete="off"
                                 prop:value=move || form.name.get()
                                 on:input=move |e| form.name.set(event_target_value(&e))
-                                on:change=move |e| recall(&event_target_value(&e))
                             />
                             <datalist id="food-known">
                                 {move || known.get().into_iter().map(|f| view! { <option value=f.name></option> }).collect_view()}
@@ -249,15 +281,41 @@ pub fn FoodPage() -> impl IntoView {
                         <Field label="Meal" id="food-meal" class="basis-36 flex-1">
                             <Select value=form.meal options=meals id="food-meal" />
                         </Field>
+                        <Field label="Alcohol" id="food-drinks" class="basis-28 flex-1" hint="Optional, in standard drinks; left empty it is estimated from what you wrote. One is about 10 g of alcohol: a small beer (250 ml), a small glass of wine (100 ml) or a shot (35 ml).">
+                            <Input value=form.drinks id="food-drinks" kind="number" min="0" step="any" placeholder="Estimated" />
+                        </Field>
                     </div>
-                    <div class=FIELD_ROW>
-                        {small("Grams", "food-grams", form.grams, None)}
-                        {small("kcal", "food-kcal", form.kcal, None)}
-                        {small("Protein g", "food-protein", form.protein, None)}
-                        {small("Carbs g", "food-carbs", form.carbs, None)}
-                        {small("Fat g", "food-fat", form.fat, None)}
-                        {small("Alcohol", "food-drinks", form.drinks, Some("In standard drinks: one is about 10 g of alcohol, such as a small beer (250 ml), a small glass of wine (100 ml) or a shot (35 ml). A pint of 5% beer is about 2."))}
-                    </div>
+                    {move || (!form.id.get().is_empty()).then(|| view! {
+                        <div class="grid gap-1.5">
+                            <span class="text-sm font-medium">"Kinds of food"</span>
+                            <div class=CHIPS role="group" aria-label="Kinds of food in this entry">
+                                {FOOD_KINDS.iter().map(|(key, label, _)| {
+                                    let on = move || form.kinds.with(|k| k.iter().flatten().any(|k| k == key));
+                                    view! {
+                                        <button
+                                            type="button"
+                                            aria-pressed=move || on().to_string()
+                                            class=move || step_class(if on() { StepState::Current } else { StepState::Upcoming })
+                                            on:click=move |_| {
+                                                form.kinds_touched.set(true);
+                                                form.kinds.update(|kinds| {
+                                                    let kinds = kinds.get_or_insert_default();
+                                                    if kinds.iter().any(|k| k == key) {
+                                                        kinds.retain(|k| k != key);
+                                                    } else {
+                                                        kinds.push((*key).to_owned());
+                                                    }
+                                                });
+                                            }
+                                        >
+                                            {*label}
+                                        </button>
+                                    }
+                                }).collect_view()}
+                            </div>
+                            <span class=HINT>"Put right what was sorted wrong; the same food is sorted your way from then on. A changed name is sorted anew."</span>
+                        </div>
+                    })}
                     <div class=ACTIONS>
                         <Button on_click=Callback::new(save)>
                             {move || if form.id.get().is_empty() { "Add" } else { "Save changes" }}
@@ -274,7 +332,7 @@ pub fn FoodPage() -> impl IntoView {
                                 <span class=HINT>"Again, as last time:"</span>
                                 <div class=CHIPS>
                                     {again.into_iter().map(|food| {
-                                        let title = figures(&food);
+                                        let title = kinds_text(&food);
                                         let name = food.name.clone();
                                         view! {
                                             <Button variant=Variant::Secondary size=Size::Sm title=title on_click=Callback::new(move |_| {
@@ -310,11 +368,12 @@ pub fn FoodPage() -> impl IntoView {
                                         <span class="min-w-0">
                                             <span class="font-medium">{food.name.clone()}</span>
                                             <span class="ml-2 text-xs text-fg-muted">{food.meal.clone()}</span>
+                                            <span class="block text-xs text-fg-muted">{kinds_text(&food)}</span>
                                         </span>
                                         <span class="flex items-center gap-1">
-                                            <span class="tabular-nums text-fg-muted">{figures(&food)}</span>
+                                            <span class="tabular-nums text-fg-muted">{drinks_text(&food)}</span>
                                             <Button variant=Variant::Ghost size=Size::IconSm label=format!("Change {}", food.name)
-                                                on_click=Callback::new(move |_| form.fill(&kept.get_value(), true))>
+                                                on_click=Callback::new(move |_| form.fill(&kept.get_value()))>
                                                 <Lucide icon=Icon::Pencil size=14 />
                                             </Button>
                                             <Button variant=Variant::Ghost size=Size::IconSm label=format!("Remove {}", food.name)
@@ -328,41 +387,34 @@ pub fn FoodPage() -> impl IntoView {
                         </ul>
                     }.into_any()
                 }}
+                {move || {
+                    let waiting = day.data.get().and_then(Result::ok).map_or(0, |d| d.unsorted);
+                    (waiting > 0).then(|| view! {
+                        <div class=format!("{ACTIONS} mt-4 border-t border-line pt-4")>
+                            <span class=HINT>
+                                {if waiting == 1 { "1 entry is not sorted yet.".to_owned() } else { format!("{waiting} entries are not sorted yet.") }}
+                            </span>
+                            <Button variant=Variant::Secondary size=Size::Sm disabled=sorting on_click=Callback::new(move |_| {
+                                sorting.set(true);
+                                send::<u32>("move_sort_foods", json!({}), list_error, |_| {});
+                            })>
+                                {move || if sorting.get() { "Sorting…" } else { "Sort now" }}
+                            </Button>
+                        </div>
+                    })
+                }}
                 <Refusal error=list_error />
             </Card>
             <Card>
                 <CardHeader>
                     <div>
-                        <CardTitle level=Heading::H2>"The last two weeks"</CardTitle>
-                        <CardDescription>"Calories a day, up to the day shown."</CardDescription>
+                        <CardTitle level=Heading::H2>"What you eat"</CardTitle>
+                        <CardDescription>"The kinds of food of the last two weeks, up to the day shown: the days each was eaten on."</CardDescription>
                     </div>
                 </CardHeader>
-                {move || {
-                    let history = day.data.get().and_then(Result::ok).map(|d| d.history).unwrap_or_default();
-                    if history.iter().all(|(_, m)| m.kcal == 0.0 && m.drinks == 0.0) {
-                        return view! { <p class=MUTED>"Days with food logged show here."</p> }.into_any();
-                    }
-                    let categories = history
-                        .iter()
-                        .map(|(d, _)| day_label(d).split_once(' ').map(|(_, rest)| rest.to_owned()).unwrap_or_default())
-                        .collect::<Vec<_>>();
-                    let titles = history
-                        .iter()
-                        .map(|(d, m)| format!("{} · {} g protein · {} drinks", day_label(d), number(m.protein.round()), number(m.drinks)))
-                        .collect();
-                    let kcal = history.iter().map(|(_, m)| Some(m.kcal)).collect();
-                    view! {
-                        <BarChart
-                            categories
-                            series=vec![Series::new(0, "kcal", "kcal", kcal)]
-                            format=Arc::new(|v: f64| number(v.round()))
-                            height=200
-                            titles=titles
-                            label_every=2
-                            table=true
-                            label="Calories a day".to_owned()
-                        />
-                    }.into_any()
+                {move || match day.data.get() {
+                    Some(Ok(d)) => trends(&d),
+                    _ => view! { <Skeleton class="h-24 rounded-xl" /> }.into_any(),
                 }}
             </Card>
         </div>
