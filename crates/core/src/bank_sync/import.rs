@@ -137,8 +137,15 @@ fn savings_routes(conn: &Connection, own: &HashMap<i64, OwnAccount>) -> Result<V
 
 /// A pocket the consent does not share (Revolut's Instant Access Savings):
 /// "To <savings>" / "From <savings>" moves money to or from the one savings
-/// account routed via `account`. Zero or several candidates: no match.
-fn savings_pocket(routes: &[(i64, i64)], account: i64, entry: &Entry) -> Option<i64> {
+/// account routed via `account`, or via another account of the same consent
+/// (money moved straight between savings and a pocket). Zero or several
+/// candidates: no match.
+fn savings_pocket(
+    routes: &[(i64, i64)],
+    consent: &Consent,
+    account: i64,
+    entry: &Entry,
+) -> Option<i64> {
     let description = entry.description().to_lowercase();
     let lead = if entry.amount.is_sign_negative() {
         "to "
@@ -150,7 +157,12 @@ fn savings_pocket(routes: &[(i64, i64)], account: i64, entry: &Entry) -> Option<
     }
     let mut candidates = routes
         .iter()
-        .filter(|(via, target)| *via == account && *target != account)
+        .filter(|(via, target)| {
+            *target != account
+                && (*via == account
+                    || (consent.accounts.values().any(|a| a == via)
+                        && consent.accounts.values().any(|a| *a == account)))
+        })
         .map(|(_, target)| *target);
     let first = candidates.next()?;
     candidates.next().is_none().then_some(first)
@@ -366,7 +378,7 @@ pub fn import(
             )? {
                 continue;
             }
-            let other = other.or_else(|| savings_pocket(&routes, account, entry));
+            let other = other.or_else(|| savings_pocket(&routes, connection, account, entry));
             let (kind, source, destination) = match other {
                 Some(other) => {
                     let (s, d) = if outgoing {
@@ -881,6 +893,35 @@ mod tests {
             shapes,
             "B=transfer:Revolut Savings>Revolut,P=withdrawal:Revolut>(unknown destination),S=transfer:Revolut>Revolut Savings"
         );
+    }
+
+    #[test]
+    fn savings_moved_straight_into_a_pocket_is_a_transfer() {
+        let mut db = pocket_db();
+        db.store
+            .connection()
+            .execute_batch(
+                "INSERT INTO accounts (id, name, kind) VALUES (73, 'Revolut Savings', 'asset');",
+            )
+            .unwrap();
+        savings_role(&db, 73, 70);
+        let revolut = consent(&[("main", 70), ("groceries", 71)], &[]);
+        let downloads = vec![(
+            "groceries".to_owned(),
+            vec![entry(
+                json!({"entry_reference": "G", "booking_date": "2026-11-01",
+                "transaction_amount": {"amount": "116", "currency": "EUR"},
+                "credit_debit_indicator": "CRDT",
+                "remittance_information": ["From Instant Access Savings"]}),
+            )],
+        )];
+        run(&mut db, &revolut, &downloads);
+        let shape: String = db.one(
+            "SELECT t.kind || ':' || s.name || '>' || d.name FROM transactions t \
+             JOIN accounts s ON s.id = t.source_account_id JOIN accounts d ON d.id = t.destination_account_id \
+             WHERE t.external_id = 'G'",
+        );
+        assert_eq!(shape, "transfer:Revolut Savings>Revolut Groceries");
     }
 
     #[test]

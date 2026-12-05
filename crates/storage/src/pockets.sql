@@ -95,6 +95,38 @@ WHERE t.date >= '2026-11-01'
     OR lower(t.description) LIKE '%spaar%')
   AND (SELECT count(*) FROM pocket_routes r2 WHERE r2.via = own.id) = 1;
 
+-- Rule 4: the same, but booked on a pocket of the bank (say "Revolut
+-- Groceries") rather than on the account the route goes via ("Revolut"):
+-- money moved straight between the savings pocket and a spending pocket.
+-- The ledger keeps no consent, so a pocket belongs to the route's account
+-- when its name is that account's name and more; only a pocket with no
+-- route of its own, that is no savings account itself, and that one route
+-- fits.
+INSERT INTO pocket_savings (id, kind, target)
+SELECT t.id, t.kind, r.target
+FROM transactions t
+JOIN accounts own
+  ON own.id = CASE t.kind WHEN 'withdrawal' THEN t.source_account_id ELSE t.destination_account_id END
+ AND own.kind = 'asset'
+JOIN accounts cp
+  ON cp.id = CASE t.kind WHEN 'withdrawal' THEN t.destination_account_id ELSE t.source_account_id END
+JOIN pocket_routes r ON r.target != own.id
+JOIN accounts via ON via.id = r.via AND own.name LIKE via.name || ' %'
+JOIN accounts target ON target.id = r.target AND target.kind = 'asset' AND target.active = 1
+WHERE t.date >= '2026-11-01'
+  AND ((t.kind = 'withdrawal' AND cp.kind = 'expense' AND cp.name = '(unknown destination)'
+        AND lower(t.description) LIKE 'to %')
+    OR (t.kind = 'deposit' AND cp.kind = 'revenue' AND cp.name = '(unknown source)'
+        AND lower(t.description) LIKE 'from %'))
+  AND (lower(t.description) LIKE '%saving%'
+    OR lower(t.description) LIKE '%vault%'
+    OR lower(t.description) LIKE '%pocket%'
+    OR lower(t.description) LIKE '%spaar%')
+  AND NOT EXISTS (SELECT 1 FROM pocket_routes r0 WHERE r0.via = own.id OR r0.target = own.id)
+  AND (SELECT count(*) FROM pocket_routes r2 JOIN accounts v2 ON v2.id = r2.via
+       WHERE own.name LIKE v2.name || ' %') = 1
+  AND t.id NOT IN (SELECT id FROM pocket_savings);
+
 UPDATE postings
 SET account_id = (SELECT target FROM pocket_savings s WHERE s.id = postings.transaction_id)
 WHERE transaction_id IN (SELECT id FROM pocket_savings)
