@@ -15,7 +15,7 @@ use serde::Deserialize;
 use tauri::{AppHandle, Emitter, Manager, Url};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-const REPO: &str = "giedrius-at-home/personal-finance-assistant";
+const REPO: &str = "giedrius-at-home/this-is-giedrius";
 /// How often the app looks for a release. Every passing push to main is
 /// released, so a short wait keeps the app in step with the server.
 const EVERY: Duration = Duration::from_secs(15 * 60);

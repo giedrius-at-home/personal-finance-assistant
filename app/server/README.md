@@ -131,7 +131,7 @@ copy at `Finance/finance.sqlite3`, move `secrets/on-server/*` back into
 
 ## Development and CI on the server
 
-The `dev` user (no sudo) holds the checkout (`~/finance`), the Rust
+The `dev` user (no sudo) holds the checkout (`~/this-is-giedrius`), the Rust
 toolchain, Trunk and `cargo-deny`, and runs the repository's GitHub Actions
 runner (`~/actions-runner`, labels `self-hosted, Linux, ARM64`), so CI uses
 no Actions minutes. `dev` cannot read `/var/lib/finance`. Its one root
@@ -142,7 +142,7 @@ previous build back if the new one does not stay up.
 Every push to `main` that passes `check` and `supply-chain` is deployed by
 the CI `deploy` job (built in the runner's workspace, never for pull
 requests). `app/server/deploy/deploy-here.sh` does the same by hand from
-`~/finance`. After changing `finance-deploy`, reinstall it as root:
+`~/this-is-giedrius`. After changing `finance-deploy`, reinstall it as root:
 `sudo install -o root -g root -m 0755 app/server/deploy/finance-deploy /usr/local/sbin/`. Deployed code still runs with the ledger, so the
 separation guards against accidents, not against what gets merged.
 
