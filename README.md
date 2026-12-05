@@ -9,8 +9,9 @@ One repository and one app for the owner's own tools, written in Rust
 
 Both are the same build: one server, one web app, one Mac app, behind one
 login at giedriusathome.com (`/#money` and `/#move` open an app directly;
-"All apps" in each header goes back). A hostname that starts with
-`money.` or `move.` opens that app straight away.
+"All apps" in each header goes back). That is the only address; the
+app would also open Money or Move straight away on a hostname that starts
+with `money.` or `move.`, but none is set up.
 
 ## Money
 
