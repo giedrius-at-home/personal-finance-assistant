@@ -7,12 +7,6 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-# The program keeps its name until the server's own names move
-# (app/server/deploy installs and restarts `finance-server`).
-[[bin]]
-name = "finance-server"
-path = "src/main.rs"
-
 [dependencies]
 this-is-giedrius-ai.workspace = true
 this-is-giedrius-bank.workspace = true

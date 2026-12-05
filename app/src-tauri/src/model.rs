@@ -50,7 +50,7 @@ impl Model {
     }
 }
 
-/// `~/Library/Application Support/Finance/models/timesfm-3.0`.
+/// `~/Library/Application Support/this-is-giedrius/models/timesfm-3.0`.
 fn app_dir() -> Option<PathBuf> {
     this_is_giedrius_storage::data_dir()
         .ok()
@@ -84,7 +84,7 @@ pub fn install(app: &AppHandle) {
                 if crate::tracing() {
                     let status = handle.state::<Service>().forecast_model_status();
                     eprintln!(
-                        "finance: forecast model run {} in {:.1}s",
+                        "this-is-giedrius: forecast model run {} in {:.1}s",
                         if ready { "ok" } else { "failed" },
                         status.and_then(|s| s.last_seconds).unwrap_or_default()
                     );
@@ -152,7 +152,7 @@ pub fn download_forecast_model(app: AppHandle, model: State<'_, Model>) -> Resul
         });
         if crate::tracing() {
             let outcome = if result.is_ok() { "ok" } else { "failed" };
-            eprintln!("finance: download_forecast_model {outcome}");
+            eprintln!("this-is-giedrius: download_forecast_model {outcome}");
         }
         if result.is_ok() {
             let _ = app.emit(READY, ());
@@ -182,7 +182,7 @@ fn verified(path: &Path, file: &CheckpointFile) -> bool {
 fn download(app: &AppHandle, dir: &Path) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let client = reqwest::blocking::Client::builder()
-        .user_agent("Finance.app")
+        .user_agent("this-is-giedrius-app")
         .connect_timeout(Duration::from_secs(30))
         .timeout(Duration::from_secs(2 * 60 * 60))
         .build()
@@ -238,7 +238,7 @@ fn download(app: &AppHandle, dir: &Path) -> Result<(), String> {
     }
     if crate::tracing() {
         eprintln!(
-            "finance: forecast model downloaded in {:.0}s",
+            "this-is-giedrius: forecast model downloaded in {:.0}s",
             started.elapsed().as_secs_f64()
         );
     }

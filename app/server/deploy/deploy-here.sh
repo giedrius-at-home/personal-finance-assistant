@@ -3,7 +3,7 @@
 # (~/this-is-giedrius.git, pushed to over Tailscale: `git push oracle main`, or
 # pulled from GitHub once `gh auth login` was done here) and
 # restart the service. No Docker and no build on the Mac. Run as `dev`, who
-# may run only /usr/local/sbin/finance-deploy as root.
+# may run only /usr/local/sbin/this-is-giedrius-deploy as root.
 # usage: ~/this-is-giedrius/app/server/deploy/deploy-here.sh [branch, default main]
 set -euo pipefail
 
@@ -23,7 +23,7 @@ fi
 
 cargo build --release --locked -p this-is-giedrius-server
 (cd app/ui && trunk build --release)
-app/server/deploy/stage.sh target/release/finance-server app/ui/dist
+app/server/deploy/stage.sh target/release/this-is-giedrius-server app/ui/dist
 
-sudo /usr/local/sbin/finance-deploy
+app/server/deploy/go-live.sh
 git log --oneline -1

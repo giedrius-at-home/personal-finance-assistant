@@ -113,14 +113,42 @@ impl fmt::Debug for Secret {
     }
 }
 
-/// The secrets folder: `FINANCE_SECRETS_DIR` when set (tests), else
-/// `~/Library/Application Support/Finance/secrets`.
+/// The name of the app's data folder.
+pub const APP_FOLDER: &str = "this-is-giedrius";
+/// What the folder was called while this was the finance app only.
+const OLD_APP_FOLDER: &str = "Finance";
+
+/// The app's data folder under `parent` (the ledger, Move's data, the
+/// secrets, the models). It was `Finance` before: that folder is renamed
+/// once, by whoever asks first, and the old name stays as a link to it, so
+/// an older build (a deploy rolled back, a Mac not yet updated) finds the
+/// same data instead of starting an empty ledger. If it cannot be renamed
+/// it keeps being used, so the data is never out of sight.
+pub fn app_folder(parent: &std::path::Path) -> PathBuf {
+    let (new, old) = (parent.join(APP_FOLDER), parent.join(OLD_APP_FOLDER));
+    if new.exists() || !old.exists() {
+        return new;
+    }
+    match fs::rename(&old, &new) {
+        Ok(()) => {
+            #[cfg(unix)]
+            let _ = std::os::unix::fs::symlink(APP_FOLDER, &old);
+            new
+        }
+        // Renamed by another thread meanwhile, or not allowed.
+        Err(_) if new.exists() => new,
+        Err(_) => old,
+    }
+}
+
+/// The secrets folder: `FINANCE_SECRETS_DIR` when set (the server, tests),
+/// else `~/Library/Application Support/this-is-giedrius/secrets`.
 fn dir() -> Result<PathBuf, Error> {
     if let Some(dir) = std::env::var_os("FINANCE_SECRETS_DIR") {
         return Ok(PathBuf::from(dir));
     }
     let home = std::env::var_os("HOME").ok_or(Error::NoHome)?;
-    Ok(PathBuf::from(home).join("Library/Application Support/Finance/secrets"))
+    Ok(app_folder(&PathBuf::from(home).join("Library/Application Support")).join("secrets"))
 }
 
 #[cfg(unix)]
@@ -196,6 +224,32 @@ fn delete_in(dir: &std::path::Path, item: Item) -> Result<(), Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_finance_folder_is_renamed_once_and_stays_reachable() {
+        let parent = std::env::temp_dir().join(format!("app-folder-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&parent);
+        // Nothing yet: the new name, made by whoever writes first.
+        assert_eq!(app_folder(&parent), parent.join(APP_FOLDER));
+        assert!(!parent.join(APP_FOLDER).exists());
+
+        fs::create_dir_all(parent.join("Finance/secrets")).unwrap();
+        fs::write(parent.join("Finance/finance.sqlite3"), b"ledger").unwrap();
+        let folder = app_folder(&parent);
+        assert_eq!(folder, parent.join(APP_FOLDER));
+        assert_eq!(fs::read(folder.join("finance.sqlite3")).unwrap(), b"ledger");
+        assert!(folder.join("secrets").is_dir());
+        // An older build still finds it under the old name.
+        assert_eq!(
+            fs::read(parent.join("Finance/finance.sqlite3")).unwrap(),
+            b"ledger"
+        );
+        assert!(!fs::symlink_metadata(&folder).unwrap().is_symlink());
+        // Asked again, nothing moves.
+        assert_eq!(app_folder(&parent), folder);
+        assert_eq!(fs::read(folder.join("finance.sqlite3")).unwrap(), b"ledger");
+        fs::remove_dir_all(&parent).unwrap();
+    }
 
     #[test]
     fn stores_owner_only_files() {

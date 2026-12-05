@@ -70,7 +70,7 @@ fn token() -> Result<Secret, String> {
 /// URL of `latest.json` on the newest release, as a GitHub API asset URL.
 async fn manifest_url(token: &Secret) -> Result<Url, String> {
     let client = reqwest::Client::builder()
-        .user_agent("Finance.app")
+        .user_agent("this-is-giedrius-app")
         .timeout(Duration::from_secs(30))
         .build()
         .map_err(|e| e.to_string())?;

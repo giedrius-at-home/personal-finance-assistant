@@ -1416,222 +1416,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "this-is-giedrius-ai"
-version = "0.3.0"
-dependencies = [
- "this-is-giedrius-core",
- "this-is-giedrius-mistral",
- "this-is-giedrius-secrets",
- "this-is-giedrius-types",
- "jiff",
- "reqwest",
- "serde_json",
-]
-
-[[package]]
-name = "this-is-giedrius-app"
-version = "0.3.0"
-dependencies = [
- "this-is-giedrius-ai",
- "this-is-giedrius-bank",
- "this-is-giedrius-core",
- "this-is-giedrius-notify",
- "this-is-giedrius-secrets",
- "this-is-giedrius-storage",
- "this-is-giedrius-timesfm",
- "this-is-giedrius-types",
- "jiff",
- "reqwest",
- "rust_decimal",
- "serde",
- "serde_json",
- "sha2",
- "tauri",
- "tauri-build",
- "tauri-plugin-notification",
- "tauri-plugin-updater",
- "tauri-plugin-window-state",
- "tokio",
- "window-vibrancy",
-]
-
-[[package]]
-name = "this-is-giedrius-bank"
-version = "0.3.0"
-dependencies = [
- "aws-lc-rs",
- "base64 0.23.1",
- "this-is-giedrius-core",
- "this-is-giedrius-secrets",
- "this-is-giedrius-types",
- "jiff",
- "reqwest",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "this-is-giedrius-core"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "this-is-giedrius-storage",
- "this-is-giedrius-types",
- "jiff",
- "regex",
- "roxmltree",
- "rusqlite",
- "rust_decimal",
- "serde",
- "serde_json",
- "sha2",
- "thiserror 2.0.21",
- "url",
-]
-
-[[package]]
-name = "this-is-giedrius-devserver"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "this-is-giedrius-ai",
- "this-is-giedrius-core",
- "this-is-giedrius-server",
- "this-is-giedrius-storage",
- "this-is-giedrius-types",
- "move-core",
- "serde_json",
-]
-
-[[package]]
-name = "this-is-giedrius-migrate"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "clap",
- "this-is-giedrius-storage",
- "this-is-giedrius-types",
- "rust_decimal",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "this-is-giedrius-mistral"
-version = "0.3.0"
-dependencies = [
- "base64 0.23.1",
- "this-is-giedrius-core",
- "this-is-giedrius-secrets",
- "reqwest",
- "serde_json",
-]
-
-[[package]]
-name = "this-is-giedrius-notify"
-version = "0.3.0"
-dependencies = [
- "aws-lc-rs",
- "base64 0.23.1",
- "this-is-giedrius-core",
- "this-is-giedrius-mistral",
- "this-is-giedrius-secrets",
- "this-is-giedrius-types",
- "jiff",
- "lettre",
- "reqwest",
- "serde_json",
-]
-
-[[package]]
-name = "this-is-giedrius-secrets"
-version = "0.3.0"
-dependencies = [
- "thiserror 2.0.21",
- "zeroize",
-]
-
-[[package]]
-name = "this-is-giedrius-server"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "aws-lc-rs",
- "base64 0.23.1",
- "this-is-giedrius-ai",
- "this-is-giedrius-bank",
- "this-is-giedrius-core",
- "this-is-giedrius-mistral",
- "this-is-giedrius-notify",
- "this-is-giedrius-secrets",
- "this-is-giedrius-storage",
- "this-is-giedrius-timesfm",
- "this-is-giedrius-types",
- "jiff",
- "move-core",
- "move-types",
- "reqwest",
- "rust_decimal",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "this-is-giedrius-storage"
-version = "0.3.0"
-dependencies = [
- "dirs",
- "this-is-giedrius-types",
- "rusqlite",
- "rust_decimal",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "this-is-giedrius-timesfm"
-version = "0.3.0"
-dependencies = [
- "anyhow",
- "blas-src",
- "this-is-giedrius-core",
- "this-is-giedrius-storage",
- "jiff",
- "ndarray",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "this-is-giedrius-types"
-version = "0.3.0"
-dependencies = [
- "rust_decimal",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "this-is-giedrius-ui"
-version = "0.3.0"
-dependencies = [
- "console_error_panic_hook",
- "this-is-giedrius-types",
- "js-sys",
- "leptos",
- "move-types",
- "rust_decimal",
- "serde",
- "serde-wasm-bindgen",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
-
-[[package]]
 name = "find-msvc-tools"
 version = "0.1.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5586,6 +5370,223 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5fed54709c5b3a53d09bb1c113ea4f5ceafd1e772ddcb0030a82e1d56c087b08"
 dependencies = [
  "new_debug_unreachable",
+]
+
+[[package]]
+name = "this-is-giedrius-ai"
+version = "0.3.0"
+dependencies = [
+ "jiff",
+ "reqwest",
+ "serde_json",
+ "this-is-giedrius-core",
+ "this-is-giedrius-mistral",
+ "this-is-giedrius-secrets",
+ "this-is-giedrius-types",
+]
+
+[[package]]
+name = "this-is-giedrius-app"
+version = "0.3.0"
+dependencies = [
+ "jiff",
+ "reqwest",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-notification",
+ "tauri-plugin-updater",
+ "tauri-plugin-window-state",
+ "this-is-giedrius-ai",
+ "this-is-giedrius-bank",
+ "this-is-giedrius-core",
+ "this-is-giedrius-notify",
+ "this-is-giedrius-secrets",
+ "this-is-giedrius-storage",
+ "this-is-giedrius-timesfm",
+ "this-is-giedrius-types",
+ "tokio",
+ "window-vibrancy",
+]
+
+[[package]]
+name = "this-is-giedrius-bank"
+version = "0.3.0"
+dependencies = [
+ "aws-lc-rs",
+ "base64 0.23.1",
+ "jiff",
+ "reqwest",
+ "serde_json",
+ "this-is-giedrius-core",
+ "this-is-giedrius-secrets",
+ "this-is-giedrius-types",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "this-is-giedrius-core"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "jiff",
+ "regex",
+ "roxmltree",
+ "rusqlite",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "sha2",
+ "this-is-giedrius-storage",
+ "this-is-giedrius-types",
+ "thiserror 2.0.21",
+ "url",
+]
+
+[[package]]
+name = "this-is-giedrius-devserver"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "move-core",
+ "serde_json",
+ "this-is-giedrius-ai",
+ "this-is-giedrius-core",
+ "this-is-giedrius-server",
+ "this-is-giedrius-storage",
+ "this-is-giedrius-types",
+]
+
+[[package]]
+name = "this-is-giedrius-migrate"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "this-is-giedrius-storage",
+ "this-is-giedrius-types",
+]
+
+[[package]]
+name = "this-is-giedrius-mistral"
+version = "0.3.0"
+dependencies = [
+ "base64 0.23.1",
+ "reqwest",
+ "serde_json",
+ "this-is-giedrius-core",
+ "this-is-giedrius-secrets",
+]
+
+[[package]]
+name = "this-is-giedrius-notify"
+version = "0.3.0"
+dependencies = [
+ "aws-lc-rs",
+ "base64 0.23.1",
+ "jiff",
+ "lettre",
+ "reqwest",
+ "serde_json",
+ "this-is-giedrius-core",
+ "this-is-giedrius-mistral",
+ "this-is-giedrius-secrets",
+ "this-is-giedrius-types",
+]
+
+[[package]]
+name = "this-is-giedrius-secrets"
+version = "0.3.0"
+dependencies = [
+ "thiserror 2.0.21",
+ "zeroize",
+]
+
+[[package]]
+name = "this-is-giedrius-server"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "aws-lc-rs",
+ "base64 0.23.1",
+ "jiff",
+ "move-core",
+ "move-types",
+ "reqwest",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "this-is-giedrius-ai",
+ "this-is-giedrius-bank",
+ "this-is-giedrius-core",
+ "this-is-giedrius-mistral",
+ "this-is-giedrius-notify",
+ "this-is-giedrius-secrets",
+ "this-is-giedrius-storage",
+ "this-is-giedrius-timesfm",
+ "this-is-giedrius-types",
+]
+
+[[package]]
+name = "this-is-giedrius-storage"
+version = "0.3.0"
+dependencies = [
+ "dirs",
+ "rusqlite",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "this-is-giedrius-secrets",
+ "this-is-giedrius-types",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "this-is-giedrius-timesfm"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "blas-src",
+ "jiff",
+ "ndarray",
+ "serde",
+ "serde_json",
+ "this-is-giedrius-core",
+ "this-is-giedrius-storage",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "this-is-giedrius-types"
+version = "0.3.0"
+dependencies = [
+ "rust_decimal",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "this-is-giedrius-ui"
+version = "0.3.0"
+dependencies = [
+ "console_error_panic_hook",
+ "js-sys",
+ "leptos",
+ "move-types",
+ "rust_decimal",
+ "serde",
+ "serde-wasm-bindgen",
+ "serde_json",
+ "this-is-giedrius-types",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]

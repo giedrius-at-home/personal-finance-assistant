@@ -150,7 +150,7 @@ pub fn schedule(app: AppHandle) {
             let results = app.state::<Syncer>().sync_due(&app.state::<Service>());
             if crate::tracing() {
                 for r in &results {
-                    eprintln!("finance: scheduled sync {} {:?}", r.bank, r.status);
+                    eprintln!("this-is-giedrius: scheduled sync {} {:?}", r.bank, r.status);
                 }
             }
             if !results.is_empty() {
