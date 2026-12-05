@@ -49,6 +49,8 @@ const MIGRATIONS: &[Migration] = &[
     Migration::Sql(include_str!("nudges.sql")),
     Migration::Sql(include_str!("brief.sql")),
     Migration::Sql(include_str!("brief_gif.sql")),
+    // Migration 6 again, for rule 4 (savings moved straight into a pocket).
+    Migration::Run(repair_pocket_transfers),
 ];
 
 fn has_table(conn: &Connection, name: &str) -> Result<bool> {
@@ -322,7 +324,7 @@ mod tests {
         );
         assert_eq!(stale, 0);
         let version: i64 = one(&store, "SELECT max(version) FROM app_migrations");
-        assert_eq!(version, 10);
+        assert_eq!(version, 11);
     }
 
     #[test]
@@ -348,5 +350,40 @@ mod tests {
             "SELECT kind || ':' || destination_account_id FROM transactions WHERE id = 1",
         );
         assert_eq!(pair, "transfer:415");
+    }
+
+    #[test]
+    fn pocket_repair_routes_savings_moved_straight_into_a_pocket() {
+        let store = november();
+        store
+            .connection()
+            .execute_batch(
+                "INSERT INTO accounts (id, name, kind) VALUES (30, 'Salary', 'revenue');
+                 INSERT INTO transactions (id, kind, date, booked_at, description, source_account_id,
+                    destination_account_id, category_id, external_id, tags) VALUES
+                    (5, 'deposit', '2026-12-04', '2026-12-04T00:00:00', 'From Instant Access Savings', 63, 415, NULL, 'S', '[]'),
+                    (6, 'deposit', '2026-12-04', '2026-12-04T00:00:00', 'From Instant Access Savings', 30, 415, NULL, 'T', '[]');
+                 INSERT INTO postings (transaction_id, account_id, amount, currency) VALUES
+                    (5, 63, '-116.00', 'EUR'), (5, 415, '116.00', 'EUR'),
+                    (6, 30, '-1.00', 'EUR'), (6, 415, '1.00', 'EUR');",
+            )
+            .unwrap();
+        repair_pocket_transfers(store.connection()).unwrap();
+        repair_pocket_transfers(store.connection()).unwrap();
+
+        let moved: String = one(
+            &store,
+            "SELECT kind || ':' || source_account_id || '>' || destination_account_id FROM transactions WHERE id = 5",
+        );
+        assert_eq!(moved, "transfer:413>415");
+        let postings: String = one(
+            &store,
+            "SELECT group_concat(account_id || '=' || amount, ',') FROM \
+             (SELECT account_id, amount FROM postings WHERE transaction_id = 5 ORDER BY id)",
+        );
+        assert_eq!(postings, "413=-116.00,415=116.00");
+        // A known payer stays a deposit.
+        let paid: String = one(&store, "SELECT kind FROM transactions WHERE id = 6");
+        assert_eq!(paid, "deposit");
     }
 }
