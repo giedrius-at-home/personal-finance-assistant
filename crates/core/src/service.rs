@@ -291,8 +291,14 @@ impl Service {
             if backup_now {
                 backup(&self.path).map_err(|e| format!("backup failed: {e}"))?;
             }
+            let store = Store::open(&self.path).map_err(|e| e.to_string())?;
+            // A migration may have rewritten ledger rows the cached snapshot
+            // (read before, on the read-only connection) still holds.
+            if store.migrated() {
+                self.refresh();
+            }
             *guard = Some(Rw {
-                store: Store::open(&self.path).map_err(|e| e.to_string())?,
+                store,
                 backed_up: backup_now,
             });
         }
