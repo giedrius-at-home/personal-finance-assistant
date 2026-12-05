@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+this-is-giedrius-secrets.workspace = true
 this-is-giedrius-types.workspace = true
 dirs.workspace = true
 rusqlite.workspace = true

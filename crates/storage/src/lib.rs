@@ -94,9 +94,12 @@ pub fn repair_pocket_transfers(conn: &Connection) -> Result<()> {
     Ok(())
 }
 
-/// `~/Library/Application Support/Finance`.
+/// `~/Library/Application Support/this-is-giedrius` (`Finance` before;
+/// renamed on first use).
 pub fn data_dir() -> Result<PathBuf> {
-    Ok(dirs::data_dir().ok_or(Error::NoDataDir)?.join("Finance"))
+    Ok(this_is_giedrius_secrets::app_folder(
+        &dirs::data_dir().ok_or(Error::NoDataDir)?,
+    ))
 }
 
 pub fn default_db_path() -> Result<PathBuf> {

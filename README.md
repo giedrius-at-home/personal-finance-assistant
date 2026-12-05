@@ -79,7 +79,7 @@ The development server writes too. Point it at a copy, never the real file,
 when trying edits: `DEV_DB=/path/to/copy.sqlite3 cargo run --release -p this-is-giedrius-devserver …`.
 
 Before the first write of each session the app saves a copy of the database
-to `~/Library/Application Support/Finance/backups/` (the last ten are kept).
+to `~/Library/Application Support/this-is-giedrius/backups/` (the last ten are kept).
 
 ## Bank sync
 
@@ -106,7 +106,7 @@ bank's entry reference) and flags closed months that received late ones.
 Daily spending, group month-end totals and the three-month outlook use
 TimesFM 3.0 when its weights are on this Mac (Hugging Face cache, or
 Settings → Forecast model downloads them to
-`~/Library/Application Support/Finance/models/timesfm-3.0/`). Each method is
+`~/Library/Application Support/this-is-giedrius/models/timesfm-3.0/`). Each method is
 backtested against the old service's simple forecast on recent history and
 kept only where it wins. Screens never wait: they show the simple forecast
 until a background run (a few seconds, ~1.4 GB while it runs) has cached

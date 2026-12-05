@@ -1,5 +1,5 @@
-//! Server mode: when `Finance/server-url` exists, the app is a window onto
-//! the Finance server (`app/server`). Every command but the app's own
+//! Server mode: when `this-is-giedrius/server-url` exists, the app is a window onto
+//! the server (`app/server`). Every command but the app's own
 //! (updates) is posted to the server with the token from the secret store,
 //! and the app runs no bank sync, email, suggestions or forecasts itself.
 //! Delete the file and restart to go back to the local ledger.
@@ -49,7 +49,7 @@ fn checked(url: &str) -> Result<String, String> {
 }
 
 impl Remote {
-    /// The server to use, when `Finance/server-url` names one. An address
+    /// The server to use, when `this-is-giedrius/server-url` names one. An address
     /// that cannot be used is an error, never a silent fall back to the
     /// local ledger (the two would drift apart).
     pub fn configured() -> Result<Option<Self>, String> {
@@ -62,7 +62,7 @@ impl Remote {
             Err(e) => return Err(e.to_string()),
         };
         let http = reqwest::blocking::Client::builder()
-            .user_agent("Finance.app")
+            .user_agent("this-is-giedrius-app")
             .connect_timeout(Duration::from_secs(10))
             // A bank sync or a research call can take a while.
             .timeout(Duration::from_secs(180))
@@ -86,15 +86,15 @@ impl Remote {
             .bearer_auth(token.expose().trim())
             .json(args)
             .send()
-            .map_err(|_| fail("The Finance server could not be reached."))?;
+            .map_err(|_| fail("The server could not be reached."))?;
         let status = response.status();
         let body: Value = response
             .json()
-            .map_err(|_| fail("The Finance server gave an unreadable answer."))?;
+            .map_err(|_| fail("The server gave an unreadable answer."))?;
         if status.is_success() {
             Ok(body)
         } else if status.as_u16() == 401 {
-            Err(fail("The Finance server refused the token."))
+            Err(fail("The server refused the token."))
         } else {
             Err(body)
         }

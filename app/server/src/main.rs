@@ -145,7 +145,7 @@ fn main() -> Result<()> {
     schedule(app);
 
     let listener = TcpListener::bind(address)?;
-    eprintln!("finance-server on http://{address}");
+    eprintln!("this-is-giedrius-server on http://{address}");
     for stream in listener.incoming() {
         let Ok(mut stream) = stream else { continue };
         std::thread::spawn(move || {

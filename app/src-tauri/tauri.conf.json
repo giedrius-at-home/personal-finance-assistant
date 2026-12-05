@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "This is Giedrius",
-  "mainBinaryName": "finance",
+  "mainBinaryName": "this-is-giedrius",
   "version": "0.3.0",
-  "identifier": "local.giedrius.finance",
+  "identifier": "local.giedrius.this-is-giedrius",
   "build": {
     "beforeDevCommand": "cd ui && trunk serve",
     "devUrl": "http://127.0.0.1:1420",

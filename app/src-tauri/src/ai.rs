@@ -114,7 +114,7 @@ pub fn schedule(app: AppHandle) {
                 Ok(Some(run)) => {
                     if crate::tracing() {
                         eprintln!(
-                            "finance: ai pass suggested={} applied={} {}ms {}",
+                            "this-is-giedrius: ai pass suggested={} applied={} {}ms {}",
                             run.suggested,
                             run.applied,
                             run.millis,
@@ -126,7 +126,7 @@ pub fn schedule(app: AppHandle) {
                     }
                 }
                 Ok(None) => {}
-                Err(_) if crate::tracing() => eprintln!("finance: ai pass failed"),
+                Err(_) if crate::tracing() => eprintln!("this-is-giedrius: ai pass failed"),
                 Err(_) => {}
             }
             assistant.wait(EVERY);

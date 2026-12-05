@@ -726,7 +726,7 @@ fn LocalData(ws: ManageWorkspace) -> impl IntoView {
                     })
                     .collect_view()}
             </dl>
-            <Help text="Stored at ~/Library/Application Support/Finance/finance.sqlite3. Everything stays on this Mac; the app backs the file up before the first change of each session." />
+            <Help text="Stored at ~/Library/Application Support/this-is-giedrius/finance.sqlite3. Everything stays on this Mac; the app backs the file up before the first change of each session." />
         </Card>
     }
 }

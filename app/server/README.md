@@ -1,8 +1,8 @@
-# Finance server
+# The server
 
 The app's commands, the built UI and the background work (bank sync, the
 20:00 email, AI suggestions, forecasts) as one program on an always-on Linux
-machine, so the phone can open Finance in a browser and syncs run with the
+machine, so the phone can open the app in a browser and syncs run with the
 laptop closed. Design: `docs/superpowers/specs/2026-11-24-cloud-hosting-design.md`.
 
 It listens only on the Tailscale address, never on the public internet,
@@ -29,7 +29,7 @@ cookie the login page sets on the phone).
    goes over Tailscale. (Tailscale itself needs no inbound rule.)
 4. **Install the service**: copy `app/server/deploy/` to the VM and run
    `sudo ./setup.sh`. It prints the server's address and makes a token in
-   `/var/lib/finance/secrets/server-token`.
+   `/var/lib/this-is-giedrius/secrets/server-token`.
 5. **Push the build** from the Mac (Docker via `colima start`, and `trunk`):
    `app/server/deploy/push.sh ubuntu@finance`. Run it again after each change.
 
@@ -40,17 +40,17 @@ the ledger and no bank secrets: syncs report `missing_config`.
 
 | Path | What |
 |---|---|
-| `/opt/finance/finance-server`, `/opt/finance/ui/` | The program and the built UI |
-| `/var/lib/finance/Finance/finance.sqlite3` | The ledger; `backups/` next to it |
-| `/var/lib/finance/Finance/move.sqlite3`, `move-photos/` | Move's data and pictures (made on first start) |
-| `/var/lib/finance/secrets/` | `server-token`, later the bank and mail secrets (0600) |
-| `/etc/finance-server.env` | `FINANCE_LISTEN=<tailnet ip>:8443` |
+| `/opt/this-is-giedrius/this-is-giedrius-server`, `/opt/this-is-giedrius/ui/` | The program and the built UI |
+| `/var/lib/this-is-giedrius/this-is-giedrius/finance.sqlite3` | The ledger; `backups/` next to it |
+| `/var/lib/this-is-giedrius/this-is-giedrius/move.sqlite3`, `move-photos/` | Move's data and pictures (made on first start) |
+| `/var/lib/this-is-giedrius/secrets/` | `server-token`, later the bank and mail secrets (0600) |
+| `/etc/this-is-giedrius-server.env` | `FINANCE_LISTEN=<tailnet ip>:8443` |
 
-Logs: `journalctl -u finance-server`.
+Logs: `journalctl -u this-is-giedrius-server`.
 
 Forecasts use TimesFM when its two files (`config.json`, `model.safetensors`,
-1.3 GB) are in `/var/lib/finance/Finance/models/timesfm-3.0/`, owned by
-`finance`; restart after copying them. Without them, simple forecasts.
+1.3 GB) are in `/var/lib/this-is-giedrius/this-is-giedrius/models/timesfm-3.0/`, owned by
+`this-is-giedrius`; restart after copying them. Without them, simple forecasts.
 
 ## Running it locally
 
@@ -66,9 +66,9 @@ against the copy.
 
 ## The Mac app as a window onto the server
 
-Put the server's address in `~/Library/Application Support/Finance/server-url`
+Put the server's address in `~/Library/Application Support/this-is-giedrius/server-url`
 (one line, e.g. `http://100.83.10.51:8443`) and the server token in
-`…/Finance/secrets/server-token` (0600), then restart the app. Every command
+`…/this-is-giedrius/secrets/server-token` (0600), then restart the app. Every command
 except updates now goes to the server, and the app stops its own bank sync,
 email, suggestions and forecasts. Plain `http://` is accepted only for a
 Tailscale address; anything else must be `https://`. Delete `server-url`
@@ -124,33 +124,57 @@ at most; Cloudflare's free plan allows 100 MB).
 ## Backups
 
 The server holds the ledger; the Mac keeps copies. `app/server/deploy/pull-backup.sh ubuntu@<tailnet host>`
-fetches a consistent copy into `~/Library/Application Support/Finance/server-backups/`
+fetches a consistent copy into `~/Library/Application Support/this-is-giedrius/server-backups/`
 (integrity-checked, last 14 kept). To go back to the Mac: quit the app, put a
-copy at `Finance/finance.sqlite3`, move `secrets/on-server/*` back into
+copy at `this-is-giedrius/finance.sqlite3`, move `secrets/on-server/*` back into
 `secrets/`, delete `server-url`, and stop the server so only one side syncs.
+
+## A server set up before the rename
+
+A server set up while this was the finance repository has the old names
+(the `finance` user, `/opt/finance`, `/var/lib/finance`,
+`finance-server.service`, `finance-deploy`). It keeps working: the deploy
+falls back to the old deploy command (`go-live.sh`). To move it to the names
+above, run once as root, after this version is deployed:
+
+```sh
+sudo /home/dev/this-is-giedrius/app/server/deploy/rename-from-finance.sh
+```
+
+It stops the server for a few seconds, renames the user and group, moves
+`/var/lib` (the ledger and secrets go along untouched), `/opt` and the env
+files, installs the new unit and deploy command, and starts it again. It
+can be run again after a failure. The environment variables keep their
+`FINANCE_` names, the ledger stays `finance.sqlite3`, and the login cookie
+stays `finance_session`.
+
+The data folder inside (`Finance`, and `~/Library/Application
+Support/Finance` on the Mac) renames itself to `this-is-giedrius` the first
+time the new build starts, and leaves a link at the old name so an older
+build still finds the same data.
 
 ## Development and CI on the server
 
 The `dev` user (no sudo) holds the checkout (`~/this-is-giedrius`), the Rust
 toolchain, Trunk and `cargo-deny`, and runs the repository's GitHub Actions
 runner (`~/actions-runner`, labels `self-hosted, Linux, ARM64`), so CI uses
-no Actions minutes. `dev` cannot read `/var/lib/finance`. Its one root
-command is `/usr/local/sbin/finance-deploy`, which installs the build staged
+no Actions minutes. `dev` cannot read `/var/lib/this-is-giedrius`. Its one root
+command is `/usr/local/sbin/this-is-giedrius-deploy`, which installs the build staged
 in `~/deploy` (`stage.sh` puts it there), restarts the service and puts the
 previous build back if the new one does not stay up.
 
 Every push to `main` that passes `check` and `supply-chain` is deployed by
 the CI `deploy` job (built in the runner's workspace, never for pull
 requests). `app/server/deploy/deploy-here.sh` does the same by hand from
-`~/this-is-giedrius`. After changing `finance-deploy`, reinstall it as root:
-`sudo install -o root -g root -m 0755 app/server/deploy/finance-deploy /usr/local/sbin/`. Deployed code still runs with the ledger, so the
+`~/this-is-giedrius`. After changing `this-is-giedrius-deploy`, reinstall it as root:
+`sudo install -o root -g root -m 0755 app/server/deploy/this-is-giedrius-deploy /usr/local/sbin/`. Deployed code still runs with the ledger, so the
 separation guards against accidents, not against what gets merged.
 
 ## The phone: Cloudflare Access instead of the token
 
 Behind the tunnel (`cloudflared`, public hostname → `http://<tailnet ip>:8443`,
 an Access application allowing only the owner's email) the server trusts
-the Access login and shows no token page. `/etc/finance-access.env`:
+the Access login and shows no token page. `/etc/this-is-giedrius-access.env`:
 
 ```
 FINANCE_ACCESS_TEAM=<name>.cloudflareaccess.com

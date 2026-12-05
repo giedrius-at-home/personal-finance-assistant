@@ -61,7 +61,7 @@ pub fn evaluate_alerts(app: AppHandle) {
         let result = app.state::<Service>().evaluate_alerts_now();
         if crate::tracing() {
             eprintln!(
-                "finance: alerts {}",
+                "this-is-giedrius: alerts {}",
                 if result.is_ok() {
                     "evaluated"
                 } else {
@@ -179,8 +179,8 @@ pub fn schedule(app: AppHandle) {
             });
             if crate::tracing() {
                 match &outcome {
-                    Ok(o) => eprintln!("finance: spending email {o:?}"),
-                    Err(_) => eprintln!("finance: spending email failed"),
+                    Ok(o) => eprintln!("this-is-giedrius: spending email {o:?}"),
+                    Err(_) => eprintln!("this-is-giedrius: spending email failed"),
                 }
             }
             std::thread::sleep(EVERY);

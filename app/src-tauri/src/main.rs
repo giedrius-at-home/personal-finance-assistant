@@ -1,4 +1,4 @@
-//! Finance.app: native window with macOS glass, hosting the Leptos UI.
+//! The Mac app: native window with macOS glass, hosting the Leptos UI.
 //!
 //! The UI talks to the local store only through the typed commands below.
 //! Nothing listens on a network port.
@@ -40,7 +40,7 @@ fn tracing() -> bool {
 fn traced<T>(name: &str, result: Result<T, String>) -> Result<T, String> {
     if tracing() {
         eprintln!(
-            "finance: {name} {}",
+            "this-is-giedrius: {name} {}",
             if result.is_ok() { "ok" } else { "failed" }
         );
     }
@@ -512,7 +512,7 @@ fn apply_glass(window: &tauri::WebviewWindow) {
     );
     if std::env::var_os("FINANCE_TRACE").is_some() {
         eprintln!(
-            "finance: liquid glass {}",
+            "this-is-giedrius: liquid glass {}",
             if glass.is_ok() { "on" } else { "unavailable" }
         );
     }
@@ -584,7 +584,7 @@ fn main() {
     // the background work; a bad address stops the app rather than quietly
     // using the local ledger.
     let remote: Option<&'static remote::Remote> = remote::Remote::configured()
-        .expect("Finance/server-url")
+        .expect("this-is-giedrius/server-url")
         .map(|r| &*Box::leak(Box::new(r)));
     let local: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> =
         Box::new(tauri::generate_handler![
@@ -711,5 +711,5 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running Finance");
+        .expect("error while running the app");
 }
