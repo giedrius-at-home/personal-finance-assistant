@@ -4,10 +4,10 @@
 use std::collections::HashSet;
 use std::str::FromStr;
 
-use finance_types::ai::{AiSettings, ResearchResult};
-use finance_types::gateway::DailyReviewPolicy;
 use jiff::Timestamp;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::ai::{AiSettings, ResearchResult};
+use this_is_giedrius_types::gateway::DailyReviewPolicy;
 
 use super::groups::GroupInput;
 use super::research::{self, Cache};

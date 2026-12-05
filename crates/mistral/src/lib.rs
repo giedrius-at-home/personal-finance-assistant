@@ -12,12 +12,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use base64::Engine;
-use finance_core::ai::retrieval::{check_embedding_inputs, parse_embeddings};
-use finance_core::ai::{BackendError, Embed, Generate};
-use finance_secrets::Secret;
 use reqwest::blocking::{Client, Response};
 use reqwest::redirect::Policy;
 use serde_json::{Value, json};
+use this_is_giedrius_core::ai::retrieval::{check_embedding_inputs, parse_embeddings};
+use this_is_giedrius_core::ai::{BackendError, Embed, Generate};
+use this_is_giedrius_secrets::Secret;
 
 pub const API: &str = "https://api.mistral.ai";
 /// Small, cheap and good at short JSON answers.

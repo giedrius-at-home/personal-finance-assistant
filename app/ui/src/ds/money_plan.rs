@@ -4,10 +4,10 @@
 
 use std::collections::HashMap;
 
-use finance_types::report::allocation::spare_split;
-use finance_types::report::closure::{AccountRoleKind, MoneyPlan, PlanAccount, PlanMove};
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::report::allocation::spare_split;
+use this_is_giedrius_types::report::closure::{AccountRoleKind, MoneyPlan, PlanAccount, PlanMove};
 
 use super::{Metric, Stat, TABLE, TABLE_CONTAINER, TCELL, TH, TROW, Tone, cn, money};
 
@@ -312,8 +312,8 @@ pub fn MoneyPlanFields(
 
 #[cfg(test)]
 mod tests {
-    use finance_types::report::Currency;
-    use finance_types::report::closure::SavingsStanding;
+    use this_is_giedrius_types::report::Currency;
+    use this_is_giedrius_types::report::closure::SavingsStanding;
 
     use super::*;
 

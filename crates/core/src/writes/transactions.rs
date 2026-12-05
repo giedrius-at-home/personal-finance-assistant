@@ -11,16 +11,16 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
-use finance_types::gateway::{DailyReviewEntry, GroupMapping, OwnerDetails, SavedDetails};
-use finance_types::report::review::{
-    Audited, CategoryChange, CategorySaved, Consolidation, ConsolidationApplied,
-    ConsolidationPreview, DetailsSave, PersonalChoice, PersonalLink, PersonalSaved,
-    PersonalTransaction, PersonalTransactions,
-};
 use regex::Regex;
 use rusqlite::{OptionalExtension, params};
 use rust_decimal::Decimal;
 use sha2::{Digest, Sha256};
+use this_is_giedrius_types::gateway::{DailyReviewEntry, GroupMapping, OwnerDetails, SavedDetails};
+use this_is_giedrius_types::report::review::{
+    Audited, CategoryChange, CategorySaved, Consolidation, ConsolidationApplied,
+    ConsolidationPreview, DetailsSave, PersonalChoice, PersonalLink, PersonalSaved,
+    PersonalTransaction, PersonalTransactions,
+};
 
 use super::{Writer, invalid};
 use crate::model::{Kind, Tx};
@@ -410,7 +410,8 @@ pub fn save_review_details(w: &Writer<'_>, save: DetailsSave) -> Result<SavedDet
         .optional()?;
     let source = payload
         .and_then(|p| {
-            serde_json::from_str::<finance_types::report::review::CategoryProposal>(&p).ok()
+            serde_json::from_str::<this_is_giedrius_types::report::review::CategoryProposal>(&p)
+                .ok()
         })
         .map(|p| p.source);
     let (Some(source), true) = (source, model_valid(&values)) else {

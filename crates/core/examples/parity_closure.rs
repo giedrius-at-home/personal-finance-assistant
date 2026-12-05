@@ -11,16 +11,16 @@
 
 use std::path::PathBuf;
 
-use finance_core::closure::{closure_view, parse_month, unclassified_accounts};
-use finance_core::writes::Writer;
-use finance_core::writes::closure as closure_writes;
-use finance_core::{Error, Snapshot};
-use finance_storage::Store;
-use finance_types::report::closure::{AccountRoleDraft, ClosureAction};
 use jiff::Zoned;
 use jiff::tz::TimeZone;
 use rusqlite::Connection;
 use serde_json::{Value, json};
+use this_is_giedrius_core::closure::{closure_view, parse_month, unclassified_accounts};
+use this_is_giedrius_core::writes::Writer;
+use this_is_giedrius_core::writes::closure as closure_writes;
+use this_is_giedrius_core::{Error, Snapshot};
+use this_is_giedrius_storage::Store;
+use this_is_giedrius_types::report::closure::{AccountRoleDraft, ClosureAction};
 
 fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -107,7 +107,7 @@ fn actions(path: &std::path::Path, steps: &std::path::Path) -> anyhow::Result<()
                 let action: ClosureAction = serde_json::from_value(request.clone())
                     .map_err(|_| Error::Rejected("invalid lines".into()))?;
                 let month = closure_writes::act(&w, &snap, action)?;
-                let period = finance_core::closure::load_periods(&w.tx)?
+                let period = this_is_giedrius_core::closure::load_periods(&w.tx)?
                     .into_iter()
                     .find(|p| p.month == month.to_string());
                 Ok(json!({

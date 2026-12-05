@@ -3,8 +3,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use finance_types::plot::{Compare, Measure};
 use rust_decimal::Decimal;
+use this_is_giedrius_types::plot::{Compare, Measure};
 
 use super::buckets::{Window, bucket_start};
 use super::{Column, Def, Dim, Frame, Row, measure};

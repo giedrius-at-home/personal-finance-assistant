@@ -2,10 +2,10 @@
 //! evening overspend summary, and when in the day purchases happen (which
 //! sets the extra bank syncs).
 
-use finance_types::bank::PurchaseTiming;
-use finance_types::notify::AvoidableGroup;
 use leptos::prelude::*;
 use serde::Serialize;
+use this_is_giedrius_types::bank::PurchaseTiming;
+use this_is_giedrius_types::notify::AvoidableGroup;
 
 use super::ui::{Messages, Ops};
 use crate::api::{NoArgs, load};

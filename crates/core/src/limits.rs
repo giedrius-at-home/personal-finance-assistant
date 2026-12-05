@@ -1,10 +1,10 @@
 //! Saved monthly group limits judged against this month's spending pace
 //! (Python `domain/spending_limits.py`).
 
-use finance_types::gateway::SpendingLimit;
-use finance_types::report::trends::{SpendingNudge, SpendingRisk, TimeTrends};
 use jiff::civil::Date;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::SpendingLimit;
+use this_is_giedrius_types::report::trends::{SpendingNudge, SpendingRisk, TimeTrends};
 
 use crate::reporting::{py_div, py_round};
 use crate::trends::py_mul;
@@ -104,8 +104,8 @@ pub fn spending_nudges(limits: &[SpendingLimit], trends: &TimeTrends) -> Vec<Spe
 mod tests {
     use std::collections::HashSet;
 
-    use finance_types::report::{Currency, UnitMoney};
     use jiff::Zoned;
+    use this_is_giedrius_types::report::{Currency, UnitMoney};
 
     use super::*;
     use crate::trends::tests::{mapping, out};

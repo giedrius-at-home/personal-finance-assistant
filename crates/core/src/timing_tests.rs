@@ -1,6 +1,6 @@
-use finance_types::bank::{BankRun, SyncStatus};
 use jiff::Timestamp;
 use serde_json::json;
+use this_is_giedrius_types::bank::{BankRun, SyncStatus};
 
 use super::*;
 use crate::closure::tests::{account, snapshot};

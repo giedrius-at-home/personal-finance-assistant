@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
-use finance_types::notify::Persona;
-use finance_types::report::{Currency, UnitMoney};
 use jiff::Zoned;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::notify::Persona;
+use this_is_giedrius_types::report::{Currency, UnitMoney};
 
 use super::*;
 use crate::closure::tests::{account, snapshot};

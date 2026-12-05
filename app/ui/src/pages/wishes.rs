@@ -3,22 +3,22 @@
 
 use std::collections::HashMap;
 
-use finance_types::gateway::{
-    CardCharge, CardSettings, EventDetails, Repeat, Wish, WishKind, WishPurchase, WishSettings,
-    WishSource, WishStatus,
-};
-use finance_types::report::Currency;
-use finance_types::report::Dashboard;
-use finance_types::report::review::SearchRow;
-use finance_types::report::wishes::{
-    ChangeableBill, Cut, EventOption, Verdict, WishMonth, WishRow, WishesView,
-};
 use leptos::ev::SubmitEvent;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use rust_decimal::Decimal;
 use serde::Serialize;
 use serde::de::IgnoredAny;
+use this_is_giedrius_types::gateway::{
+    CardCharge, CardSettings, EventDetails, Repeat, Wish, WishKind, WishPurchase, WishSettings,
+    WishSource, WishStatus,
+};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::Dashboard;
+use this_is_giedrius_types::report::review::SearchRow;
+use this_is_giedrius_types::report::wishes::{
+    ChangeableBill, Cut, EventOption, Verdict, WishMonth, WishRow, WishesView,
+};
 
 use crate::api::{NoArgs, invoke, load};
 use crate::ds::patterns::{
@@ -3042,7 +3042,7 @@ mod tests {
             .map(|(label, value)| ((*label).to_owned(), (*value).to_owned()))
             .collect()
     }
-    use finance_types::report::wishes::CardUsed;
+    use this_is_giedrius_types::report::wishes::CardUsed;
 
     fn d(n: i64, scale: u32) -> Decimal {
         Decimal::new(n, scale)

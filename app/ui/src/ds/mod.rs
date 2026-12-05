@@ -15,10 +15,10 @@ pub use cn::cn;
 pub use icons::{Icon, Lucide};
 pub use panel::{PanelAction, PanelFrame, PanelList};
 
-use finance_types::report::Currency;
 use leptos::html;
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::report::Currency;
 
 use crate::format;
 

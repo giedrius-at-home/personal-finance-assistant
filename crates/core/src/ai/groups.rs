@@ -3,12 +3,12 @@
 
 use std::collections::HashSet;
 
-use finance_types::ai::{
-    GroupSuggestion, MerchantResearchResult, RankedGroupOption, ResearchStatus,
-};
-use finance_types::gateway::GroupMapping;
 use rust_decimal::Decimal;
 use serde_json::Value;
+use this_is_giedrius_types::ai::{
+    GroupSuggestion, MerchantResearchResult, RankedGroupOption, ResearchStatus,
+};
+use this_is_giedrius_types::gateway::GroupMapping;
 
 use super::extract::unit;
 use super::pyjson::J;

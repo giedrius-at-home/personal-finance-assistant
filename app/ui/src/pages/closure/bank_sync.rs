@@ -3,11 +3,11 @@
 //! banks that failed as missing, except those the owner marks as covered by
 //! an imported statement CSV.
 
-use finance_types::bank::BankSyncResult;
-pub use finance_types::bank::{BANKS, bank_name};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde::Serialize;
+use this_is_giedrius_types::bank::BankSyncResult;
+pub use this_is_giedrius_types::bank::{BANKS, bank_name};
 
 use super::ui::{ACTIONS, LIST, SMALL, TextLink};
 use crate::api::invoke;

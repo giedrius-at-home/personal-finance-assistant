@@ -1,8 +1,8 @@
 //! The Spending section: habits & goals, organising categories, and the
 //! full history (personal-site `integrated-finance.tsx`, Spending tab).
 
-use finance_types::report::trends::CurrencyTrends;
 use leptos::prelude::*;
+use this_is_giedrius_types::report::trends::CurrencyTrends;
 
 use crate::ds::charts::ProgressBar;
 use crate::ds::patterns::{

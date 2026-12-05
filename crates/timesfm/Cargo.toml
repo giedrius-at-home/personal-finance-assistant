@@ -1,5 +1,5 @@
 [package]
-name = "finance-timesfm"
+name = "this-is-giedrius-timesfm"
 description = "TimesFM 3.0 inference (Google's time-series foundation model) on the CPU, for the daily spending forecast."
 version.workspace = true
 edition.workspace = true
@@ -8,7 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-finance-core.workspace = true
+this-is-giedrius-core.workspace = true
 ndarray = { version = "0.17.2", features = ["matrixmultiply-threading"] }
 serde_json.workspace = true
 thiserror.workspace = true
@@ -20,7 +20,7 @@ ndarray = { version = "0.17.2", features = ["blas"] }
 
 [dev-dependencies]
 anyhow.workspace = true
-finance-storage.workspace = true
+this-is-giedrius-storage.workspace = true
 jiff = "0.2.38"
 serde.workspace = true
 

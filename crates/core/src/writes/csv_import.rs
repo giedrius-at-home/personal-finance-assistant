@@ -9,14 +9,14 @@ use std::str::FromStr;
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
-use finance_storage::{NewTransaction, counterparty_account, insert_transaction};
-use finance_types::manage::{
-    CsvCommit, CsvCommitResult, CsvPreview, CsvPreviewRow, CsvRejectedRow, CsvRowStatus,
-};
 use jiff::civil::Date;
 use rusqlite::{Connection, params};
 use rust_decimal::Decimal;
 use sha2::{Digest, Sha256};
+use this_is_giedrius_storage::{NewTransaction, counterparty_account, insert_transaction};
+use this_is_giedrius_types::manage::{
+    CsvCommit, CsvCommitResult, CsvPreview, CsvPreviewRow, CsvRejectedRow, CsvRowStatus,
+};
 
 use super::{Writer, invalid};
 use crate::Result;
@@ -1280,8 +1280,9 @@ mod tests {
         );
     }
 
-    fn ledger() -> finance_storage::Store {
-        let store = finance_storage::Store::open(std::path::Path::new(":memory:")).expect("store");
+    fn ledger() -> this_is_giedrius_storage::Store {
+        let store =
+            this_is_giedrius_storage::Store::open(std::path::Path::new(":memory:")).expect("store");
         store
             .connection()
             .execute_batch(
@@ -1300,7 +1301,7 @@ mod tests {
         store
     }
 
-    fn accounts(store: &finance_storage::Store) -> Vec<Target> {
+    fn accounts(store: &this_is_giedrius_storage::Store) -> Vec<Target> {
         targets(store.connection(), &HashMap::new()).expect("targets")
     }
 

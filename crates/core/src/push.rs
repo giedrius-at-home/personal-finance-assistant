@@ -1,9 +1,9 @@
 //! The devices that receive Web Push (Manage → Settings → Phone
-//! notifications). Delivery itself is in `finance_notify::push`; this keeps
+//! notifications). Delivery itself is in `this_is_giedrius_notify::push`; this keeps
 //! the subscriptions the installed web app sends.
 
-use finance_types::notify::PushSubscription;
 use rusqlite::{Connection, params};
+use this_is_giedrius_types::notify::PushSubscription;
 
 use crate::Result;
 use crate::pyfmt::isoformat_utc;
@@ -59,7 +59,7 @@ impl Service {
         self.read_store(list)
     }
 
-    /// Store a subscription the caller has checked (`finance_notify::push`).
+    /// Store a subscription the caller has checked (`this_is_giedrius_notify::push`).
     pub fn save_push_subscription(&self, s: &PushSubscription) -> std::result::Result<(), String> {
         self.with_connection(|c| save(c, s, jiff::Timestamp::now()))
     }

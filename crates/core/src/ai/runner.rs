@@ -6,9 +6,9 @@
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
 
-use finance_types::ai::{AiSettings, Classifier};
-use finance_types::report::review::{CategoryProposal, CheckStatus, ProposalStatus};
 use rusqlite::{Connection, params};
+use this_is_giedrius_types::ai::{AiSettings, Classifier};
+use this_is_giedrius_types::report::review::{CategoryProposal, CheckStatus, ProposalStatus};
 
 use super::categorise::{self, POLICY_FINGERPRINT, Qwen, Stamp, TypeSafe};
 use super::check::{self, Checker, MerchantIndex};

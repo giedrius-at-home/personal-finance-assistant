@@ -5,12 +5,12 @@
 
 use std::str::FromStr;
 
-use finance_types::gateway::{Direction, PlannedPayment, PlannedPaymentRequest};
-use finance_types::report::UnitMoney;
-use finance_types::report::plans::PlannedPaymentView;
 use jiff::civil::Date;
 use rusqlite::params;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{Direction, PlannedPayment, PlannedPaymentRequest};
+use this_is_giedrius_types::report::UnitMoney;
+use this_is_giedrius_types::report::plans::PlannedPaymentView;
 
 use super::{Writer, invalid, ledger_id};
 use crate::model::{Account, Kind, Tx};
@@ -242,9 +242,9 @@ pub fn tie_planned_payment(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use finance_types::report::Currency;
     use jiff::Zoned;
     use rusqlite::Connection;
+    use this_is_giedrius_types::report::Currency;
 
     fn account(id: &str) -> Account {
         Account {

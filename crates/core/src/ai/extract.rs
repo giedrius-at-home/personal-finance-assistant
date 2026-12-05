@@ -4,11 +4,11 @@
 
 use std::str::FromStr;
 
-use finance_types::report::review::{
-    CountrySuggestion, CountrySuggestions, DetailSuggestion, ExtraSuggestions, TagSuggestion,
-};
 use rust_decimal::Decimal;
 use serde_json::{Map, Value};
+use this_is_giedrius_types::report::review::{
+    CountrySuggestion, CountrySuggestions, DetailSuggestion, ExtraSuggestions, TagSuggestion,
+};
 
 use crate::text::is_country;
 

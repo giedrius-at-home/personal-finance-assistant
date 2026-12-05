@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use finance_storage::{
+use this_is_giedrius_storage::{
     Ledger, LedgerAccount, LedgerCategory, LedgerPosting, LedgerTransaction, Store,
 };
 

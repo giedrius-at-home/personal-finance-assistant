@@ -6,12 +6,14 @@
 use std::collections::HashSet;
 use std::str::FromStr;
 
-use finance_types::gateway::OwnerSettings;
-use finance_types::manage::{SettingsApply, SettingsForm, SettingsPreview, SettingsRevision};
 use rusqlite::{Connection, OptionalExtension, params};
 use rust_decimal::Decimal;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use this_is_giedrius_types::gateway::OwnerSettings;
+use this_is_giedrius_types::manage::{
+    SettingsApply, SettingsForm, SettingsPreview, SettingsRevision,
+};
 
 use super::csv_import::hex;
 use super::{Writer, invalid};
@@ -561,8 +563,9 @@ mod tests {
         assert_eq!(s.forecast_excluded_categories, vec!["Flights", "NS"]);
     }
 
-    fn store() -> finance_storage::Store {
-        let store = finance_storage::Store::open(std::path::Path::new(":memory:")).expect("store");
+    fn store() -> this_is_giedrius_storage::Store {
+        let store =
+            this_is_giedrius_storage::Store::open(std::path::Path::new(":memory:")).expect("store");
         store
             .connection()
             .execute_batch(

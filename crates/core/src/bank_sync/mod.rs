@@ -11,10 +11,6 @@ pub mod link;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use finance_storage::{NewTransaction, counterparty_account, insert_transaction};
-use finance_types::bank::{
-    AccountBalance, BANKS, BankRun, BankState, BankSyncReport, BankSyncResult, SyncStatus,
-};
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp, ToSpan};
@@ -22,6 +18,10 @@ use rusqlite::{Connection as Sql, OptionalExtension};
 use rust_decimal::Decimal;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use this_is_giedrius_storage::{NewTransaction, counterparty_account, insert_transaction};
+use this_is_giedrius_types::bank::{
+    AccountBalance, BANKS, BankRun, BankState, BankSyncReport, BankSyncResult, SyncStatus,
+};
 
 pub use connection::{Connection, Identity};
 pub use entry::Entry;
@@ -1285,7 +1285,7 @@ mod tests {
         let path = dir.join("finance.sqlite3");
         let _ = std::fs::remove_file(&path);
         {
-            let store = finance_storage::Store::open(&path).unwrap();
+            let store = this_is_giedrius_storage::Store::open(&path).unwrap();
             store
                 .connection()
                 .execute_batch(include_str!("../writes/test_fixture.sql"))
@@ -1364,7 +1364,7 @@ mod tests {
             })
             .unwrap();
         assert_eq!(kind, "reconciliation");
-        assert!(finance_storage::delete_transaction(conn, id).unwrap());
+        assert!(this_is_giedrius_storage::delete_transaction(conn, id).unwrap());
         assert_eq!(ledger_balance(conn, 1, "EUR").unwrap(), before);
         let left: i64 = conn
             .query_row(
@@ -1374,7 +1374,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(left, 0);
-        assert!(!finance_storage::delete_transaction(conn, id).unwrap());
+        assert!(!this_is_giedrius_storage::delete_transaction(conn, id).unwrap());
     }
 
     #[test]

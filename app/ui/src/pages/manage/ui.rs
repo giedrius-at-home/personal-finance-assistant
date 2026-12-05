@@ -1,11 +1,11 @@
 //! What the Manage screens share (personal-site `components/manage-ui.ts` and
 //! the workspace loading of `owner-operations.tsx`).
 
-use finance_types::manage::ManageWorkspace;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use this_is_giedrius_types::manage::ManageWorkspace;
 use wasm_bindgen::JsValue;
 
 use crate::api::{Loaded, NoArgs, invoke, load};

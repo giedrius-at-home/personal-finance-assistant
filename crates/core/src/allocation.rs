@@ -5,19 +5,19 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use finance_types::gateway::{Direction, SavingsGoalRecord, SpendingLimit};
-use finance_types::report::Currency;
-use finance_types::report::UnitMoney;
-use finance_types::report::allocation::{
-    BankAllocation, CurrencyAllocation, GroupAllocation, MonthlyAllocation,
-};
-use finance_types::report::budget::{BudgetRow, MonthlyBudget};
-use finance_types::report::cash::PaydayStatus;
-use finance_types::report::plans::{PlanStatus, PlannedPaymentView};
-use finance_types::report::reporting::GoalEvaluation;
-use finance_types::report::subscriptions::SubscriptionReport;
 use jiff::civil::Date;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{Direction, SavingsGoalRecord, SpendingLimit};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::UnitMoney;
+use this_is_giedrius_types::report::allocation::{
+    BankAllocation, CurrencyAllocation, GroupAllocation, MonthlyAllocation,
+};
+use this_is_giedrius_types::report::budget::{BudgetRow, MonthlyBudget};
+use this_is_giedrius_types::report::cash::PaydayStatus;
+use this_is_giedrius_types::report::plans::{PlanStatus, PlannedPaymentView};
+use this_is_giedrius_types::report::reporting::GoalEvaluation;
+use this_is_giedrius_types::report::subscriptions::SubscriptionReport;
 
 use crate::Ctx;
 use crate::closure::day_of;

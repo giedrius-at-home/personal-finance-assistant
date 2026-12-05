@@ -3,8 +3,8 @@
 
 use std::collections::HashSet;
 
-use finance_types::gateway::BudgetPlan;
 use rusqlite::params;
+use this_is_giedrius_types::gateway::BudgetPlan;
 
 use super::{Writer, invalid};
 use crate::groups::{DEFAULT_GROUPS, expense_categories};
@@ -87,9 +87,9 @@ pub fn save_budget_plan(w: &Writer<'_>, snap: &Snapshot, plan: BudgetPlan) -> Re
 mod tests {
     use super::*;
     use crate::writes::fixture::db;
-    use finance_types::gateway::BudgetGroup;
-    use finance_types::report::Currency;
     use rust_decimal::Decimal;
+    use this_is_giedrius_types::gateway::BudgetGroup;
+    use this_is_giedrius_types::report::Currency;
 
     fn plan(importance: Option<u8>, floor: Option<i64>) -> BudgetPlan {
         BudgetPlan {

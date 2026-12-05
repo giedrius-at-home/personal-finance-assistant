@@ -3,8 +3,8 @@
 
 use std::collections::HashMap;
 
-use finance_types::report::closure::MoneyPlan;
 use leptos::prelude::*;
+use this_is_giedrius_types::report::closure::MoneyPlan;
 
 use super::ui::{StepCard, month_label};
 use crate::ds::money_plan::MoneyPlanFields;

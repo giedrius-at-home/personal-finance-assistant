@@ -3,13 +3,13 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use finance_types::report::Currency;
-use finance_types::report::closure::{
+use leptos::prelude::*;
+use rust_decimal::Decimal;
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::closure::{
     AccountReview, AccountRoleKind, AllocationLine, LineKind, SavingsSuggestion, TransferStatus,
     WishOption,
 };
-use leptos::prelude::*;
-use rust_decimal::Decimal;
 
 use super::Wizard;
 use super::suggestion::{SuggestionLine, SuggestionPanel, figures};

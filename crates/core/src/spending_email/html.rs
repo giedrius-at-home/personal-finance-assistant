@@ -4,11 +4,11 @@
 
 use std::str::FromStr;
 
-use finance_types::gateway::Direction;
-use finance_types::report::outlook::DailySpendingForecast;
 use jiff::civil::Date;
 use rust_decimal::prelude::ToPrimitive;
 use rust_decimal::{Decimal, RoundingStrategy};
+use this_is_giedrius_types::gateway::Direction;
+use this_is_giedrius_types::report::outlook::DailySpendingForecast;
 
 use super::{Risk, heaviest};
 use crate::reporting::py_div;
@@ -276,7 +276,7 @@ fn forecast_section(f: &DailySpendingForecast) -> String {
 
 /// "What pushed today over": the day against its allowance, then the
 /// purchases that could have been skipped and what to do instead.
-fn day_section(day: &finance_types::notify::DaySummary) -> String {
+fn day_section(day: &this_is_giedrius_types::notify::DaySummary) -> String {
     let totals: String = day
         .totals
         .iter()

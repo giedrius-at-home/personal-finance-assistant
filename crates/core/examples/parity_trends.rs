@@ -3,21 +3,23 @@
 //!
 //! usage: parity_trends DB [NOW, default 2026-10-26T21:00:00+01:00[Europe/Amsterdam]]
 
-use finance_core::forecast::{ForecastPeriod, spending_forecasts};
-use finance_core::limits::spending_nudges;
-use finance_core::personal::apply_personal_spending;
-use finance_core::plans::{net_spending_transactions, paid_outflow_ids, planned_payment_views};
-use finance_core::trends::time_trends;
-use finance_core::{Ctx, Snapshot, groups};
-use finance_storage::Store;
 use jiff::Zoned;
+use this_is_giedrius_core::forecast::{ForecastPeriod, spending_forecasts};
+use this_is_giedrius_core::limits::spending_nudges;
+use this_is_giedrius_core::personal::apply_personal_spending;
+use this_is_giedrius_core::plans::{
+    net_spending_transactions, paid_outflow_ids, planned_payment_views,
+};
+use this_is_giedrius_core::trends::time_trends;
+use this_is_giedrius_core::{Ctx, Snapshot, groups};
+use this_is_giedrius_storage::Store;
 
 fn main() -> anyhow::Result<()> {
     let mut args = std::env::args().skip(1);
     let path = args
         .next()
         .map(Into::into)
-        .unwrap_or(finance_storage::default_db_path()?);
+        .unwrap_or(this_is_giedrius_storage::default_db_path()?);
     let store = Store::open_read_only(&path)?;
     let snap = Snapshot::load(&store)?;
     let now: Zoned = args

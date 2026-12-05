@@ -1,12 +1,12 @@
 //! One-off extra income and payments of the budget month: their totals.
 //! They are added and removed in Plan.
 
-use finance_types::gateway::Direction;
-use finance_types::report::Dashboard;
-use finance_types::report::budget::MonthlyBudget;
-use finance_types::report::plans::{PlanStatus, PlannedPaymentView};
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::Direction;
+use this_is_giedrius_types::report::Dashboard;
+use this_is_giedrius_types::report::budget::MonthlyBudget;
+use this_is_giedrius_types::report::plans::{PlanStatus, PlannedPaymentView};
 
 use crate::ds::charts::{BarTone, ProgressBar};
 use crate::ds::patterns::ROW_LIST;

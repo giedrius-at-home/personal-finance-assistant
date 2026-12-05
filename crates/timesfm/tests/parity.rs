@@ -15,9 +15,9 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use anyhow::{Context, Result};
-use finance_core::daily::SeriesForecaster;
-use finance_timesfm::{TimesFm, hub_snapshot, service_rows};
 use serde::Deserialize;
+use this_is_giedrius_core::daily::SeriesForecaster;
+use this_is_giedrius_timesfm::{TimesFm, hub_snapshot, service_rows};
 
 const TOLERANCE: f64 = 1e-3;
 

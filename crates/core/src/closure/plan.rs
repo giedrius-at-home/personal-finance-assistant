@@ -5,15 +5,17 @@
 
 use std::collections::HashMap;
 
-use finance_types::gateway::{AccountRole, BudgetPlan, Direction, Wish, WishKind, WishStatus};
-use finance_types::report::Currency;
-use finance_types::report::allocation::CurrencyAllocation;
-use finance_types::report::closure::{
-    AccountRoleKind, MoneyPlan, PlanAccount, PlanMove, PredictedBill, SavingsStanding,
-};
-use finance_types::report::plans::{PlanStatus, PlannedPaymentView};
 use jiff::civil::Date;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{
+    AccountRole, BudgetPlan, Direction, Wish, WishKind, WishStatus,
+};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::allocation::CurrencyAllocation;
+use this_is_giedrius_types::report::closure::{
+    AccountRoleKind, MoneyPlan, PlanAccount, PlanMove, PredictedBill, SavingsStanding,
+};
+use this_is_giedrius_types::report::plans::{PlanStatus, PlannedPaymentView};
 
 use crate::events::EventNeed;
 use crate::model::Account;
@@ -405,10 +407,10 @@ pub fn money_plan(input: &PlanInputs<'_>) -> MoneyPlan {
 
 #[cfg(test)]
 mod tests {
-    use finance_types::gateway::{BudgetGroup, WishSource};
-    use finance_types::report::allocation::GroupAllocation;
-    use finance_types::report::{Currency, UnitMoney};
     use jiff::civil::date;
+    use this_is_giedrius_types::gateway::{BudgetGroup, WishSource};
+    use this_is_giedrius_types::report::allocation::GroupAllocation;
+    use this_is_giedrius_types::report::{Currency, UnitMoney};
 
     use super::*;
 

@@ -19,9 +19,9 @@
 //! for again next month. A month where nothing fits is a skip.
 
 use super::schedule::Saver;
-use finance_types::report::wishes::{CardUsed, Cut, Verdict, WishMonth};
 use jiff::civil::Date;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::report::wishes::{CardUsed, Cut, Verdict, WishMonth};
 
 /// A budget group that can be trimmed.
 #[derive(Clone, Debug)]

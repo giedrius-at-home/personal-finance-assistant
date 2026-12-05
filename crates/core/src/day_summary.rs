@@ -12,13 +12,15 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use finance_types::notify::{AvoidableGroup, AvoidablePurchase, DayGroup, DaySummary, DayTotal};
-use finance_types::report::Currency;
-use finance_types::report::Dashboard;
-use finance_types::report::allocation::GroupAllocation;
 use jiff::{Timestamp, Zoned};
 use rusqlite::{Connection, params};
 use rust_decimal::Decimal;
+use this_is_giedrius_types::notify::{
+    AvoidableGroup, AvoidablePurchase, DayGroup, DaySummary, DayTotal,
+};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::Dashboard;
+use this_is_giedrius_types::report::allocation::GroupAllocation;
 
 use crate::Result;
 use crate::groups::is_recurring_debit;

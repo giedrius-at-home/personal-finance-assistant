@@ -3,8 +3,8 @@
 
 use std::collections::HashMap;
 
-use finance_types::gateway::SavedDetails;
 use jiff::civil::{Date, date};
+use this_is_giedrius_types::gateway::SavedDetails;
 
 use crate::model::{Kind, Tx};
 
@@ -183,9 +183,9 @@ pub fn link_candidates<'t>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use finance_types::gateway::OwnerDetails;
-    use finance_types::report::Currency;
     use rust_decimal::Decimal;
+    use this_is_giedrius_types::gateway::OwnerDetails;
+    use this_is_giedrius_types::report::Currency;
 
     fn tx(id: i64, kind: Kind, amount: &str, on: &str, description: &str, category: &str) -> Tx {
         Tx {

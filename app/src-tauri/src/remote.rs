@@ -7,9 +7,9 @@
 use std::net::IpAddr;
 use std::time::Duration;
 
-use finance_secrets::Item;
 use serde_json::Value;
 use tauri::ipc::{Invoke, InvokeBody};
+use this_is_giedrius_secrets::Item;
 
 /// These stay in the app: it updates itself, the server does not.
 const LOCAL: [&str; 5] = [
@@ -53,7 +53,7 @@ impl Remote {
     /// that cannot be used is an error, never a silent fall back to the
     /// local ledger (the two would drift apart).
     pub fn configured() -> Result<Option<Self>, String> {
-        let path = finance_storage::data_dir()
+        let path = this_is_giedrius_storage::data_dir()
             .map_err(|e| e.to_string())?
             .join("server-url");
         let text = match std::fs::read_to_string(path) {
@@ -77,7 +77,7 @@ impl Remote {
     /// Run `cmd` on the server; its answer or its error, as the UI expects.
     fn call(&self, cmd: &str, args: &Value) -> Result<Value, Value> {
         let fail = |message: &str| Value::String(message.to_owned());
-        let token = finance_secrets::get(Item::ServerToken)
+        let token = this_is_giedrius_secrets::get(Item::ServerToken)
             .map_err(|_| fail("The server token could not be read."))?
             .ok_or_else(|| fail("Save the server token first (secrets/server-token)."))?;
         let response = self

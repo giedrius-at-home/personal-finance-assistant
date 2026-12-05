@@ -3,26 +3,26 @@
 //! TypeSafe keys in the secret store, and
 //! [`Assistant`], which runs one suggestion pass at a time for the
 //! scheduler, the bank sync and the owner's "Suggest categories". The
-//! prompts, parsing and storage are `finance_core::ai`.
+//! prompts, parsing and storage are `this_is_giedrius_core::ai`.
 
 pub mod clients;
 
 use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
-use finance_core::ai::groups::{self, GroupRanker};
-use finance_core::ai::runner::{Backends, Runner};
-use finance_core::ai::{BackendError, research};
-use finance_core::service::Service;
-use finance_secrets::{Item, Secret};
-use finance_types::ai::{
+use jiff::Timestamp;
+use this_is_giedrius_core::ai::groups::{self, GroupRanker};
+use this_is_giedrius_core::ai::runner::{Backends, Runner};
+use this_is_giedrius_core::ai::{BackendError, research};
+use this_is_giedrius_core::service::Service;
+use this_is_giedrius_secrets::{Item, Secret};
+use this_is_giedrius_types::ai::{
     AiRun, AiSettings, AiStatus, Classifier, GroupSuggestion, MerchantResearchResult,
     SuggestionPass,
 };
-use jiff::Timestamp;
 
 use clients::{TypeSafe, Web};
-use finance_mistral::{Chat, Mistral};
+use this_is_giedrius_mistral::{Chat, Mistral};
 
 /// A chat or embedding call; Mistral usually answers in seconds.
 const GENERATE_TIMEOUT: Duration = Duration::from_secs(60);
@@ -74,7 +74,9 @@ impl Assistant {
         if !self.keychain {
             return None;
         }
-        finance_secrets::get(Item::TypeSafeApiKey).ok().flatten()
+        this_is_giedrius_secrets::get(Item::TypeSafeApiKey)
+            .ok()
+            .flatten()
     }
 
     /// Store the owner's TypeSafe key; it is never returned to the UI.
@@ -86,21 +88,23 @@ impl Assistant {
         if !clients::valid_key(key.expose()) {
             return Err("The TypeSafe API key is not valid.".into());
         }
-        finance_secrets::set(Item::TypeSafeApiKey, &key).map_err(|e| e.to_string())
+        this_is_giedrius_secrets::set(Item::TypeSafeApiKey, &key).map_err(|e| e.to_string())
     }
 
     pub fn forget_typesafe_key(&self) -> Result<(), String> {
         if !self.keychain {
             return Ok(());
         }
-        finance_secrets::delete(Item::TypeSafeApiKey).map_err(|e| e.to_string())
+        this_is_giedrius_secrets::delete(Item::TypeSafeApiKey).map_err(|e| e.to_string())
     }
 
     fn mistral_key(&self) -> Option<Secret> {
         if !self.keychain {
             return None;
         }
-        finance_secrets::get(Item::MistralApiKey).ok().flatten()
+        this_is_giedrius_secrets::get(Item::MistralApiKey)
+            .ok()
+            .flatten()
     }
 
     /// Store the owner's Mistral key; it is never returned to the UI.
@@ -109,10 +113,10 @@ impl Assistant {
             return Err("Mistral keys are stored by the app only.".into());
         }
         let key = Secret::new(key.trim().to_owned());
-        if !finance_mistral::valid_key(key.expose()) {
+        if !this_is_giedrius_mistral::valid_key(key.expose()) {
             return Err("The Mistral API key is not valid.".into());
         }
-        finance_secrets::set(Item::MistralApiKey, &key).map_err(|e| e.to_string())?;
+        this_is_giedrius_secrets::set(Item::MistralApiKey, &key).map_err(|e| e.to_string())?;
         self.wake();
         Ok(())
     }
@@ -121,7 +125,7 @@ impl Assistant {
         if !self.keychain {
             return Ok(());
         }
-        finance_secrets::delete(Item::MistralApiKey).map_err(|e| e.to_string())
+        this_is_giedrius_secrets::delete(Item::MistralApiKey).map_err(|e| e.to_string())
     }
 
     /// A Mistral client with the stored key: also what writes Gisel's
@@ -130,7 +134,7 @@ impl Assistant {
         let key = self
             .mistral_key()
             .ok_or_else(|| ADD_MISTRAL_KEY.to_owned())?;
-        Mistral::new(key, timeout).map_err(|e| finance_mistral::message(&e))
+        Mistral::new(key, timeout).map_err(|e| this_is_giedrius_mistral::message(&e))
     }
 
     /// The settings card.

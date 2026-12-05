@@ -5,10 +5,10 @@
 
 use std::collections::BTreeMap;
 
-use finance_types::report::closure::PredictedBill;
 use jiff::civil::Date;
 use rust_decimal::Decimal;
 use rust_decimal::prelude::{FromPrimitive, ToPrimitive};
+use this_is_giedrius_types::report::closure::PredictedBill;
 
 use crate::daily::SeriesForecaster;
 use crate::model::{Kind, Tx};
@@ -124,8 +124,8 @@ fn due_on(month: Date, day: i8) -> Date {
 
 #[cfg(test)]
 mod tests {
-    use finance_types::report::Currency;
     use jiff::civil::date;
+    use this_is_giedrius_types::report::Currency;
 
     use super::*;
 

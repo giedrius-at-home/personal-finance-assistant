@@ -1,9 +1,11 @@
 //! The one plain sentence under a plot, from the plot's own numbers. The
 //! unfinished bucket is never the last, the highest or the lowest.
 
-use finance_types::plot::{Axis, Compare, Insight, InsightKind, Measure, PlotSpec, Unit, Value};
-use finance_types::report::Currency;
 use rust_decimal::{Decimal, RoundingStrategy};
+use this_is_giedrius_types::plot::{
+    Axis, Compare, Insight, InsightKind, Measure, PlotSpec, Unit, Value,
+};
+use this_is_giedrius_types::report::Currency;
 
 use super::options::mean;
 use super::{Column, measure_name};

@@ -6,19 +6,19 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::str::FromStr;
 use std::sync::LazyLock;
 
-use finance_types::gateway::{DailyReviewEntry, DailyReviewPolicy, SavedDetails};
-use finance_types::report::Currency;
-use finance_types::report::review::{
-    CategoryProposal, CountryEvidence, DailyInbox, DailyInboxItem, MissedReviewMonth,
-    ProposalStatus, ReviewItem, SearchAccount, SearchDirection, SearchRow, SearchTotal,
-    TransactionSearchQuery, TransactionSearchResult,
-};
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use jiff::{Timestamp, Zoned};
 use regex::Regex;
 use rusqlite::Connection;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{DailyReviewEntry, DailyReviewPolicy, SavedDetails};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::review::{
+    CategoryProposal, CountryEvidence, DailyInbox, DailyInboxItem, MissedReviewMonth,
+    ProposalStatus, ReviewItem, SearchAccount, SearchDirection, SearchRow, SearchTotal,
+    TransactionSearchQuery, TransactionSearchResult,
+};
 
 use crate::load::parse_instant;
 use crate::model::{Account, Kind, Tx, source_key};
@@ -658,9 +658,9 @@ const MULTI: [(char, &str); 18] = [
 #[cfg(test)]
 mod tests {
     use super::*;
-    use finance_types::report::UnitMoney;
-    use finance_types::report::review::{CategorisationMethod, ProposalSource};
     use serde_json::json;
+    use this_is_giedrius_types::report::UnitMoney;
+    use this_is_giedrius_types::report::review::{CategorisationMethod, ProposalSource};
 
     fn at(instant: &str) -> Zoned {
         instant

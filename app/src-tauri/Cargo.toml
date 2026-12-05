@@ -1,5 +1,5 @@
 [package]
-name = "finance-app"
+name = "this-is-giedrius-app"
 description = "Finance: the native macOS app (Tauri shell around the Leptos UI)."
 version.workspace = true
 edition.workspace = true
@@ -15,17 +15,17 @@ path = "src/main.rs"
 tauri-build = { version = "2.7.4", features = [] }
 
 [dependencies]
-finance-ai.workspace = true
-finance-bank.workspace = true
-finance-core.workspace = true
-finance-notify.workspace = true
-finance-timesfm.workspace = true
-finance-storage.workspace = true
-finance-types.workspace = true
+this-is-giedrius-ai.workspace = true
+this-is-giedrius-bank.workspace = true
+this-is-giedrius-core.workspace = true
+this-is-giedrius-notify.workspace = true
+this-is-giedrius-timesfm.workspace = true
+this-is-giedrius-storage.workspace = true
+this-is-giedrius-types.workspace = true
 serde.workspace = true
 tauri = { version = "2.12.5", features = ["macos-private-api"] }
 window-vibrancy = "0.8.1"
-finance-secrets.workspace = true
+this-is-giedrius-secrets.workspace = true
 serde_json.workspace = true
 rust_decimal.workspace = true
 jiff = "0.2.38"

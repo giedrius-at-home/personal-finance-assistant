@@ -1,10 +1,10 @@
 //! The row of headline fields across the top of the Overview: where the
 //! month stands, in numbers, before any detail.
 
-use finance_types::report::Dashboard;
-use finance_types::report::allocation::CurrencyAllocation;
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::report::Dashboard;
+use this_is_giedrius_types::report::allocation::CurrencyAllocation;
 
 use crate::ds::{METRIC_STRIP, Metric, Tone, cn, money};
 use crate::format;

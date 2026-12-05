@@ -1,14 +1,14 @@
 //! Development check: print the canonical transactions as JSON lines, in the
 //! shape of the Python `canonical_records` payloads, for a parity diff.
 
-use finance_core::Snapshot;
-use finance_storage::Store;
+use this_is_giedrius_core::Snapshot;
+use this_is_giedrius_storage::Store;
 
 fn main() -> anyhow::Result<()> {
     let path = std::env::args()
         .nth(1)
         .map(Into::into)
-        .unwrap_or(finance_storage::default_db_path()?);
+        .unwrap_or(this_is_giedrius_storage::default_db_path()?);
     let store = Store::open_read_only(&path)?;
     let snapshot = Snapshot::load(&store)?;
     for t in &snapshot.raw_transactions {

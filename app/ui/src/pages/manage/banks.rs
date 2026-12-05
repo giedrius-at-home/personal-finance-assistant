@@ -6,18 +6,18 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use finance_types::bank::{
-    AccountBalance, BANKS, BankConsent, BankCredentials, BankLinkChoice, BankLinkConfirm,
-    BankLinkProposal, BankLinkStart, BankState, BankSyncReport, BankSyncResult, DEFAULT_REDIRECT,
-    SyncStatus, bank_name,
-};
-use finance_types::manage::{BankAccount, BanksReport};
-use finance_types::report::Currency;
 use leptos::html::Input as InputElement;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use rust_decimal::Decimal;
 use serde::Serialize;
+use this_is_giedrius_types::bank::{
+    AccountBalance, BANKS, BankConsent, BankCredentials, BankLinkChoice, BankLinkConfirm,
+    BankLinkProposal, BankLinkStart, BankState, BankSyncReport, BankSyncResult, DEFAULT_REDIRECT,
+    SyncStatus, bank_name,
+};
+use this_is_giedrius_types::manage::{BankAccount, BanksReport};
+use this_is_giedrius_types::report::Currency;
 use wasm_bindgen::prelude::*;
 
 use super::ui::{ERROR, FEEDBACK, FILE_INPUT, Messages, Ops, local_date};

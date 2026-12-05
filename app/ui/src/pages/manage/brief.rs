@@ -5,13 +5,13 @@
 //! message on Telegram from that persona's own bot when that is on. Every
 //! dial is here, with "Preview" to hear the form as it stands before saving.
 
-use finance_types::notify::{
-    BriefLength, BriefPreview, BriefSettings, BriefStatus, DEFAULT_EXPRESSIVENESS, Persona,
-    VoiceOption, mood_versions, plain_script,
-};
 use leptos::html::Input as InputElement;
 use leptos::prelude::*;
 use serde::Serialize;
+use this_is_giedrius_types::notify::{
+    BriefLength, BriefPreview, BriefSettings, BriefStatus, DEFAULT_EXPRESSIVENESS, Persona,
+    VoiceOption, mood_versions, plain_script,
+};
 
 use super::ui::{ERROR, FEEDBACK, Ops};
 use crate::api::{NoArgs, load};
@@ -341,7 +341,7 @@ pub fn BriefCard() -> impl IntoView {
     let busy = ops.busy;
     let draft = Draft::new();
     let filled = RwSignal::new(false);
-    let latest = RwSignal::new(None::<finance_types::notify::Brief>);
+    let latest = RwSignal::new(None::<this_is_giedrius_types::notify::Brief>);
     let preview = RwSignal::new(None::<BriefPreview>);
     let bots = RwSignal::new((false, false));
     let giphy = RwSignal::new(false);

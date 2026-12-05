@@ -2,12 +2,14 @@
 //! rollback (personal-site `owner-operations.tsx`, "Settings"), plus the app
 //! update panel, the forecast model and the local data facts.
 
-use finance_types::gateway::OwnerSettings;
-use finance_types::manage::{ManageWorkspace, SettingsApply, SettingsForm, SettingsPreview};
-use finance_types::{ForecastModelStatus, UpdateStatus};
 use leptos::html::Input as InputElement;
 use leptos::prelude::*;
 use serde::Serialize;
+use this_is_giedrius_types::gateway::OwnerSettings;
+use this_is_giedrius_types::manage::{
+    ManageWorkspace, SettingsApply, SettingsForm, SettingsPreview,
+};
+use this_is_giedrius_types::{ForecastModelStatus, UpdateStatus};
 
 use super::ui::{
     DETAILS, FIELDSET, Ops, PREVIEW, SUMMARY, frame, load_workspace, local_date, with_workspace,

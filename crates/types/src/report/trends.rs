@@ -1,4 +1,4 @@
-//! Report section types for `finance_core::{trends, limits, forecast}`:
+//! Report section types for `this_is_giedrius_core::{trends, limits, forecast}`:
 //! spending over time, saved group limits and month-end group forecasts.
 
 use rust_decimal::Decimal;

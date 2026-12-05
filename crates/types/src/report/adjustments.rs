@@ -1,4 +1,4 @@
-//! Report section types for `finance_core::adjustments`: budget rows (real
+//! Report section types for `this_is_giedrius_core::adjustments`: budget rows (real
 //! and shadow) with how often the owner goes where.
 
 use rust_decimal::Decimal;

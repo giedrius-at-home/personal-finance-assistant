@@ -5,7 +5,7 @@ use jiff::Zoned;
 use jiff::civil::Date;
 use rust_decimal::Decimal;
 
-use finance_types::report::{Currency, UnitMoney};
+use this_is_giedrius_types::report::{Currency, UnitMoney};
 
 use crate::text::CountryEvidence;
 

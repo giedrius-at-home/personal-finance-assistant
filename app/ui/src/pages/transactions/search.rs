@@ -5,14 +5,14 @@ use crate::format;
 use std::str::FromStr;
 use std::time::Duration;
 
-use finance_types::report::review::{
-    CategoryChange, CategorySaved, SearchDirection, SearchRow, TransactionSearchQuery,
-    TransactionSearchResult,
-};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
+use this_is_giedrius_types::report::review::{
+    CategoryChange, CategorySaved, SearchDirection, SearchRow, TransactionSearchQuery,
+    TransactionSearchResult,
+};
 use wasm_bindgen::prelude::*;
 
 use super::{

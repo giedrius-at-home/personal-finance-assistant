@@ -6,13 +6,13 @@ pub mod choice;
 
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use finance_types::plot::{
-    Axis, Chart, Draw, Measure, PlotData, PlotSeries, PlotSpec, Split, Unit, Value,
-};
-use finance_types::report::Currency;
 use leptos::prelude::*;
 use rust_decimal::Decimal;
 use serde::Serialize;
+use this_is_giedrius_types::plot::{
+    Axis, Chart, Draw, Measure, PlotData, PlotSeries, PlotSpec, Split, Unit, Value,
+};
+use this_is_giedrius_types::report::Currency;
 
 use crate::api;
 use crate::ds::builder::SwitchField;
@@ -552,8 +552,8 @@ pub fn PlotView(
 
 #[cfg(test)]
 mod tests {
-    use finance_types::plot::MeasureSpec;
-    use finance_types::report::Currency;
+    use this_is_giedrius_types::plot::MeasureSpec;
+    use this_is_giedrius_types::report::Currency;
 
     use super::*;
 

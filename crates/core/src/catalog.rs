@@ -2,12 +2,12 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use finance_types::gateway::SavedDetails;
-use finance_types::report::Currency;
-use finance_types::report::catalog::{
+use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::SavedDetails;
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::catalog::{
     BulkPaymentSummary, CategoryCatalog, CategoryEntry, CategoryPair,
 };
-use rust_decimal::Decimal;
 
 use crate::model::{Kind, Tx};
 use crate::text::casefold;
@@ -286,10 +286,10 @@ fn meaning_overlaps(
 /// (only the first counts it), or a category whose name is also a spending
 /// group it does not belong to.
 pub fn group_conflicts(
-    plan_groups: &[finance_types::gateway::BudgetGroup],
-    mappings: &[finance_types::gateway::GroupMapping],
-) -> Vec<finance_types::report::catalog::GroupConflict> {
-    use finance_types::report::catalog::GroupConflict;
+    plan_groups: &[this_is_giedrius_types::gateway::BudgetGroup],
+    mappings: &[this_is_giedrius_types::gateway::GroupMapping],
+) -> Vec<this_is_giedrius_types::report::catalog::GroupConflict> {
+    use this_is_giedrius_types::report::catalog::GroupConflict;
     let mut claims: BTreeMap<(String, &str), Vec<String>> = BTreeMap::new();
     for g in plan_groups {
         for c in &g.categories {
@@ -357,8 +357,8 @@ pub fn group_conflicts(
 
 /// Bills of one subscription family (by a family name in the bill's name).
 pub fn subscription_overlaps(
-    bills: &[finance_types::report::subscriptions::SubscriptionRow],
-) -> Vec<finance_types::report::catalog::SubscriptionOverlap> {
+    bills: &[this_is_giedrius_types::report::subscriptions::SubscriptionRow],
+) -> Vec<this_is_giedrius_types::report::catalog::SubscriptionOverlap> {
     let mut found: BTreeMap<&str, Vec<String>> = BTreeMap::new();
     for bill in bills {
         let tokens: Vec<String> = casefold(&bill.name)
@@ -382,7 +382,7 @@ pub fn subscription_overlaps(
         .into_iter()
         .filter(|(_, names)| names.len() > 1)
         .map(
-            |(kind, names)| finance_types::report::catalog::SubscriptionOverlap {
+            |(kind, names)| this_is_giedrius_types::report::catalog::SubscriptionOverlap {
                 kind: kind.to_owned(),
                 names,
             },
@@ -527,7 +527,7 @@ mod tests {
 
     #[test]
     fn a_name_in_two_budget_lines_is_a_conflict() {
-        use finance_types::gateway::{BudgetGroup, GroupMapping};
+        use this_is_giedrius_types::gateway::{BudgetGroup, GroupMapping};
         let line = |name: &str, categories: &[&str]| BudgetGroup {
             id: name.to_lowercase(),
             name: name.into(),
@@ -561,7 +561,7 @@ mod tests {
     #[test]
     fn two_cinema_bills_overlap() {
         let row = |name: &str| {
-            finance_types::report::subscriptions::SubscriptionRow {
+            this_is_giedrius_types::report::subscriptions::SubscriptionRow {
             name: name.into(),
             ..serde_json::from_value(serde_json::json!({
                 "bill_id": "1", "name": "", "currency": {"code": "EUR", "minor_unit": 2}, "amount_min": "1",

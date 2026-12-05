@@ -11,10 +11,10 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
-use finance_core::daily::SeriesForecaster;
-use finance_core::forecast_model::ForecastModel;
-use finance_core::service::Service;
-use finance_timesfm::{NAME, TimesFm, hub_cache, hub_snapshot};
+use this_is_giedrius_core::daily::SeriesForecaster;
+use this_is_giedrius_core::forecast_model::ForecastModel;
+use this_is_giedrius_core::service::Service;
+use this_is_giedrius_timesfm::{NAME, TimesFm, hub_cache, hub_snapshot};
 
 #[test]
 #[ignore = "needs the TimesFM weights and a database"]

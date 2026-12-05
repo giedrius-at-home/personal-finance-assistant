@@ -6,11 +6,11 @@
 
 use std::cell::RefCell;
 
-use finance_core::Snapshot;
-use finance_core::alerts::{self, AlertPolicy, Notification, Notifier, Outcome};
-use finance_storage::Store;
 use jiff::Timestamp;
 use serde_json::{Value, json};
+use this_is_giedrius_core::Snapshot;
+use this_is_giedrius_core::alerts::{self, AlertPolicy, Notification, Notifier, Outcome};
+use this_is_giedrius_storage::Store;
 
 struct Recorder {
     deliver: bool,

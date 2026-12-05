@@ -2,12 +2,12 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use finance_types::report::cash::{AccountHealth, CashOverview, PaydayStatus};
-use finance_types::report::reporting::CurrencyWeek;
-use finance_types::report::{Currency, UnitMoney};
 use jiff::civil::Date;
 use jiff::{Timestamp, ToSpan, Zoned};
 use rust_decimal::Decimal;
+use this_is_giedrius_types::report::cash::{AccountHealth, CashOverview, PaydayStatus};
+use this_is_giedrius_types::report::reporting::CurrencyWeek;
+use this_is_giedrius_types::report::{Currency, UnitMoney};
 
 use crate::model::{Account, Kind, Tx};
 use crate::period::shift_month;

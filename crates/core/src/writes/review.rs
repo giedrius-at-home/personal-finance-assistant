@@ -11,15 +11,15 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
-use finance_types::gateway::DailyReviewEntry;
-use finance_types::report::review::{
-    BatchDecision, BatchSaved, CategorisationMethod, CategoryProposal, DecisionResult,
-    DecisionStatus, DecisionsSaved, ProposalSource, ProposalStatus, ReviewAction, ReviewDecision,
-};
 use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp};
 use regex::{Captures, Regex};
 use rusqlite::{OptionalExtension, params};
+use this_is_giedrius_types::gateway::DailyReviewEntry;
+use this_is_giedrius_types::report::review::{
+    BatchDecision, BatchSaved, CategorisationMethod, CategoryProposal, DecisionResult,
+    DecisionStatus, DecisionsSaved, ProposalSource, ProposalStatus, ReviewAction, ReviewDecision,
+};
 
 use super::transactions::{iso_now, set_ledger_category, sha256_hex};
 use super::{Writer, invalid};

@@ -7,8 +7,8 @@
 
 use std::time::Duration;
 
-use finance_secrets::Secret;
 use serde_json::{Value, json};
+use this_is_giedrius_secrets::Secret;
 
 /// Telegram's limit on a voice message's caption.
 pub const MAX_CAPTION: usize = 1024;

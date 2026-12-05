@@ -6,9 +6,9 @@
 use std::collections::{BTreeMap, HashMap};
 use std::str::FromStr;
 
-use finance_types::{AccountCheck, AccountKind, AccountSummary, DataStatus, Money};
 use rusqlite::OptionalExtension;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::{AccountCheck, AccountKind, AccountSummary, DataStatus, Money};
 
 use crate::{Error, Result, Store};
 

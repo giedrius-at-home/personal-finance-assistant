@@ -8,11 +8,11 @@
 //! The lines rotate by day and subject (`seed`), so the same alert does not
 //! read the same every time, and tests stay deterministic.
 
-use finance_types::notify::DaySummary;
-use finance_types::report::Currency;
-use finance_types::report::reporting::AlertSeverity;
 use jiff::civil::Date;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::notify::DaySummary;
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::reporting::AlertSeverity;
 
 use crate::alerts::{Notification, SubjectKind};
 
@@ -224,7 +224,7 @@ pub fn test_message() -> (String, String) {
 
 #[cfg(test)]
 mod tests {
-    use finance_types::notify::{AvoidablePurchase, DayGroup, DayTotal};
+    use this_is_giedrius_types::notify::{AvoidablePurchase, DayGroup, DayTotal};
 
     use super::*;
 

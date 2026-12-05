@@ -23,28 +23,28 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use base64::Engine;
-use finance_ai::Assistant;
-use finance_bank::{Credentials, Syncer};
-use finance_core::daily::SeriesForecaster;
-use finance_core::forecast_model::ForecastModel;
-use finance_core::service::Service;
-use finance_core::spending_email::{Message, Sender, Smtp};
-use finance_notify::giphy::{self, Giphy};
-use finance_notify::push::{self, Http, PushAlerts, PushMessage, Pusher, Vapid};
-use finance_notify::telegram::{self, Bot, Https};
-use finance_notify::{EmailAlerts, Fanout, Mailer, MistralBrief, MistralWriter};
-use finance_secrets::{Item, Secret};
-use finance_server::access::{self, Access};
-use finance_server::auth;
-use finance_server::commands::{self, arg, ok};
-use finance_server::http::{self, Request, respond, respond_with};
-use finance_server::move_commands;
-use finance_timesfm::{FILES, NAME, TimesFm};
-use finance_types::notify::{
+use serde_json::Value;
+use this_is_giedrius_ai::Assistant;
+use this_is_giedrius_bank::{Credentials, Syncer};
+use this_is_giedrius_core::daily::SeriesForecaster;
+use this_is_giedrius_core::forecast_model::ForecastModel;
+use this_is_giedrius_core::service::Service;
+use this_is_giedrius_core::spending_email::{Message, Sender, Smtp};
+use this_is_giedrius_notify::giphy::{self, Giphy};
+use this_is_giedrius_notify::push::{self, Http, PushAlerts, PushMessage, Pusher, Vapid};
+use this_is_giedrius_notify::telegram::{self, Bot, Https};
+use this_is_giedrius_notify::{EmailAlerts, Fanout, Mailer, MistralBrief, MistralWriter};
+use this_is_giedrius_secrets::{Item, Secret};
+use this_is_giedrius_server::access::{self, Access};
+use this_is_giedrius_server::auth;
+use this_is_giedrius_server::commands::{self, arg, ok};
+use this_is_giedrius_server::http::{self, Request, respond, respond_with};
+use this_is_giedrius_server::move_commands;
+use this_is_giedrius_timesfm::{FILES, NAME, TimesFm};
+use this_is_giedrius_types::notify::{
     Brief, BriefPreview, BriefSettings, BriefStatus, DaySummary, EmailSettings, Persona,
     PushStatus, PushSubscription, VoiceOption,
 };
-use serde_json::Value;
 
 /// Bank sync checks for due banks this often; each bank syncs once a day.
 const BANK_EVERY: Duration = Duration::from_secs(15 * 60);
@@ -105,17 +105,17 @@ fn main() -> Result<()> {
     }
     // Without it the store would fall back to a macOS path.
     required("FINANCE_SECRETS_DIR")?;
-    let token = finance_secrets::get(Item::ServerToken)?
+    let token = this_is_giedrius_secrets::get(Item::ServerToken)?
         .map(|t| Secret::new(t.expose().trim().to_owned()))
         .filter(|t| auth::valid_token(t.expose()))
         .context("the secret store needs a server-token of 32 or more letters, digits, - or _ (openssl rand -hex 32)")?;
     let db = match std::env::var_os("FINANCE_DB") {
         Some(path) => PathBuf::from(path),
-        None => finance_storage::default_db_path()?,
+        None => this_is_giedrius_storage::default_db_path()?,
     };
     let model_dir = match std::env::var_os("FINANCE_MODEL_DIR") {
         Some(path) => PathBuf::from(path),
-        None => finance_storage::data_dir()?
+        None => this_is_giedrius_storage::data_dir()?
             .join("models")
             .join("timesfm-3.0"),
     };
@@ -139,7 +139,7 @@ fn main() -> Result<()> {
         giphy: Giphy::new().inspect_err(|e| eprintln!("giphy: {e}")).ok(),
     }));
     // Notifications are signed by the owner's persona (Gisel or Rafael).
-    finance_core::rafael::set_persona(app.service.persona_name());
+    this_is_giedrius_core::rafael::set_persona(app.service.persona_name());
     install_model(app);
     register_alerts(app);
     schedule(app);
@@ -347,7 +347,7 @@ struct StoredMailer(Smtp);
 
 impl Sender for StoredMailer {
     fn send(&self, message: &Message) -> Result<(), String> {
-        let password = finance_secrets::get(Item::SmtpPassword)
+        let password = this_is_giedrius_secrets::get(Item::SmtpPassword)
             .map_err(|e| e.to_string())?
             .ok_or_else(|| "Save the SMTP password first.".to_owned())?;
         Mailer::smtp(self.0.clone(), &password)?.send(message)
@@ -355,7 +355,10 @@ impl Sender for StoredMailer {
 }
 
 fn password_set() -> bool {
-    matches!(finance_secrets::get(Item::SmtpPassword), Ok(Some(_)))
+    matches!(
+        this_is_giedrius_secrets::get(Item::SmtpPassword),
+        Ok(Some(_))
+    )
 }
 
 fn moves(app: &App) -> Result<&move_core::Service, String> {
@@ -389,7 +392,7 @@ fn read_scan(app: &App, picture: &move_types::Picture) -> Result<move_types::Sca
         .map_err(|e| {
             format!(
                 "The scan could not be read: {}",
-                finance_mistral::message(&e)
+                this_is_giedrius_mistral::message(&e)
             )
         })?;
     move_core::scan::parse(&answer)
@@ -411,7 +414,7 @@ fn ask_mistral(
     client
         .attempts(2)
         .chat_json(model, Some(system), prompt, 0.0)
-        .map_err(|e| format!("{what}: {}", finance_mistral::message(&e)))
+        .map_err(|e| format!("{what}: {}", this_is_giedrius_mistral::message(&e)))
 }
 
 /// Sort the food entries that wait into kinds with Mistral; how many
@@ -511,10 +514,11 @@ fn run(app: &App, cmd: &str, args: Value) -> Result<Value, String> {
             if length == 0 || length > 256 {
                 return Err("The password must be 1 to 256 characters.".into());
             }
-            finance_secrets::set(Item::SmtpPassword, &password).map_err(|e| e.to_string())?;
+            this_is_giedrius_secrets::set(Item::SmtpPassword, &password)
+                .map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }),
-        "forget_smtp_password" => finance_secrets::delete(Item::SmtpPassword)
+        "forget_smtp_password" => this_is_giedrius_secrets::delete(Item::SmtpPassword)
             .map_err(|e| e.to_string())
             .map(|()| Value::Null),
         "send_test_email" => ok(send_test_email(app)),
@@ -542,11 +546,11 @@ fn run(app: &App, cmd: &str, args: Value) -> Result<Value, String> {
             arg::<String>(args, "token").and_then(|t| ok(set_telegram_token(app, p, t)))
         }),
         "forget_telegram_token" => arg::<Persona>(args, "persona").and_then(|p| {
-            finance_secrets::delete(telegram_item(p)).map_err(|e| e.to_string())?;
+            this_is_giedrius_secrets::delete(telegram_item(p)).map_err(|e| e.to_string())?;
             ok(brief_status(app, false))
         }),
         "set_giphy_key" => arg::<String>(args, "key").and_then(|k| ok(set_giphy_key(app, k))),
-        "forget_giphy_key" => finance_secrets::delete(Item::GiphyApiKey)
+        "forget_giphy_key" => this_is_giedrius_secrets::delete(Item::GiphyApiKey)
             .map_err(|e| e.to_string())
             .and_then(|()| ok(brief_status(app, false))),
         "telegram_test" => arg::<Persona>(args, "persona").and_then(|p| ok(telegram_test(app, p))),
@@ -554,9 +558,9 @@ fn run(app: &App, cmd: &str, args: Value) -> Result<Value, String> {
             arg::<BriefSettings>(args, "settings").and_then(|s| ok(brief_preview(app, &s)))
         }
         "forecast_model_status" => {
-            let available = finance_timesfm::is_complete(&app.model_dir);
+            let available = this_is_giedrius_timesfm::is_complete(&app.model_dir);
             let run = service.forecast_model_status().unwrap_or_default();
-            ok(Ok(finance_types::ForecastModelStatus {
+            ok(Ok(this_is_giedrius_types::ForecastModelStatus {
                 available,
                 source: available.then(|| "server".to_owned()),
                 download_bytes: FILES.iter().map(|f| f.bytes).sum(),
@@ -570,7 +574,7 @@ fn run(app: &App, cmd: &str, args: Value) -> Result<Value, String> {
             "Copy the model's files to {} on the server and restart it.",
             app.model_dir.display()
         )),
-        "update_status" => ok(Ok(finance_types::UpdateStatus {
+        "update_status" => ok(Ok(this_is_giedrius_types::UpdateStatus {
             current_version: env!("CARGO_PKG_VERSION").into(),
             ..Default::default()
         })),
@@ -586,7 +590,7 @@ fn run(app: &App, cmd: &str, args: Value) -> Result<Value, String> {
 fn send_test_email(app: &App) -> Result<String, String> {
     let service = &app.service;
     let settings = service.email_settings()?;
-    let settings = finance_core::spending_email::validate(EmailSettings {
+    let settings = this_is_giedrius_core::spending_email::validate(EmailSettings {
         enabled: true,
         ..settings
     })
@@ -598,10 +602,10 @@ fn send_test_email(app: &App) -> Result<String, String> {
 
 /// The server's VAPID key from the secret store, made on first start.
 fn pusher() -> Option<Arc<Pusher<Http>>> {
-    let vapid = match finance_secrets::get(Item::VapidKey) {
+    let vapid = match this_is_giedrius_secrets::get(Item::VapidKey) {
         Ok(Some(stored)) => Vapid::from_pkcs8(stored.expose()),
         Ok(None) => Vapid::generate().and_then(|(vapid, stored)| {
-            finance_secrets::set(Item::VapidKey, &Secret::new(stored))
+            this_is_giedrius_secrets::set(Item::VapidKey, &Secret::new(stored))
                 .map_err(|e| e.to_string())?;
             Ok(vapid)
         }),
@@ -619,7 +623,7 @@ fn pusher() -> Option<Arc<Pusher<Http>>> {
 fn forget_gone(app: &App, s: &PushSubscription) {
     eprintln!(
         "web push: forgetting a device at {}",
-        finance_core::push::device_label(&s.endpoint)
+        this_is_giedrius_core::push::device_label(&s.endpoint)
     );
     let _ = app.service.forget_push_subscription(&s.endpoint);
 }
@@ -628,7 +632,7 @@ fn forget_gone(app: &App, s: &PushSubscription) {
 /// "Email budget and goal alerts" is on. Every evaluation (after a bank
 /// sync, after a refresh) records how delivery went.
 fn register_alerts(app: &'static App) {
-    let mut channels: Vec<Box<dyn finance_core::alerts::Notifier + Send + Sync>> =
+    let mut channels: Vec<Box<dyn this_is_giedrius_core::alerts::Notifier + Send + Sync>> =
         vec![Box::new(EmailAlerts::new(
             move || app.service.email_settings(),
             move |account: &Smtp, message: &Message| {
@@ -656,7 +660,7 @@ fn register_alerts(app: &'static App) {
 /// The evening overspend summary: to every phone, and by email when "Email
 /// budget and goal alerts" is on and today's risk email did not carry it.
 fn deliver_summary(app: &App, summary: &DaySummary, now: jiff::Timestamp) -> bool {
-    let (title, body) = finance_core::day_summary::push_text(summary);
+    let (title, body) = this_is_giedrius_core::day_summary::push_text(summary);
     let mut sent = false;
     if let Some(pusher) = &app.pusher {
         let devices = app.service.push_subscriptions().unwrap_or_default();
@@ -669,18 +673,18 @@ fn deliver_summary(app: &App, summary: &DaySummary, now: jiff::Timestamp) -> boo
         };
         sent |= pusher.push_all(&devices, &message, now.as_second(), &|s| {
             forget_gone(app, s)
-        }) == finance_core::alerts::Outcome::Delivered;
+        }) == this_is_giedrius_core::alerts::Outcome::Delivered;
     }
     let emailed = app.service.email_settings().and_then(|settings| {
         if !settings.alerts || app.service.risk_email_sent_today(now)? {
             return Ok(false);
         }
         let settings =
-            finance_core::spending_email::validate(settings).map_err(|e| e.to_string())?;
-        let mut text = finance_core::day_summary::text_lines(summary).join("\n");
+            this_is_giedrius_core::spending_email::validate(settings).map_err(|e| e.to_string())?;
+        let mut text = this_is_giedrius_core::day_summary::text_lines(summary).join("\n");
         text.push_str(&format!(
             "\n\nOpen your plan: {}\n",
-            finance_core::spending_email::PLAN_LINK
+            this_is_giedrius_core::spending_email::PLAN_LINK
         ));
         StoredMailer(smtp(app, &settings)).send(&Message {
             subject: title,
@@ -718,7 +722,7 @@ fn chat_model(app: &App) -> String {
     app.service
         .ai_settings()
         .map(|s| s.mistral_model)
-        .unwrap_or_else(|_| finance_types::ai::DEFAULT_MISTRAL_MODEL.into())
+        .unwrap_or_else(|_| this_is_giedrius_types::ai::DEFAULT_MISTRAL_MODEL.into())
 }
 
 /// The brief's writer and voice (one client; speech gets the longer wait).
@@ -798,7 +802,7 @@ fn telegram_chat(app: &App, bot: &Bot<'_, Https>) -> Result<String, String> {
 
 /// `persona`'s bot, when its token is stored.
 fn telegram_token(persona: Persona) -> Result<Secret, String> {
-    finance_secrets::get(telegram_item(persona))
+    this_is_giedrius_secrets::get(telegram_item(persona))
         .map_err(|e| e.to_string())?
         .ok_or_else(|| format!("No Telegram bot token for {} yet.", persona.name()))
 }
@@ -823,7 +827,7 @@ fn telegram_brief(app: &App, brief: &Brief) -> Result<bool, String> {
     } else {
         None
     };
-    let words = finance_types::notify::plain_script(&brief.script);
+    let words = this_is_giedrius_types::notify::plain_script(&brief.script);
     bot.send_brief(&chat, &brief.title, &words, audio)?;
     if let Err(e) = send_gif(app, &bot, &chat, brief) {
         eprintln!("brief gif: {e}");
@@ -837,7 +841,8 @@ fn send_gif(app: &App, bot: &Bot<'_, Https>, chat: &str, brief: &Brief) -> Resul
     if !app.service.brief_settings()?.gif || brief.gif.is_empty() {
         return Ok(());
     }
-    let Some(key) = finance_secrets::get(Item::GiphyApiKey).map_err(|e| e.to_string())? else {
+    let Some(key) = this_is_giedrius_secrets::get(Item::GiphyApiKey).map_err(|e| e.to_string())?
+    else {
         return Ok(());
     };
     let api = app.giphy.as_ref().ok_or("GIPHY is not set up.")?;
@@ -859,7 +864,7 @@ fn set_giphy_key(app: &App, key: String) -> Result<BriefStatus, String> {
     }
     let api = app.giphy.as_ref().ok_or("GIPHY is not set up.")?;
     api.search(&key, "hello")?;
-    finance_secrets::set(Item::GiphyApiKey, &key).map_err(|e| e.to_string())?;
+    this_is_giedrius_secrets::set(Item::GiphyApiKey, &key).map_err(|e| e.to_string())?;
     brief_status(app, false)
 }
 
@@ -874,7 +879,7 @@ fn set_telegram_token(app: &App, persona: Persona, token: String) -> Result<Brie
     }
     let api = app.telegram.as_ref().ok_or("Telegram is not set up.")?;
     Bot { api, token: &token }.username()?;
-    finance_secrets::set(telegram_item(persona), &token).map_err(|e| e.to_string())?;
+    this_is_giedrius_secrets::set(telegram_item(persona), &token).map_err(|e| e.to_string())?;
     brief_status(app, false)
 }
 
@@ -911,7 +916,7 @@ fn push_brief(app: &App, brief: &Brief, now: jiff::Timestamp) -> bool {
         return false;
     };
     let devices = app.service.push_subscriptions().unwrap_or_default();
-    let words = finance_types::notify::plain_script(&brief.script);
+    let words = this_is_giedrius_types::notify::plain_script(&brief.script);
     let mut body: String = words.chars().take(160).collect();
     if words.chars().count() > 160 {
         body.push('…');
@@ -934,7 +939,7 @@ fn push_brief(app: &App, brief: &Brief, now: jiff::Timestamp) -> bool {
     };
     pusher.push_all(&devices, &message, now.as_second(), &|s| {
         forget_gone(app, s)
-    }) == finance_core::alerts::Outcome::Delivered
+    }) == this_is_giedrius_core::alerts::Outcome::Delivered
 }
 
 /// The settings card and player; `voices` also asks Mistral for its
@@ -949,9 +954,18 @@ fn brief_status(app: &App, voices: bool) -> Result<BriefStatus, String> {
         settings: app.service.brief_settings()?,
         latest: app.service.latest_brief()?,
         voices,
-        telegram_gisel: matches!(finance_secrets::get(Item::TelegramGisel), Ok(Some(_))),
-        telegram_rafael: matches!(finance_secrets::get(Item::TelegramRafael), Ok(Some(_))),
-        giphy: matches!(finance_secrets::get(Item::GiphyApiKey), Ok(Some(_))),
+        telegram_gisel: matches!(
+            this_is_giedrius_secrets::get(Item::TelegramGisel),
+            Ok(Some(_))
+        ),
+        telegram_rafael: matches!(
+            this_is_giedrius_secrets::get(Item::TelegramRafael),
+            Ok(Some(_))
+        ),
+        giphy: matches!(
+            this_is_giedrius_secrets::get(Item::GiphyApiKey),
+            Ok(Some(_))
+        ),
     })
 }
 
@@ -989,7 +1003,7 @@ fn push_status(app: &App) -> Result<PushStatus, String> {
             .service
             .push_subscriptions()?
             .iter()
-            .map(|s| finance_core::push::device_label(&s.endpoint))
+            .map(|s| this_is_giedrius_core::push::device_label(&s.endpoint))
             .collect(),
     })
 }
@@ -1004,7 +1018,7 @@ fn push_test(app: &App) -> Result<String, String> {
     if devices.is_empty() {
         return Err("Turn on notifications on a phone first.".into());
     }
-    let (title, body) = finance_core::rafael::test_message();
+    let (title, body) = this_is_giedrius_core::rafael::test_message();
     let message = PushMessage {
         title,
         body,
@@ -1019,7 +1033,7 @@ fn push_test(app: &App) -> Result<String, String> {
         &|s| forget_gone(app, s),
     );
     match outcome {
-        finance_core::alerts::Outcome::Delivered => Ok("Test notification sent.".into()),
+        this_is_giedrius_core::alerts::Outcome::Delivered => Ok("Test notification sent.".into()),
         _ => Err("The push service did not take the test notification.".into()),
     }
 }
@@ -1048,7 +1062,7 @@ fn gym_reminder(app: &App) -> Result<(), String> {
     let outcome = pusher.push_all(&devices, &message, now.as_second(), &|s| {
         forget_gone(app, s)
     });
-    if outcome == finance_core::alerts::Outcome::Delivered {
+    if outcome == this_is_giedrius_core::alerts::Outcome::Delivered {
         moves.reminder_sent(now)?;
         eprintln!("gym reminder sent");
     }
@@ -1057,7 +1071,7 @@ fn gym_reminder(app: &App) -> Result<(), String> {
 
 /// Give the service the forecast model when its weights are on the server.
 fn install_model(app: &'static App) {
-    if !finance_timesfm::is_complete(&app.model_dir) {
+    if !this_is_giedrius_timesfm::is_complete(&app.model_dir) {
         eprintln!(
             "forecast model: none at {}; simple forecasts only",
             app.model_dir.display()

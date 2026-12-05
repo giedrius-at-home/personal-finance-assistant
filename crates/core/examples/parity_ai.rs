@@ -6,16 +6,16 @@
 use std::collections::HashMap;
 use std::time::Instant;
 
-use finance_core::ai::{history, runner};
-use finance_core::{Snapshot, review};
-use finance_storage::Store;
-use finance_types::ai::{AiSettings, Classifier};
+use this_is_giedrius_core::ai::{history, runner};
+use this_is_giedrius_core::{Snapshot, review};
+use this_is_giedrius_storage::Store;
+use this_is_giedrius_types::ai::{AiSettings, Classifier};
 
 fn main() -> anyhow::Result<()> {
     let path = std::env::args()
         .nth(1)
         .map(Into::into)
-        .unwrap_or(finance_storage::default_db_path()?);
+        .unwrap_or(this_is_giedrius_storage::default_db_path()?);
     let store = Store::open_read_only(&path)?;
     let snap = Snapshot::load(&store)?;
     let started = Instant::now();
@@ -56,7 +56,7 @@ fn main() -> anyhow::Result<()> {
                 "rules": h.rules,
                 "examples": h.examples,
                 "txs": txs,
-                "retrieval": finance_core::ai::retrieval::lexical(&queries, &h.retrieval),
+                "retrieval": this_is_giedrius_core::ai::retrieval::lexical(&queries, &h.retrieval),
             }))?,
         )?;
     }

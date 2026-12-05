@@ -3,12 +3,12 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use finance_types::report::closure::{
+use leptos::prelude::*;
+use rust_decimal::Decimal;
+use this_is_giedrius_types::report::closure::{
     AccountReview, AccountRoleKind, AllocationLine, BalanceStatus, ClosureReview, ClosureView,
     TransferStatus, UnclassifiedAccounts as Unclassified,
 };
-use leptos::prelude::*;
-use rust_decimal::Decimal;
 
 use super::Wizard;
 use super::transfer::{Hop, LegStatus, legs_of};

@@ -3,13 +3,13 @@
 
 use std::time::Duration;
 
-use finance_bank::{Credentials, Syncer};
-use finance_core::service::Service;
-use finance_types::bank::{
+use tauri::{AppHandle, Emitter, Manager, State};
+use this_is_giedrius_bank::{Credentials, Syncer};
+use this_is_giedrius_core::service::Service;
+use this_is_giedrius_types::bank::{
     BankConsent, BankCredentials, BankLinkConfirm, BankLinkProposal, BankLinkStart, BankSyncReport,
     BankSyncResult,
 };
-use tauri::{AppHandle, Emitter, Manager, State};
 
 /// Event the UI listens to so every screen reloads after a scheduled sync.
 pub const SYNCED: &str = "bank-sync";
@@ -52,7 +52,7 @@ pub async fn sync_bank(app: AppHandle, bank: String) -> Result<BankSyncResult, S
 /// New transactions get category suggestions right away.
 fn wake_ai(app: &AppHandle, results: &[BankSyncResult]) {
     if results.iter().any(|r| r.created.is_some_and(|n| n > 0)) {
-        app.state::<finance_ai::Assistant>().wake();
+        app.state::<this_is_giedrius_ai::Assistant>().wake();
     }
 }
 

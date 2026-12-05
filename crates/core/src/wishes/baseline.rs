@@ -12,10 +12,10 @@ use super::ladder::{CardRoom, GroupRoom, MonthBaseline};
 use super::schedule::statement_month;
 use crate::period::shift_month;
 use crate::text::casefold;
-use finance_types::gateway::{BudgetGroup, BudgetPlan, WishSettings};
-use finance_types::report::allocation::{CurrencyAllocation, GroupAllocation};
 use jiff::civil::Date;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{BudgetGroup, BudgetPlan, WishSettings};
+use this_is_giedrius_types::report::allocation::{CurrencyAllocation, GroupAllocation};
 
 /// Parse a `YYYY-MM-DD` or `YYYY-MM` month as its first day.
 pub(crate) fn parse_month(text: &str) -> Option<Date> {
@@ -229,9 +229,9 @@ pub fn baselines(
 pub(crate) mod tests {
     use super::*;
     use crate::wishes::ladder::Demand;
-    use finance_types::gateway::{BudgetGroup, CardSettings};
-    use finance_types::report::Currency;
     use std::str::FromStr;
+    use this_is_giedrius_types::gateway::{BudgetGroup, CardSettings};
+    use this_is_giedrius_types::report::Currency;
 
     fn oct20() -> Date {
         Date::new(2026, 10, 20).unwrap()

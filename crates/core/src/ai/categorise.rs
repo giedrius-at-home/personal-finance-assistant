@@ -2,12 +2,12 @@
 //! baseline, then the local Qwen model or TypeSafe, then the optional
 //! second-opinion check; the result is one reviewable `CategoryProposal`.
 
-use finance_types::report::review::{
+use rust_decimal::Decimal;
+use serde_json::Value;
+use this_is_giedrius_types::report::review::{
     CategorisationMethod, CategoryAlternative, CategoryCheck, CategoryProposal, CountrySuggestions,
     ExtraSuggestions, ProposalSource, ProposalStatus,
 };
-use rust_decimal::Decimal;
-use serde_json::Value;
 
 use super::check::{Checker, MerchantIndex};
 use super::extract::{self, ModelCategorisation};

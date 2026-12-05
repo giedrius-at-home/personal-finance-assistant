@@ -1,4 +1,4 @@
-//! Report section types for `finance_core::cash`.
+//! Report section types for `this_is_giedrius_core::cash`.
 
 use serde::{Deserialize, Serialize};
 

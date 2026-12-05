@@ -5,13 +5,13 @@
 
 use std::collections::HashMap;
 
-use finance_types::gateway::{BudgetGroup, BudgetPlan};
-use finance_types::report::adjustments::{AdjustmentRow, Adjustments, Habit, StoreHabit};
-use finance_types::report::plans::PlannedPaymentView;
-use finance_types::report::subscriptions::SubscriptionReport;
 use jiff::ToSpan;
 use jiff::civil::Date;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{BudgetGroup, BudgetPlan};
+use this_is_giedrius_types::report::adjustments::{AdjustmentRow, Adjustments, Habit, StoreHabit};
+use this_is_giedrius_types::report::plans::PlannedPaymentView;
+use this_is_giedrius_types::report::subscriptions::SubscriptionReport;
 
 use crate::budget::{
     BudgetInputs, HISTORY_MONTHS, Ownership, budget_fixed_ids, counts, held_currencies, month_of,
@@ -260,12 +260,12 @@ pub fn all(
 mod tests {
     use std::collections::{BTreeMap, HashMap, HashSet};
 
-    use finance_types::gateway::GroupMapping;
-    use finance_types::report::Currency;
-    use finance_types::report::closure::MonthPeriod;
     use jiff::civil::date;
     use jiff::tz::TimeZone;
     use rust_decimal::Decimal;
+    use this_is_giedrius_types::gateway::GroupMapping;
+    use this_is_giedrius_types::report::Currency;
+    use this_is_giedrius_types::report::closure::MonthPeriod;
 
     use super::*;
     use crate::budget::default_budget;

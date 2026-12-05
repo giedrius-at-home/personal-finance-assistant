@@ -39,12 +39,12 @@ jobs:
         run: cargo fmt --all --check
       - name: Lint
         run: |
-          cargo clippy --locked -p finance-types -p finance-storage -p finance-core -p finance-migrate -p finance-secrets -p finance-bank -p finance-notify -p finance-timesfm -p finance-ai -p finance-mistral -p finance-devserver -p finance-server -p move-types -p move-core --all-targets -- -D warnings
-          cargo clippy --locked -p finance-ui --target wasm32-unknown-unknown -- -D warnings
+          cargo clippy --locked -p this-is-giedrius-types -p this-is-giedrius-storage -p this-is-giedrius-core -p this-is-giedrius-migrate -p this-is-giedrius-secrets -p this-is-giedrius-bank -p this-is-giedrius-notify -p this-is-giedrius-timesfm -p this-is-giedrius-ai -p this-is-giedrius-mistral -p this-is-giedrius-devserver -p this-is-giedrius-server -p move-types -p move-core --all-targets -- -D warnings
+          cargo clippy --locked -p this-is-giedrius-ui --target wasm32-unknown-unknown -- -D warnings
       - name: Test
-        run: cargo test --locked -p finance-storage -p finance-types -p finance-core -p finance-bank -p finance-notify -p finance-timesfm -p finance-ai -p finance-mistral -p finance-server -p move-types -p move-core
+        run: cargo test --locked -p this-is-giedrius-storage -p this-is-giedrius-types -p this-is-giedrius-core -p this-is-giedrius-bank -p this-is-giedrius-notify -p this-is-giedrius-timesfm -p this-is-giedrius-ai -p this-is-giedrius-mistral -p this-is-giedrius-server -p move-types -p move-core
       - name: UI logic tests
-        run: cargo test --locked -p finance-ui --bins
+        run: cargo test --locked -p this-is-giedrius-ui --bins
 
   supply-chain:
     runs-on: [self-hosted, linux, ARM64]
@@ -97,7 +97,7 @@ jobs:
             echo "trunk $TRUNK is not installed for dev: run app/server/deploy/deploy-here.sh once" >&2; exit 1; }
       - name: Build
         run: |
-          cargo build --release --locked -p finance-server
+          cargo build --release --locked -p this-is-giedrius-server
           (cd app/ui && trunk build --release)
       - name: Deploy
         run: |

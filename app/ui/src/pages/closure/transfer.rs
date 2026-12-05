@@ -3,9 +3,9 @@
 
 use std::collections::{HashMap, HashSet};
 
-use finance_types::report::closure::{AllocationLine, TransferStatus};
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::report::closure::{AllocationLine, TransferStatus};
 
 use super::Wizard;
 use super::ui::{ACTIONS, CALLOUT, ERROR_LINE, FOOTNOTE, SMALL, money};

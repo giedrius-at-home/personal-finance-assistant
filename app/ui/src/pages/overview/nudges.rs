@@ -7,13 +7,13 @@
 
 use std::collections::HashMap;
 
-use finance_types::report::adjustments::Habit;
-use finance_types::report::closure::MoneyPlan;
-use finance_types::report::events::{EventPhase, EventRow, Pace};
-use finance_types::report::{Currency, Dashboard};
 use leptos::prelude::*;
 use rust_decimal::Decimal;
 use rust_decimal::prelude::ToPrimitive;
+use this_is_giedrius_types::report::adjustments::Habit;
+use this_is_giedrius_types::report::closure::MoneyPlan;
+use this_is_giedrius_types::report::events::{EventPhase, EventRow, Pace};
+use this_is_giedrius_types::report::{Currency, Dashboard};
 
 use crate::ds::{
     Badge, Card, CardTitle, EmptyState, Eyebrow, Facts, Heading, Icon, Lucide, Size, Tone, Variant,
@@ -725,8 +725,8 @@ mod tests {
     }
 
     fn running(left: &str, pace: Pace) -> EventRow {
-        use finance_types::gateway::{Wish, WishKind, WishSource, WishStatus};
-        use finance_types::report::wishes::WishRow;
+        use this_is_giedrius_types::gateway::{Wish, WishKind, WishSource, WishStatus};
+        use this_is_giedrius_types::report::wishes::WishRow;
         EventRow {
             row: WishRow {
                 wish: Wish {

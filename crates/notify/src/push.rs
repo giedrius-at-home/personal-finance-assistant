@@ -13,9 +13,9 @@ use aws_lc_rs::signature::{ECDSA_P256_SHA256_FIXED_SIGNING, EcdsaKeyPair, KeyPai
 use aws_lc_rs::{aead, hkdf};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use finance_core::alerts::{Notification, Notifier, Outcome};
-use finance_types::notify::PushSubscription;
 use serde_json::json;
+use this_is_giedrius_core::alerts::{Notification, Notifier, Outcome};
+use this_is_giedrius_types::notify::PushSubscription;
 
 /// One record holds the whole message (RFC 8291 §4: 4096 octets).
 const RECORD_SIZE: u32 = 4096;
@@ -424,9 +424,12 @@ where
             return Outcome::Unavailable;
         };
         let now = jiff::Timestamp::now();
-        let (title, body) = finance_core::rafael::alert(
+        let (title, body) = this_is_giedrius_core::rafael::alert(
             n,
-            finance_core::rafael::seed(&n.name, now.to_zoned(jiff::tz::TimeZone::UTC).date()),
+            this_is_giedrius_core::rafael::seed(
+                &n.name,
+                now.to_zoned(jiff::tz::TimeZone::UTC).date(),
+            ),
         );
         let message = PushMessage {
             title,

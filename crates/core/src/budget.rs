@@ -5,15 +5,17 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use finance_types::gateway::{BudgetGroup, BudgetPlan, Direction, GroupMapping};
-use finance_types::report::Currency;
-use finance_types::report::budget::{BudgetCategory, BudgetPurchase, BudgetRow, MonthlyBudget};
-use finance_types::report::closure::PredictedBill;
-use finance_types::report::plans::{PlanStatus, PlannedPaymentView};
-use finance_types::report::subscriptions::SubscriptionReport;
 use jiff::Zoned;
 use jiff::civil::Date;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{BudgetGroup, BudgetPlan, Direction, GroupMapping};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::budget::{
+    BudgetCategory, BudgetPurchase, BudgetRow, MonthlyBudget,
+};
+use this_is_giedrius_types::report::closure::PredictedBill;
+use this_is_giedrius_types::report::plans::{PlanStatus, PlannedPaymentView};
+use this_is_giedrius_types::report::subscriptions::SubscriptionReport;
 
 use crate::Ctx;
 use crate::closure::day_of;
@@ -27,7 +29,7 @@ use crate::outlook::days_between;
 use crate::period::{PeriodResolver, plan_month, shift_month};
 use crate::personal::apply_personal_spending;
 use crate::plans::net_spending_transactions;
-use finance_types::report::events::{EventSpend, EventTransaction};
+use this_is_giedrius_types::report::events::{EventSpend, EventTransaction};
 
 /// The months a budget's history covers: five before it and the month itself.
 pub(crate) const HISTORY_MONTHS: i32 = 6;
@@ -739,7 +741,7 @@ pub fn week_limit(
     today: Date,
     month_end: Date,
     profile: &DayProfile,
-) -> Option<finance_types::report::budget::WeekLimit> {
+) -> Option<this_is_giedrius_types::report::budget::WeekLimit> {
     if planned <= Decimal::ZERO || today < start || today > month_end {
         return None;
     }
@@ -766,7 +768,7 @@ pub fn week_limit(
         Decimal::ZERO
     };
     let spent = sum(index(first), index(today) + 1);
-    Some(finance_types::report::budget::WeekLimit {
+    Some(this_is_giedrius_types::report::budget::WeekLimit {
         starts: first.to_string(),
         ends: last.to_string(),
         limit,
@@ -873,7 +875,7 @@ pub fn overruns(
     budget: &MonthlyBudget,
     saved: &[BudgetPlan],
     current_month: Date,
-) -> Vec<finance_types::report::budget::BudgetOverrun> {
+) -> Vec<this_is_giedrius_types::report::budget::BudgetOverrun> {
     let months: Vec<Date> = budget
         .history_months
         .iter()
@@ -915,7 +917,7 @@ pub fn overruns(
         if suggested <= row.planned {
             continue;
         }
-        out.push(finance_types::report::budget::BudgetOverrun {
+        out.push(this_is_giedrius_types::report::budget::BudgetOverrun {
             group_id: row.id.clone(),
             name: row.name.clone(),
             months_over: run.len(),
@@ -940,7 +942,7 @@ pub const EXTRAS_NOTICEABLE: Decimal = Decimal::from_parts(100, 0, 0, false, 0);
 /// over the window.
 pub fn recurring_extras(
     budget: &MonthlyBudget,
-) -> Option<finance_types::report::budget::RecurringExtras> {
+) -> Option<this_is_giedrius_types::report::budget::RecurringExtras> {
     // The owner already sets money aside for them.
     if budget.plan.groups.iter().any(|g| g.id == ONE_OFFS_GROUP) {
         return None;
@@ -964,7 +966,7 @@ pub fn recurring_extras(
     let total: Decimal = months.iter().map(|(_, s)| (*s).max(Decimal::ZERO)).sum();
     let ten = Decimal::TEN;
     let monthly = (total / Decimal::from(months.len()) / ten).ceil() * ten;
-    Some(finance_types::report::budget::RecurringExtras {
+    Some(this_is_giedrius_types::report::budget::RecurringExtras {
         months,
         months_with_extras: noticed,
         monthly,
@@ -1097,9 +1099,9 @@ pub fn apply_estimates(
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use finance_types::report::UnitMoney;
     use jiff::civil::date;
     use jiff::tz::TimeZone;
+    use this_is_giedrius_types::report::UnitMoney;
 
     pub(crate) fn now() -> Zoned {
         "2026-09-10T12:00:00+00:00[UTC]".parse().unwrap()
@@ -1666,7 +1668,7 @@ pub(crate) mod tests {
 
     #[test]
     fn purchase_after_early_cutoff_lands_in_the_next_month() {
-        let periods: Vec<finance_types::report::closure::MonthPeriod> = vec![
+        let periods: Vec<this_is_giedrius_types::report::closure::MonthPeriod> = vec![
             serde_json::from_value(serde_json::json!({
                 "month": "2026-09-01",
                 "starts_at": "2026-09-01T00:00:00+00:00",

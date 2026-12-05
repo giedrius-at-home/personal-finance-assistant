@@ -1,4 +1,4 @@
-//! Report section types for `finance_core::catalog`.
+//! Report section types for `this_is_giedrius_core::catalog`.
 
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};

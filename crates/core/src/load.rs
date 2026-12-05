@@ -4,12 +4,6 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::str::FromStr;
 use std::sync::LazyLock;
 
-use finance_storage::Store;
-use finance_types::gateway::{
-    AccountRole, BudgetPlan, DailyReviewEntry, DailyReviewPolicy, GroupMapping, OwnerSettings,
-    PlannedPayment, SavedDetails, SavingsGoalRecord, SpendingLimit, SubscriptionCategoryRule,
-};
-use finance_types::report::{Currency, UnitMoney};
 use jiff::civil::{Date, DateTime};
 use jiff::tz::TimeZone;
 use jiff::{Timestamp, Zoned};
@@ -17,6 +11,12 @@ use regex::Regex;
 use rusqlite::{Connection, OptionalExtension};
 use rust_decimal::Decimal;
 use serde::de::DeserializeOwned;
+use this_is_giedrius_storage::Store;
+use this_is_giedrius_types::gateway::{
+    AccountRole, BudgetPlan, DailyReviewEntry, DailyReviewPolicy, GroupMapping, OwnerSettings,
+    PlannedPayment, SavedDetails, SavingsGoalRecord, SpendingLimit, SubscriptionCategoryRule,
+};
+use this_is_giedrius_types::report::{Currency, UnitMoney};
 
 use crate::model::{Account, Kind, Tx};
 use crate::text::{card_purchase_date, compact_iban, counterparty_name, iban_country};
@@ -63,7 +63,7 @@ pub struct Snapshot {
     pub deferred_sources: HashSet<String>,
     pub account_roles: BTreeMap<String, AccountRole>,
     /// Month closures, oldest month first.
-    pub month_periods: Vec<finance_types::report::closure::MonthPeriod>,
+    pub month_periods: Vec<this_is_giedrius_types::report::closure::MonthPeriod>,
     /// When each transaction was first seen (`firefly:<id>` → instant).
     pub first_observed: HashMap<String, Timestamp>,
     pub daily_review_policy: Option<DailyReviewPolicy>,
@@ -74,7 +74,7 @@ pub struct Snapshot {
     /// When the ledger (accounts, transactions, bills) was last imported.
     pub last_import: Option<Timestamp>,
     /// The latest non-superseded category proposal of each transaction.
-    pub category_proposals: Vec<finance_types::report::review::CategoryProposal>,
+    pub category_proposals: Vec<this_is_giedrius_types::report::review::CategoryProposal>,
 }
 
 impl Snapshot {

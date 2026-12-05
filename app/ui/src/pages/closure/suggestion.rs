@@ -1,11 +1,11 @@
 //! The live savings suggestion beside the split (personal-site
 //! `components/month-closure/suggestion.tsx`).
 
-use finance_types::report::Currency;
-use finance_types::report::closure::SavingsSuggestion;
-use finance_types::report::outlook::ForecastExclusions;
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::closure::SavingsSuggestion;
+use this_is_giedrius_types::report::outlook::ForecastExclusions;
 
 use super::ui::CALLOUT;
 use crate::ds::cn;

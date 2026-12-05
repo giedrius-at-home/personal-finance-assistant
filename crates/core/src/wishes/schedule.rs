@@ -7,11 +7,11 @@ use super::ladder::Demand;
 use crate::events::EventNeed;
 use crate::outlook::days_between;
 use crate::period::shift_month;
-use finance_types::gateway::{Repeat, Wish, WishKind, WishSource, WishStatus};
 use jiff::Span;
 use jiff::civil::Date;
 use rust_decimal::Decimal;
 use std::collections::HashMap;
+use this_is_giedrius_types::gateway::{Repeat, Wish, WishKind, WishSource, WishStatus};
 
 /// One purchase still to be paid for.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -536,9 +536,9 @@ pub fn earmarked(wishes: &[Wish]) -> Decimal {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use finance_types::gateway::WishPurchase;
-    use finance_types::report::Currency;
     use std::str::FromStr;
+    use this_is_giedrius_types::gateway::WishPurchase;
+    use this_is_giedrius_types::report::Currency;
 
     fn d(s: &str) -> Decimal {
         Decimal::from_str(s).unwrap()
@@ -577,7 +577,7 @@ mod tests {
     fn event_wish(amount: &str, saved: &str) -> Wish {
         Wish {
             saved: d(saved),
-            event: Some(finance_types::gateway::EventDetails {
+            event: Some(this_is_giedrius_types::gateway::EventDetails {
                 starts_on: "2026-11-30".into(),
                 ends_on: "2026-12-05".into(),
                 ..Default::default()

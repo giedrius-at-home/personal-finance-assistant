@@ -7,7 +7,7 @@ use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use jiff::{Timestamp, Zoned};
 
-use finance_types::report::closure::MonthPeriod;
+use this_is_giedrius_types::report::closure::MonthPeriod;
 
 use crate::load::parse_instant;
 use crate::model::Tx;

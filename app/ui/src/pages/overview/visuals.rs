@@ -1,10 +1,10 @@
 //! How the month is going (or next month's money split) and the spending
 //! trajectory (`budget-visuals.tsx`).
 
-use finance_types::report::allocation::CurrencyAllocation;
-use finance_types::report::budget::{BudgetRow, MonthlyBudget};
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::report::allocation::CurrencyAllocation;
+use this_is_giedrius_types::report::budget::{BudgetRow, MonthlyBudget};
 
 use crate::ds::charts::{Donut, Line, LineChart, Series, Slice, fmt, series_color};
 use crate::ds::patterns::{AMOUNT, CHART_EMPTY, FIELD, FIGURE, NAME_ROW, TOTALS, TRUNCATE};
@@ -142,7 +142,10 @@ pub fn verdict(budget: &MonthlyBudget, days: usize) -> Verdict {
 /// field's label: "Over at month end") and the bare amount as its value.
 /// The side is a word in the label, since a bare sign reads as good in one
 /// place and bad in another.
-pub fn gap(value: Decimal, unit: &finance_types::report::Currency) -> (std::cmp::Ordering, String) {
+pub fn gap(
+    value: Decimal,
+    unit: &this_is_giedrius_types::report::Currency,
+) -> (std::cmp::Ordering, String) {
     let side = value.cmp(&Decimal::ZERO);
     let text = if side.is_eq() {
         "On plan".to_owned()

@@ -5,15 +5,15 @@
 use std::collections::BTreeSet;
 use std::str::FromStr;
 
-use finance_types::gateway::{BudgetGroup, BudgetPlan};
-use finance_types::report::Dashboard;
-use finance_types::report::allocation::CurrencyAllocation;
-use finance_types::report::budget::{BudgetPurchase, BudgetRow, MonthlyBudget};
 use leptos::html;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use rust_decimal::Decimal;
 use serde::Serialize;
+use this_is_giedrius_types::gateway::{BudgetGroup, BudgetPlan};
+use this_is_giedrius_types::report::Dashboard;
+use this_is_giedrius_types::report::allocation::CurrencyAllocation;
+use this_is_giedrius_types::report::budget::{BudgetPurchase, BudgetRow, MonthlyBudget};
 use wasm_bindgen::prelude::*;
 
 use crate::api::invoke;

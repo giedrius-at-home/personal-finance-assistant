@@ -1,10 +1,10 @@
 //! The daily spending forecast for the next seven days (`daily-forecast.tsx`).
 
-use finance_types::gateway::Direction;
-use finance_types::report::Dashboard;
-use finance_types::report::outlook::DailySpendingForecast;
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::Direction;
+use this_is_giedrius_types::report::Dashboard;
+use this_is_giedrius_types::report::outlook::DailySpendingForecast;
 
 use crate::ds::charts::{BarChart, Series, fmt};
 use crate::ds::{
@@ -54,7 +54,7 @@ pub fn DailyForecastPanel(report: Dashboard, currency_code: String) -> impl Into
         .iter()
         .fold(
             None,
-            |best: Option<&finance_types::report::outlook::WeekdayHabit>, h| match best {
+            |best: Option<&this_is_giedrius_types::report::outlook::WeekdayHabit>, h| match best {
                 Some(b) if h.average <= b.average => Some(b),
                 _ => Some(h),
             },

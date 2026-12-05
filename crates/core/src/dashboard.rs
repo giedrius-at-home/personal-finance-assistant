@@ -3,9 +3,9 @@
 
 use std::collections::HashSet;
 
-use finance_storage::Store;
-use finance_types::report::{Dashboard, ReviewReport};
 use jiff::Zoned;
+use this_is_giedrius_storage::Store;
+use this_is_giedrius_types::report::{Dashboard, ReviewReport};
 
 use crate::reporting::{self, ReportInputs};
 use crate::subscriptions::{BillWindow, budget_calendar_offset, subscription_report};
@@ -174,7 +174,7 @@ pub fn dashboard(
         resolver: &ctx.resolver,
         forecaster,
     });
-    let mut currencies: Vec<finance_types::report::Currency> = snap
+    let mut currencies: Vec<this_is_giedrius_types::report::Currency> = snap
         .accounts
         .iter()
         .map(|a| a.currency().clone())
@@ -227,7 +227,7 @@ pub fn dashboard(
         .iter()
         .find(|c| c.currency.code == "EUR")
         .map(|allocation| {
-            let roles: Vec<finance_types::gateway::AccountRole> =
+            let roles: Vec<this_is_giedrius_types::gateway::AccountRole> =
                 snap.account_roles.values().cloned().collect();
             let accounts = crate::writes::closure::checked_accounts(snap, &roles);
             let budget =
@@ -300,7 +300,7 @@ pub fn dashboard(
         event_spends,
     };
     // Names counted in two places, and bills for the same kind of thing.
-    let mut conflicts: Vec<finance_types::report::catalog::GroupConflict> = Vec::new();
+    let mut conflicts: Vec<this_is_giedrius_types::report::catalog::GroupConflict> = Vec::new();
     for b in &dashboard.monthly_budgets {
         for c in catalog::group_conflicts(&b.plan.groups, &snap.group_mappings) {
             if !conflicts.iter().any(|o| o.note == c.note) {
@@ -323,7 +323,7 @@ pub fn dashboard(
         )
         .events
         .into_iter()
-        .filter(|e| e.phase != finance_types::report::events::EventPhase::Past)
+        .filter(|e| e.phase != this_is_giedrius_types::report::events::EventPhase::Past)
         .collect();
     }
     // Which wish spare money is for, as the Wishes screen plans it.

@@ -2,13 +2,13 @@
 //! close to the asked amount on top. Shared by the boards a box is dragged
 //! to "paid" on.
 
-use finance_types::report::review::{
-    SearchDirection, SearchRow, TransactionSearchQuery, TransactionSearchResult,
-};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use rust_decimal::Decimal;
 use serde::Serialize;
+use this_is_giedrius_types::report::review::{
+    SearchDirection, SearchRow, TransactionSearchQuery, TransactionSearchResult,
+};
 
 use crate::api::invoke;
 use crate::ds::patterns::{BADGE_TIGHT, DATE, ERROR_LINE, PAYMENT_ROW, TRUNCATE};
@@ -204,7 +204,7 @@ pub fn PaymentPicker(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use finance_types::report::{Currency, UnitMoney};
+    use this_is_giedrius_types::report::{Currency, UnitMoney};
 
     fn row(id: &str, amount: &str, code: &str) -> SearchRow {
         SearchRow {

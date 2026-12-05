@@ -1,5 +1,5 @@
-use finance_core::spending_email::{Copy, Risk};
 use lettre::transport::stub::StubTransport;
+use this_is_giedrius_core::spending_email::{Copy, Risk};
 
 use serde_json::Value;
 
@@ -75,9 +75,9 @@ fn writer(url: &str) -> MistralWriter {
 
 #[test]
 fn mistral_gets_the_persona_and_signals_only() {
-    let (url, server) = finance_mistral::fake::serve(vec![(
+    let (url, server) = this_is_giedrius_mistral::fake::serve(vec![(
         200,
-        finance_mistral::fake::chat(
+        this_is_giedrius_mistral::fake::chat(
             r#"{"subject":"Gisel: check in","body":"Take a look at your plan today."}"#,
         ),
     )]);
@@ -94,7 +94,7 @@ fn mistral_gets_the_persona_and_signals_only() {
     assert_eq!(request["temperature"], 0.0);
     assert_eq!(
         request["messages"][0]["content"],
-        finance_core::spending_email::writer_system("Rafael")
+        this_is_giedrius_core::spending_email::writer_system("Rafael")
     );
     assert_eq!(
         request["messages"][1]["content"],
@@ -104,9 +104,9 @@ fn mistral_gets_the_persona_and_signals_only() {
 
 #[test]
 fn copy_with_figures_is_refused() {
-    let (url, server) = finance_mistral::fake::serve(vec![(
+    let (url, server) = this_is_giedrius_mistral::fake::serve(vec![(
         200,
-        finance_mistral::fake::chat(r#"{"subject":"Spent 40","body":"Ouch."}"#),
+        this_is_giedrius_mistral::fake::chat(r#"{"subject":"Spent 40","body":"Ouch."}"#),
     )]);
     assert!(writer(&url).write(&Risk::default()).is_err());
     server.join().unwrap();
@@ -126,8 +126,8 @@ fn alert() -> Notification {
     Notification {
         title: "Personal finance: warning".into(),
         body: "Groceries: 80% of the plan is used".into(),
-        severity: finance_types::report::reporting::AlertSeverity::HeadsUp,
-        kind: finance_core::alerts::SubjectKind::Budget,
+        severity: this_is_giedrius_types::report::reporting::AlertSeverity::HeadsUp,
+        kind: this_is_giedrius_core::alerts::SubjectKind::Budget,
         name: "Groceries".into(),
     }
 }
@@ -249,8 +249,8 @@ fn fanout_keeps_the_best_outcome() {
 
 #[test]
 fn the_brief_retries_once_when_a_number_is_invented_then_speaks() {
-    use finance_core::brief::{BriefWriter, Speaker};
-    use finance_types::notify::{BriefFacts, BriefLeft, BriefSettings, Persona};
+    use this_is_giedrius_core::brief::{BriefWriter, Speaker};
+    use this_is_giedrius_types::notify::{BriefFacts, BriefLeft, BriefSettings, Persona};
     let facts = BriefFacts {
         left: vec![BriefLeft {
             left: "€160".into(),
@@ -267,9 +267,9 @@ fn the_brief_retries_once_when_a_number_is_invented_then_speaks() {
     let good = serde_json::json!({"title": "€160 left", "script": script, "gif": "Slow  clap"})
         .to_string();
     let audio = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, b"ID3");
-    let (url, server) = finance_mistral::fake::serve(vec![
-        (200, finance_mistral::fake::chat(&bad)),
-        (200, finance_mistral::fake::chat(&good)),
+    let (url, server) = this_is_giedrius_mistral::fake::serve(vec![
+        (200, this_is_giedrius_mistral::fake::chat(&bad)),
+        (200, this_is_giedrius_mistral::fake::chat(&good)),
         (200, serde_json::json!({ "audio_data": audio }).to_string()),
     ]);
     let brief = MistralBrief {

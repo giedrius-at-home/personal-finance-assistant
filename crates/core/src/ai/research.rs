@@ -6,14 +6,14 @@
 use std::str::FromStr;
 use std::sync::LazyLock;
 
-use finance_types::ai::{
-    MarketIdentifierKind, MarketQuestion, MarketResearchResult, MerchantResearchResult,
-    PublicCitation, ResearchPurpose, ResearchResult, ResearchStatus, UntrustedPublicDocument,
-};
 use jiff::{SignedDuration, Timestamp};
 use regex::Regex;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::Value;
+use this_is_giedrius_types::ai::{
+    MarketIdentifierKind, MarketQuestion, MarketResearchResult, MerchantResearchResult,
+    PublicCitation, ResearchPurpose, ResearchResult, ResearchStatus, UntrustedPublicDocument,
+};
 
 use super::extract::fold;
 use super::pyjson::J;

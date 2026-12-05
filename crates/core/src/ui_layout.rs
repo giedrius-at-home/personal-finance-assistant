@@ -1,7 +1,7 @@
 //! The saved UI layout: one JSON row, kept apart from the ledger.
 
-use finance_types::ui::UiLayout;
 use rusqlite::{Connection, OptionalExtension};
+use this_is_giedrius_types::ui::UiLayout;
 
 use crate::Result;
 use crate::writes::{Writer, invalid};
@@ -58,8 +58,8 @@ pub fn save(w: &Writer<'_>, layout: &UiLayout) -> Result<()> {
 mod tests {
     use super::*;
     use crate::service::Service;
-    use finance_types::ui::{PageLayout, PanelItem, TabLayout};
     use std::path::PathBuf;
+    use this_is_giedrius_types::ui::{PageLayout, PanelItem, TabLayout};
 
     fn tab(id: &str, hidden: bool) -> TabLayout {
         TabLayout {
@@ -93,7 +93,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("finance.sqlite3");
-        let store = finance_storage::Store::open(&path).unwrap();
+        let store = this_is_giedrius_storage::Store::open(&path).unwrap();
         store
             .connection()
             .execute_batch(include_str!("writes/test_fixture.sql"))
@@ -149,7 +149,7 @@ mod tests {
     #[test]
     fn a_stored_layout_with_one_bad_plot_keeps_its_tabs_and_good_plots() {
         let db = crate::writes::fixture::db();
-        let plot = |id: &str, title: &str| finance_types::ui::SavedPlot {
+        let plot = |id: &str, title: &str| this_is_giedrius_types::ui::SavedPlot {
             id: id.into(),
             title: title.into(),
             spec: serde_json::json!({}),
@@ -181,10 +181,10 @@ mod tests {
     fn a_layout_with_plots_round_trips() {
         // The largest layout plots allow: MAX_PLOTS full specs, each on a page.
         let mut db = crate::writes::fixture::db();
-        let spec = serde_json::to_value(finance_types::plot::PlotSpec::default()).unwrap();
+        let spec = serde_json::to_value(this_is_giedrius_types::plot::PlotSpec::default()).unwrap();
         let mut big = layout();
-        big.plots = (1..=finance_types::ui::MAX_PLOTS)
-            .map(|n| finance_types::ui::SavedPlot {
+        big.plots = (1..=this_is_giedrius_types::ui::MAX_PLOTS)
+            .map(|n| this_is_giedrius_types::ui::SavedPlot {
                 id: format!("p{n}"),
                 title: format!("{:x<40}", format!("Plot {n} ")),
                 spec: spec.clone(),
@@ -228,7 +228,7 @@ mod tests {
     fn a_migration_on_first_write_drops_the_cached_snapshot() {
         let (service, dir) = service("migrated");
         // The server started on a database one migration behind.
-        let store = finance_storage::Store::open(&dir.join("finance.sqlite3")).unwrap();
+        let store = this_is_giedrius_storage::Store::open(&dir.join("finance.sqlite3")).unwrap();
         store
             .connection()
             .execute_batch(

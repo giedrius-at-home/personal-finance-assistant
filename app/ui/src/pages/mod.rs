@@ -15,10 +15,10 @@ pub mod spending;
 pub mod transactions;
 pub mod wishes;
 
-use finance_types::report::Dashboard;
 use leptos::prelude::*;
 use rust_decimal::Decimal;
 use rust_decimal::prelude::ToPrimitive;
+use this_is_giedrius_types::report::Dashboard;
 
 use crate::ds::patterns::{CARD_GRID, MUTED, SKELETON_CARD, STACK, TITLE, TITLE_BLOCK};
 use crate::ds::{Card, CardTone, Skeleton};

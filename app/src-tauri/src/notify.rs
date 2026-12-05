@@ -6,15 +6,15 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use finance_ai::Assistant;
-use finance_core::alerts::{Notification, Notifier, Outcome};
-use finance_core::service::Service;
-use finance_core::spending_email::{Message, Sender, Smtp};
-use finance_notify::{Mailer, MistralWriter};
-use finance_secrets::{Item, Secret};
-use finance_types::notify::{EmailSettings, EmailStatus};
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_notification::NotificationExt;
+use this_is_giedrius_ai::Assistant;
+use this_is_giedrius_core::alerts::{Notification, Notifier, Outcome};
+use this_is_giedrius_core::service::Service;
+use this_is_giedrius_core::spending_email::{Message, Sender, Smtp};
+use this_is_giedrius_notify::{Mailer, MistralWriter};
+use this_is_giedrius_secrets::{Item, Secret};
+use this_is_giedrius_types::notify::{EmailSettings, EmailStatus};
 
 /// How often the scheduler looks at the daily slot (Python's loop).
 const EVERY: Duration = Duration::from_secs(15 * 60);
@@ -30,8 +30,10 @@ impl Notifier for Desktop {
         let today = jiff::Timestamp::now()
             .to_zoned(jiff::tz::TimeZone::UTC)
             .date();
-        let (title, body) =
-            finance_core::rafael::alert(message, finance_core::rafael::seed(&message.name, today));
+        let (title, body) = this_is_giedrius_core::rafael::alert(
+            message,
+            this_is_giedrius_core::rafael::seed(&message.name, today),
+        );
         match self
             .0
             .notification()
@@ -75,7 +77,7 @@ struct StoredMailer(Smtp);
 
 impl Sender for StoredMailer {
     fn send(&self, message: &Message) -> Result<(), String> {
-        let password = finance_secrets::get(Item::SmtpPassword)
+        let password = this_is_giedrius_secrets::get(Item::SmtpPassword)
             .map_err(|e| e.to_string())?
             .ok_or_else(|| "Save the SMTP password first.".to_owned())?;
         Mailer::smtp(self.0.clone(), &password)?.send(message)
@@ -83,7 +85,10 @@ impl Sender for StoredMailer {
 }
 
 fn password_set() -> bool {
-    matches!(finance_secrets::get(Item::SmtpPassword), Ok(Some(_)))
+    matches!(
+        this_is_giedrius_secrets::get(Item::SmtpPassword),
+        Ok(Some(_))
+    )
 }
 
 #[tauri::command(async)]
@@ -111,12 +116,12 @@ pub fn set_smtp_password(password: String) -> Result<(), String> {
     if length == 0 || length > 256 {
         return Err("The password must be 1 to 256 characters.".into());
     }
-    finance_secrets::set(Item::SmtpPassword, &password).map_err(|e| e.to_string())
+    this_is_giedrius_secrets::set(Item::SmtpPassword, &password).map_err(|e| e.to_string())
 }
 
 #[tauri::command(async)]
 pub fn forget_smtp_password() -> Result<(), String> {
-    finance_secrets::delete(Item::SmtpPassword).map_err(|e| e.to_string())
+    this_is_giedrius_secrets::delete(Item::SmtpPassword).map_err(|e| e.to_string())
 }
 
 /// The owner's "Send test" button: today's email, marked as a test, sent
@@ -126,7 +131,7 @@ pub async fn send_test_email(app: AppHandle) -> Result<String, String> {
     let worker = std::thread::spawn(move || -> Result<String, String> {
         let service = app.state::<Service>();
         let settings = service.email_settings()?;
-        let settings = finance_core::spending_email::validate(EmailSettings {
+        let settings = this_is_giedrius_core::spending_email::validate(EmailSettings {
             enabled: true,
             ..settings
         })
@@ -156,7 +161,7 @@ fn writer(app: &AppHandle) -> MistralWriter {
             .state::<Service>()
             .ai_settings()
             .map(|s| s.mistral_model)
-            .unwrap_or_else(|_| finance_types::ai::DEFAULT_MISTRAL_MODEL.into()),
+            .unwrap_or_else(|_| this_is_giedrius_types::ai::DEFAULT_MISTRAL_MODEL.into()),
         name: app.state::<Service>().persona_name().into(),
     }
 }

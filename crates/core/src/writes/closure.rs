@@ -8,17 +8,17 @@
 
 use std::collections::{HashMap, HashSet};
 
-use finance_types::gateway::{AccountRole, Direction, PlannedPayment, Wish, WishStatus};
-use finance_types::report::UnitMoney;
-use finance_types::report::closure::{
-    AccountRoleDraft, AllocationLine, BalanceCheck, ClosureAction, ClosureReview, ClosureStatus,
-    LineKind, MonthPeriod, TransferStatus,
-};
 use jiff::civil::Date;
 use regex::Regex;
 use rusqlite::{OptionalExtension, params};
 use rust_decimal::Decimal;
 use std::sync::LazyLock;
+use this_is_giedrius_types::gateway::{AccountRole, Direction, PlannedPayment, Wish, WishStatus};
+use this_is_giedrius_types::report::UnitMoney;
+use this_is_giedrius_types::report::closure::{
+    AccountRoleDraft, AllocationLine, BalanceCheck, ClosureAction, ClosureReview, ClosureStatus,
+    LineKind, MonthPeriod, TransferStatus,
+};
 
 use super::{Writer, invalid};
 use crate::closure::transfers::{
@@ -649,7 +649,7 @@ fn delta_lines(
         .map(|a| (a.account_id.as_str(), a.leftover))
         .collect();
     // Accounts that dropped out of the review (e.g. now ignored) count as 0.
-    let mut current: Vec<(&str, Decimal, &finance_types::report::Currency)> = review
+    let mut current: Vec<(&str, Decimal, &this_is_giedrius_types::report::Currency)> = review
         .accounts
         .iter()
         .map(|a| (a.account_id.as_str(), a.leftover, &a.currency))
@@ -893,7 +893,7 @@ pub fn confirm_balance(
             )
             .optional()?;
         if kind.as_deref() == Some("reconciliation") {
-            finance_storage::delete_transaction(&w.tx, earlier)?;
+            this_is_giedrius_storage::delete_transaction(&w.tx, earlier)?;
         }
     }
     let description = format!(

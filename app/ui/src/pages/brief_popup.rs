@@ -6,9 +6,9 @@
 //! A browser plays sound only after a tap, so the pop-up tries to start on
 //! its own and otherwise waits on its big Play button.
 
-use finance_types::notify::{Brief, plain_script};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
+use this_is_giedrius_types::notify::{Brief, plain_script};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 

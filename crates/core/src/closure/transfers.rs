@@ -4,13 +4,13 @@
 
 use std::collections::{HashMap, HashSet};
 
-use finance_types::gateway::{AccountRole, PotRecord};
-use finance_types::report::closure::{
-    AllocationLine, TransferCandidate, TransferHop, TransferStatus,
-};
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::gateway::{AccountRole, PotRecord};
+use this_is_giedrius_types::report::closure::{
+    AllocationLine, TransferCandidate, TransferHop, TransferStatus,
+};
 
 use crate::model::{Kind, Tx};
 

@@ -11,12 +11,6 @@ pub mod html;
 use std::str::FromStr;
 use std::sync::LazyLock;
 
-use finance_types::gateway::Direction;
-use finance_types::notify::{EmailSettings, EmailStatus, SmtpSecurity};
-use finance_types::report::Currency;
-use finance_types::report::Dashboard;
-use finance_types::report::outlook::{DailySpendingForecast, ThreeDaySignal};
-use finance_types::report::trends::SpendingRisk;
 use jiff::civil::{Date, Time};
 use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp, Zoned};
@@ -24,6 +18,12 @@ use regex::Regex;
 use rusqlite::{Connection, OptionalExtension, params};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
+use this_is_giedrius_types::gateway::Direction;
+use this_is_giedrius_types::notify::{EmailSettings, EmailStatus, SmtpSecurity};
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::Dashboard;
+use this_is_giedrius_types::report::outlook::{DailySpendingForecast, ThreeDaySignal};
+use this_is_giedrius_types::report::trends::SpendingRisk;
 
 use crate::groups::is_recurring_debit;
 use crate::load::parse_instant;
@@ -88,7 +88,7 @@ pub struct Risk {
     pub forecasts: Vec<DailySpendingForecast>,
     pub recent_purchases: Vec<RecentPurchase>,
     /// Today's overspend summary, on a day that went over.
-    pub day: Option<finance_types::notify::DaySummary>,
+    pub day: Option<this_is_giedrius_types::notify::DaySummary>,
 }
 
 /// One email (Python `SpendingEmailMessage`).
@@ -435,7 +435,7 @@ pub fn forecast_summary(forecasts: &[DailySpendingForecast], sign_off: bool) -> 
 /// Python `max(f.habits, key=lambda h: h.average)`: the first of the largest.
 pub(crate) fn heaviest(
     f: &DailySpendingForecast,
-) -> Option<&finance_types::report::outlook::WeekdayHabit> {
+) -> Option<&this_is_giedrius_types::report::outlook::WeekdayHabit> {
     f.habits.iter().fold(None, |best, h| match best {
         Some(b) if h.average <= b.average => Some(b),
         _ => Some(h),
@@ -879,7 +879,7 @@ fn fresh(snap: &Snapshot, now: Timestamp) -> bool {
 fn with_day(
     risk: Option<Risk>,
     report: &Dashboard,
-    store: &finance_storage::Store,
+    store: &this_is_giedrius_storage::Store,
     snap: &Snapshot,
     now: &Zoned,
 ) -> Result<Option<Risk>> {

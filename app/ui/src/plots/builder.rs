@@ -4,10 +4,10 @@
 
 use std::time::Duration;
 
-use finance_types::plot::{Chart, Draw, Period, PeriodBasis, PlotSpec, Value};
 use leptos::html;
 use leptos::prelude::*;
 use rust_decimal::Decimal;
+use this_is_giedrius_types::plot::{Chart, Draw, Period, PeriodBasis, PlotSpec, Value};
 
 use super::PlotView;
 use super::choice::{

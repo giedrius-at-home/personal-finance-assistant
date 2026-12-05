@@ -23,8 +23,8 @@ mod safetensors;
 
 use std::path::{Path, PathBuf};
 
-use finance_core::daily::SeriesForecaster;
 use ndarray::Array2;
+use this_is_giedrius_core::daily::SeriesForecaster;
 
 // Links Accelerate for ndarray's BLAS matrix products.
 #[cfg(target_os = "macos")]

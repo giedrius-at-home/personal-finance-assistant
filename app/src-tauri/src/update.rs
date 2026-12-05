@@ -9,11 +9,11 @@
 use std::sync::Mutex;
 use std::time::Duration;
 
-use finance_secrets::{Item, Secret};
-use finance_types::{AvailableUpdate, UpdateStatus};
 use serde::Deserialize;
 use tauri::{AppHandle, Emitter, Manager, Url};
 use tauri_plugin_updater::{Update, UpdaterExt};
+use this_is_giedrius_secrets::{Item, Secret};
+use this_is_giedrius_types::{AvailableUpdate, UpdateStatus};
 
 const REPO: &str = "giedrius-at-home/this-is-giedrius";
 /// How often the app looks for a release. Every passing push to main is
@@ -46,7 +46,10 @@ impl Updates {
     pub fn status(&self, app: &AppHandle) -> UpdateStatus {
         let mut status = self.status.lock().map(|s| s.clone()).unwrap_or_default();
         status.current_version = app.package_info().version.to_string();
-        status.token_set = matches!(finance_secrets::get(Item::ReleaseToken), Ok(Some(_)));
+        status.token_set = matches!(
+            this_is_giedrius_secrets::get(Item::ReleaseToken),
+            Ok(Some(_))
+        );
         status
     }
 
@@ -59,7 +62,7 @@ impl Updates {
 }
 
 fn token() -> Result<Secret, String> {
-    finance_secrets::get(Item::ReleaseToken)
+    this_is_giedrius_secrets::get(Item::ReleaseToken)
         .map_err(|e| e.to_string())?
         .ok_or_else(|| "No release token yet".to_owned())
 }
@@ -188,7 +191,10 @@ fn in_use(app: &AppHandle) -> bool {
 pub fn schedule(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         loop {
-            if matches!(finance_secrets::get(Item::ReleaseToken), Ok(Some(_))) {
+            if matches!(
+                this_is_giedrius_secrets::get(Item::ReleaseToken),
+                Ok(Some(_))
+            ) {
                 check(app.clone()).await;
                 let found = app
                     .state::<Updates>()

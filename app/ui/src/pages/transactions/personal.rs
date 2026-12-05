@@ -4,12 +4,12 @@
 
 use std::time::Duration;
 
-use finance_types::report::review::{
-    PersonalChoice, PersonalLink, PersonalSaved, PersonalTransaction, PersonalTransactions,
-};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde::Serialize;
+use this_is_giedrius_types::report::review::{
+    PersonalChoice, PersonalLink, PersonalSaved, PersonalTransaction, PersonalTransactions,
+};
 
 use super::{Choice, TextInput, clean_error, options, report_categories};
 use crate::api::invoke;

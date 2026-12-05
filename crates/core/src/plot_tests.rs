@@ -1,13 +1,13 @@
 use std::collections::HashSet;
 
-use finance_types::plot::{
+use jiff::Zoned;
+use rust_decimal::Decimal;
+use this_is_giedrius_types::plot::{
     Axis, Chart, Compare, Filters, InsightKind, Measure, MeasureSpec, Period, PeriodBasis,
     PlotData, PlotSpec, Split, Value,
 };
-use finance_types::report::Currency;
-use finance_types::report::closure::{ClosureStatus, MonthPeriod};
-use jiff::Zoned;
-use rust_decimal::Decimal;
+use this_is_giedrius_types::report::Currency;
+use this_is_giedrius_types::report::closure::{ClosureStatus, MonthPeriod};
 
 use super::plot_query;
 use crate::closure::tests::{account, snapshot};
@@ -257,9 +257,9 @@ fn count_average_largest() {
     assert_eq!(
         data.series.iter().map(|s| s.unit).collect::<Vec<_>>(),
         [
-            finance_types::plot::Unit::Count,
-            finance_types::plot::Unit::Money,
-            finance_types::plot::Unit::Money
+            this_is_giedrius_types::plot::Unit::Count,
+            this_is_giedrius_types::plot::Unit::Money,
+            this_is_giedrius_types::plot::Unit::Money
         ]
     );
 }
@@ -643,7 +643,7 @@ fn closed_october() -> Snapshot {
     snap
 }
 
-fn reference(data: &PlotData) -> &finance_types::plot::PlotSeries {
+fn reference(data: &PlotData) -> &this_is_giedrius_types::plot::PlotSeries {
     data.series.iter().find(|s| s.reference).unwrap()
 }
 
