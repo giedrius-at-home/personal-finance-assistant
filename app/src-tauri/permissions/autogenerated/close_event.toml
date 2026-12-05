@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-close-event"
+description = "Enables the close_event command without any pre-configured scope."
+commands.allow = ["close_event"]
+
+[[permission]]
+identifier = "deny-close-event"
+description = "Denies the close_event command without any pre-configured scope."
+commands.deny = ["close_event"]

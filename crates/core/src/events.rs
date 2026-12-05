@@ -25,7 +25,11 @@ pub struct EventClaim {
     pub key: String,
     pub currency: Currency,
     pub starts: Date,
+    /// The last day it owns: its end, or the day it was closed on.
     pub ends: Date,
+    /// Its planned last day. Money back dated up to it still comes off the
+    /// event after it was closed early.
+    pub planned_ends: Date,
     pub picked: HashSet<String>,
     pub excluded: HashSet<String>,
     /// Transaction id → the bought part it paid for. That money is the
@@ -46,9 +50,14 @@ pub fn claims(wishes: &[Wish]) -> Vec<EventClaim> {
         })
         .filter_map(|w| {
             let event = w.event.as_ref()?;
-            let (starts, ends) = (day_of(&event.starts_on)?, day_of(&event.ends_on)?);
+            let (starts, mut ends) = (day_of(&event.starts_on)?, day_of(&event.ends_on)?);
             if ends < starts {
                 return None;
+            }
+            let planned_ends = ends;
+            // Closed by hand: it owns nothing after the day it was closed on.
+            if let Some(closed) = event.closed_on.as_deref().and_then(day_of) {
+                ends = ends.min(closed.max(starts));
             }
             let mut rest = w.amount;
             let mut tied = HashMap::new();
@@ -69,6 +78,7 @@ pub fn claims(wishes: &[Wish]) -> Vec<EventClaim> {
                 currency: w.currency.clone(),
                 starts,
                 ends,
+                planned_ends,
                 picked: event.transaction_ids.iter().cloned().collect(),
                 excluded: event.excluded_ids.iter().cloned().collect(),
                 tied,
@@ -82,14 +92,16 @@ pub fn claims(wishes: &[Wish]) -> Vec<EventClaim> {
 }
 
 /// The event a transaction belongs to: one that picked it by hand, else
-/// the first whose days hold it when it is day-to-day spending. An event
-/// that excluded it never owns it.
+/// the first whose days hold it when it is day-to-day spending. Money back
+/// (`money_back`) counts to the planned last day, even of an event closed
+/// early. An event that excluded it never owns it.
 pub fn owner<'a>(
     claims: &'a [EventClaim],
     transaction_id: &str,
     on: Date,
     currency: &Currency,
     day_to_day: bool,
+    money_back: bool,
 ) -> Option<&'a EventClaim> {
     let open = |c: &&EventClaim| c.currency == *currency && !c.excluded.contains(transaction_id);
     claims
@@ -97,10 +109,10 @@ pub fn owner<'a>(
         .filter(open)
         .find(|c| c.picked.contains(transaction_id) || c.tied.contains_key(transaction_id))
         .or_else(|| {
-            claims
-                .iter()
-                .filter(open)
-                .find(|c| day_to_day && c.starts <= on && on <= c.ends)
+            claims.iter().filter(open).find(|c| {
+                let last = if money_back { c.planned_ends } else { c.ends };
+                day_to_day && c.starts <= on && on <= last
+            })
         })
 }
 
@@ -398,6 +410,7 @@ pub(crate) mod tests {
             currency: eur(),
             starts: starts.parse().unwrap(),
             ends: ends.parse().unwrap(),
+            planned_ends: ends.parse().unwrap(),
             picked: HashSet::new(),
             excluded: HashSet::new(),
             tied: HashMap::new(),
@@ -605,7 +618,7 @@ pub(crate) mod tests {
     fn a_dated_day_to_day_purchase_is_the_events_unless_excluded() {
         let mut e = claim("2026-11-30", "2026-12-05");
         let own = |e: &EventClaim, on: Date, day_to_day: bool| {
-            owner(std::slice::from_ref(e), "t", on, &eur(), day_to_day).is_some()
+            owner(std::slice::from_ref(e), "t", on, &eur(), day_to_day, false).is_some()
         };
         assert!(own(&e, date(2026, 12, 2), true));
         // A bill on those days stays a bill.
@@ -617,7 +630,8 @@ pub(crate) mod tests {
                 "t",
                 date(2026, 12, 2),
                 &Currency::new("USD"),
-                true
+                true,
+                false
             )
             .is_none()
         );
@@ -626,6 +640,27 @@ pub(crate) mod tests {
         assert!(own(&e, date(2026, 1, 12), false));
         e.excluded.insert("t".into());
         assert!(!own(&e, date(2026, 12, 2), true));
+    }
+
+    #[test]
+    fn a_closed_event_owns_nothing_after_the_day_it_closed_on() {
+        let mut parents = event("e", "400", "2026-11-30", "2026-12-05");
+        let details = parents.event.as_mut().unwrap();
+        details.closed_on = Some("2026-12-04".into());
+        let claims = claims(std::slice::from_ref(&parents));
+        assert_eq!(claims[0].ends, date(2026, 12, 4));
+        assert!(owner(&claims, "t", date(2026, 12, 4), &eur(), true, false).is_some());
+        assert!(owner(&claims, "t", date(2026, 12, 5), &eur(), true, false).is_none());
+        // Money back for the visit, dated inside the planned days, still
+        // comes off it; after them it does not.
+        assert!(owner(&claims, "t", date(2026, 12, 5), &eur(), true, true).is_some());
+        assert!(owner(&claims, "t", date(2026, 12, 6), &eur(), true, true).is_none());
+        let f = facts(&claims[0], None, Decimal::ZERO, &[], date(2026, 12, 5));
+        assert_eq!(f.phase, EventPhase::Past);
+        // Closed before it started: its first day stays its own.
+        parents.event.as_mut().unwrap().closed_on = Some("2026-11-01".into());
+        let claims = super::claims(std::slice::from_ref(&parents));
+        assert_eq!(claims[0].ends, date(2026, 11, 30));
     }
 
     #[test]
@@ -638,14 +673,14 @@ pub(crate) mod tests {
         let both = |second: &EventClaim| vec![first.clone(), second.clone()];
         let on = date(2026, 12, 3);
         assert_eq!(
-            owner(&both(&second), "t", on, &eur(), true)
+            owner(&both(&second), "t", on, &eur(), true, false)
                 .unwrap()
                 .wish_id,
             "e"
         );
         second.picked.insert("t".into());
         assert_eq!(
-            owner(&both(&second), "t", on, &eur(), true)
+            owner(&both(&second), "t", on, &eur(), true, false)
                 .unwrap()
                 .wish_id,
             "f"
@@ -709,6 +744,6 @@ pub(crate) mod tests {
     fn a_payment_tied_to_a_bought_part_belongs_to_the_event() {
         let mut e = claim("2026-11-30", "2026-12-05");
         e.tied.insert("n1".into(), "naturalis".into());
-        assert!(owner(&[e], "n1", date(2026, 11, 20), &eur(), false).is_some());
+        assert!(owner(&[e], "n1", date(2026, 11, 20), &eur(), false, false).is_some());
     }
 }

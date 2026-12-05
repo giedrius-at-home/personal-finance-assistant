@@ -284,6 +284,27 @@ pub fn back_from_event(w: &Writer<'_>, wish_id: &str) -> Result<Wish> {
     Ok(back)
 }
 
+/// Close an event by hand (`close`), or open it again. Closed, it owns
+/// what is dated up to yesterday (never before its first day) and no
+/// transaction after that follows it; it then reads as past.
+pub fn close_event(w: &Writer<'_>, wish_id: &str, close: bool) -> Result<Wish> {
+    let mut wish = event_wish(&load_wishes(&w.tx)?, wish_id)?;
+    if let Some(event) = &mut wish.event {
+        event.closed_on = if close {
+            let (starts, ends) = event_dates(&event.starts_on, &event.ends_on)?;
+            let yesterday = w.now.date().yesterday().unwrap_or(starts);
+            if w.now.date() < starts {
+                return Err(invalid("the event has not started"));
+            }
+            Some(yesterday.min(ends).max(starts).to_string())
+        } else {
+            None
+        };
+    }
+    store(w, &wish)?;
+    Ok(wish)
+}
+
 /// Put a planned or bought wish into an event as one of its parts, or
 /// (`None`) take a part of an event back out. Everything else about the
 /// wish is kept: a bought one counts as spent on the event.
@@ -910,6 +931,44 @@ mod tests {
             ends_on: ends.into(),
             ..EventDetails::default()
         })
+    }
+
+    #[test]
+    fn a_running_event_closes_as_of_yesterday_and_opens_again() {
+        // The fixture's today is 26 October.
+        let mut db = db();
+        let wish = db.write(|w, s| save_wish(w, s, draft("Parents"))).unwrap();
+        let id = wish.wish_id.clone();
+        db.write(|w, _| plan_as_event(w, &id, "2026-10-20", "2026-10-30"))
+            .unwrap();
+        let closed = db.write(|w, _| close_event(w, &id, true)).unwrap();
+        let event = closed.event.unwrap();
+        assert_eq!(event.closed_on.as_deref(), Some("2026-10-25"));
+        assert_eq!(event.ends_on, "2026-10-30");
+        // New dates keep it closed; opening it again forgets the day.
+        let kept = db
+            .write(|w, _| plan_as_event(w, &id, "2026-10-21", "2026-10-31"))
+            .unwrap();
+        assert_eq!(kept.event.unwrap().closed_on.as_deref(), Some("2026-10-25"));
+        let open = db.write(|w, _| close_event(w, &id, false)).unwrap();
+        assert_eq!(open.event.unwrap().closed_on, None);
+        // One that has not started cannot close; one that ended closes on its end.
+        db.write(|w, _| plan_as_event(w, &id, "2026-11-01", "2026-11-05"))
+            .unwrap();
+        assert!(db.write(|w, _| close_event(w, &id, true)).is_err());
+        db.write(|w, _| plan_as_event(w, &id, "2026-10-01", "2026-10-05"))
+            .unwrap();
+        let ended = db.write(|w, _| close_event(w, &id, true)).unwrap();
+        assert_eq!(
+            ended.event.unwrap().closed_on.as_deref(),
+            Some("2026-10-05")
+        );
+        // A plain wish is no event to close.
+        let plain = db.write(|w, s| save_wish(w, s, draft("Bike"))).unwrap();
+        assert!(
+            db.write(|w, _| close_event(w, &plain.wish_id, true))
+                .is_err()
+        );
     }
 
     #[test]
