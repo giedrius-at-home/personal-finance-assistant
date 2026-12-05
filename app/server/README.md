@@ -98,7 +98,7 @@ at once. The audio is kept in the ledger for two weeks and served to the
 signed-in app at `/brief/audio/<date>.mp3`. The server calls
 `api.mistral.ai` outbound over HTTPS.
 
-## Move at move.giedriusathome.com
+## Move
 
 Move is part of the same server and build; nothing else is installed.
 
@@ -111,10 +111,12 @@ covers everything. Notifications link to those addresses. Phone
 notifications belong to an address: turn them on again in the app
 installed from `giedriusathome.com`, and remove the old installed app.
 
-`money.giedriusathome.com` keeps working and opens Money directly; a
-`move.giedriusathome.com` hostname would open Move directly. Each extra
-hostname asks for its own Access sign-in, and all must be in the same
-Access application: the server knows one AUD only.
+`giedriusathome.com` is the only address in the tunnel and in the Access
+application; `money.giedriusathome.com` was removed on 2026-12-05. The app
+would still open Money or Move directly on a hostname that starts with
+`money.` or `move.`, but each extra hostname asks for its own Access
+sign-in, and all must be in the same Access application: the server knows
+one AUD only.
 
 The Health Connect export is uploaded to `POST /move/health-import` (96 MB
 at most; Cloudflare's free plan allows 100 MB).
