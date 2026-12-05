@@ -11,6 +11,8 @@
 //! - `FINANCE_ACCESS_TEAM`, `FINANCE_ACCESS_AUD`, `FINANCE_ACCESS_EMAIL`
 //!   (optional, all three): trust that Cloudflare Access login (`access.rs`).
 //! - `FINANCE_DB` (optional): the ledger; default `<data dir>/Finance/finance.sqlite3`.
+//! - `MOVE_DB` (optional): Move's data; default `<data dir>/Finance/move.sqlite3`,
+//!   with its pictures in `move-photos/` beside it.
 //! - `FINANCE_MODEL_DIR` (optional): the TimesFM weights; default
 //!   `<data dir>/Finance/models/timesfm-3.0`.
 
@@ -36,6 +38,7 @@ use finance_server::access::{self, Access};
 use finance_server::auth;
 use finance_server::commands::{self, arg, ok};
 use finance_server::http::{self, Request, respond, respond_with};
+use finance_server::move_commands;
 use finance_timesfm::{FILES, NAME, TimesFm};
 use finance_types::notify::{
     Brief, BriefPreview, BriefSettings, BriefStatus, DaySummary, EmailSettings, Persona,
@@ -57,10 +60,20 @@ const SPEAK_TIMEOUT: Duration = Duration::from_secs(120);
 const FIRST: Duration = Duration::from_secs(60);
 /// A wrong login waits this long, to slow guessing (the token is 256 bits).
 const WRONG_LOGIN: Duration = Duration::from_secs(1);
+/// The gym reminder's hour is checked this often.
+const REMINDER_EVERY: Duration = Duration::from_secs(10 * 60);
+/// Reading a scan sheet's picture.
+const SCAN_TIMEOUT: Duration = Duration::from_secs(90);
+/// The phone's Health Connect export, uploaded as one file.
+const HEALTH_IMPORT: &str = "/move/health-import";
+const MAX_HEALTH_IMPORT: usize = 96 << 20;
 
 #[derive(Debug)]
 struct App {
     service: Service,
+    /// Move's own data (gym, food, body); `None` when it could not be
+    /// opened (logged at start), and Money still runs.
+    moves: Option<move_core::Service>,
     syncer: Syncer,
     assistant: Assistant,
     token: Secret,
@@ -106,6 +119,10 @@ fn main() -> Result<()> {
     // Lives as long as the process; every thread borrows it.
     let app: &'static App = Box::leak(Box::new(App {
         service: Service::new(db),
+        moves: move_commands::db_path()
+            .and_then(|path| move_core::Service::open(&path))
+            .inspect_err(|e| eprintln!("move: off ({e})"))
+            .ok(),
         syncer: Syncer::default(),
         assistant: Assistant::default(),
         token,
@@ -140,16 +157,20 @@ fn main() -> Result<()> {
 
 const LOGIN_PAGE: &str = r#"<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Finance</title>
+<title>This is Giedrius</title>
 <style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}form{display:grid;gap:12px;width:min(320px,90vw)}input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #999}</style>
 </head><body><form method="post" action="/login">
 <label for="token">Server token</label>
 <input id="token" name="token" type="password" autocomplete="current-password" required>
-<button type="submit">Open Finance</button>
+<button type="submit">Open</button>
 </form></body></html>"#;
 
 fn handle(stream: &mut TcpStream, app: &App) -> Result<()> {
-    let Some(request) = http::read(stream)? else {
+    let limit = |route: &str| match route {
+        HEALTH_IMPORT => MAX_HEALTH_IMPORT,
+        _ => http::MAX_BODY,
+    };
+    let Some(request) = http::read_within(stream, limit)? else {
         return respond(stream, "413 Content Too Large", "text/plain", b"too large");
     };
     let route = request.route();
@@ -209,6 +230,27 @@ fn handle(stream: &mut TcpStream, app: &App) -> Result<()> {
                 &audio,
             ),
             _ => respond(stream, "404 Not Found", "text/plain", b"no audio"),
+        };
+    }
+    if request.method == "POST" && route == HEALTH_IMPORT {
+        if !auth::same_origin(&request) {
+            return respond(stream, "403 Forbidden", "text/plain", b"forbidden");
+        }
+        let report =
+            moves(app).and_then(|m| m.import_health(&request.body, jiff::Timestamp::now()));
+        return match ok(report) {
+            Ok(v) => respond(
+                stream,
+                "200 OK",
+                "application/json",
+                v.to_string().as_bytes(),
+            ),
+            Err(e) => respond(
+                stream,
+                "400 Bad Request",
+                "application/json",
+                Value::String(e).to_string().as_bytes(),
+            ),
         };
     }
     if request.method == "POST"
@@ -313,9 +355,53 @@ fn password_set() -> bool {
     matches!(finance_secrets::get(Item::SmtpPassword), Ok(Some(_)))
 }
 
+fn moves(app: &App) -> Result<&move_core::Service, String> {
+    app.moves
+        .as_ref()
+        .ok_or_else(|| "Move's data could not be opened on the server.".to_owned())
+}
+
+/// The figures on a scan sheet's picture, read by Mistral's vision model,
+/// for the owner to check. Nothing is saved here.
+fn read_scan(app: &App, picture: &move_types::Picture) -> Result<move_types::Scan, String> {
+    let service = moves(app)?;
+    let (bytes, extension) = move_core::Service::decode(picture)?;
+    let mime = match extension {
+        "png" => "image/png",
+        "webp" => "image/webp",
+        _ => "image/jpeg",
+    };
+    let client = app
+        .assistant
+        .mistral(SCAN_TIMEOUT)
+        .map_err(|_| "Save the Mistral key first (Money → Manage → Settings → AI).".to_owned())?;
+    let answer = client
+        .chat_json_image(
+            &service.settings()?.scan_model,
+            Some(move_core::scan::SYSTEM),
+            &move_core::scan::prompt(),
+            mime,
+            &bytes,
+        )
+        .map_err(|e| {
+            format!(
+                "The scan could not be read: {}",
+                finance_mistral::message(&e)
+            )
+        })?;
+    move_core::scan::parse(&answer)
+}
+
 /// The commands that need the server's own parts; the rest are shared.
 fn run(app: &App, cmd: &str, args: Value) -> Result<Value, String> {
     let (service, syncer) = (&app.service, &app.syncer);
+    if cmd == "move_read_scan" {
+        return arg(args, "picture").and_then(|p| ok(read_scan(app, &p)));
+    }
+    if cmd.starts_with("move_") {
+        return move_commands::run(moves(app)?, cmd, args)
+            .unwrap_or_else(|| Err(format!("unknown command {cmd}")));
+    }
     match cmd {
         "bank_sync_status" => ok(syncer.report(service)),
         "sync_bank" => {
@@ -510,7 +596,7 @@ fn deliver_summary(app: &App, summary: &DaySummary, now: jiff::Timestamp) -> boo
         let message = PushMessage {
             title: title.clone(),
             body,
-            url: "/".into(),
+            url: "/#money".into(),
             tag: "day-summary".into(),
             urgent: false,
         };
@@ -775,7 +861,7 @@ fn push_brief(app: &App, brief: &Brief, now: jiff::Timestamp) -> bool {
         } else {
             body
         },
-        url: "/?brief=play".into(),
+        url: "/?brief=play#money".into(),
         tag: "brief".into(),
         urgent: false,
     };
@@ -871,6 +957,37 @@ fn push_test(app: &App) -> Result<String, String> {
     }
 }
 
+/// "You have been 3 days off the gym. Do you want to go today?": to every
+/// phone with notifications on, at most once a day (Move → Plan).
+fn gym_reminder(app: &App) -> Result<(), String> {
+    let (Some(moves), Some(pusher)) = (&app.moves, &app.pusher) else {
+        return Ok(());
+    };
+    let now = jiff::Timestamp::now();
+    let Some((title, body)) = moves.reminder_due(now)? else {
+        return Ok(());
+    };
+    let devices = app.service.push_subscriptions()?;
+    if devices.is_empty() {
+        return Ok(());
+    }
+    let message = PushMessage {
+        title,
+        body,
+        url: "/#move".into(),
+        tag: "gym-reminder".into(),
+        urgent: false,
+    };
+    let outcome = pusher.push_all(&devices, &message, now.as_second(), &|s| {
+        forget_gone(app, s)
+    });
+    if outcome == finance_core::alerts::Outcome::Delivered {
+        moves.reminder_sent(now)?;
+        eprintln!("gym reminder sent");
+    }
+    Ok(())
+}
+
 /// Give the service the forecast model when its weights are on the server.
 fn install_model(app: &'static App) {
     if !finance_timesfm::is_complete(&app.model_dir) {
@@ -953,6 +1070,15 @@ fn schedule(app: &'static App) {
                 Err(e) => eprintln!("brief failed: {e}"),
             }
             std::thread::sleep(EMAIL_EVERY);
+        }
+    });
+    std::thread::spawn(move || {
+        std::thread::sleep(FIRST);
+        loop {
+            if let Err(e) = gym_reminder(app) {
+                eprintln!("gym reminder failed: {e}");
+            }
+            std::thread::sleep(REMINDER_EVERY);
         }
     });
     std::thread::spawn(move || {

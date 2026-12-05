@@ -1499,6 +1499,7 @@ dependencies = [
  "finance-server",
  "finance-storage",
  "finance-types",
+ "move-core",
  "serde_json",
 ]
 
@@ -1560,12 +1561,15 @@ dependencies = [
  "finance-ai",
  "finance-bank",
  "finance-core",
+ "finance-mistral",
  "finance-notify",
  "finance-secrets",
  "finance-storage",
  "finance-timesfm",
  "finance-types",
  "jiff",
+ "move-core",
+ "move-types",
  "reqwest",
  "rust_decimal",
  "serde",
@@ -1617,6 +1621,7 @@ dependencies = [
  "finance-types",
  "js-sys",
  "leptos",
+ "move-types",
  "rust_decimal",
  "serde",
  "serde-wasm-bindgen",
@@ -3128,6 +3133,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "move-core"
+version = "0.3.0"
+dependencies = [
+ "base64 0.23.1",
+ "jiff",
+ "move-types",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
+name = "move-types"
+version = "0.3.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "muda"
 version = "0.20.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3727,9 +3752,9 @@ dependencies = [
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.17"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "piper"
@@ -6938,12 +6963,13 @@ dependencies = [
 
 [[package]]
 name = "zip"
-version = "9.8.2"
+version = "9.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2d8dbe089cf6b0448b78f5fc50139ab5aaa40d08ac07cdc1baf2c13add35fcce"
+checksum = "07db37dec4a7c468df4723fba4cadb4822d1d0f10dbea367100b6a6881b2a9c9"
 dependencies = [
  "constant_time_eq",
  "crc32fast",
+ "flate2",
  "getrandom 0.4.3",
  "indexmap 2.14.2",
  "libc",

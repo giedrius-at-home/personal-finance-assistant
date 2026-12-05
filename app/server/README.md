@@ -42,6 +42,7 @@ the ledger and no bank secrets: syncs report `missing_config`.
 |---|---|
 | `/opt/finance/finance-server`, `/opt/finance/ui/` | The program and the built UI |
 | `/var/lib/finance/Finance/finance.sqlite3` | The ledger; `backups/` next to it |
+| `/var/lib/finance/Finance/move.sqlite3`, `move-photos/` | Move's data and pictures (made on first start) |
 | `/var/lib/finance/secrets/` | `server-token`, later the bank and mail secrets (0600) |
 | `/etc/finance-server.env` | `FINANCE_LISTEN=<tailnet ip>:8443` |
 
@@ -96,6 +97,27 @@ Manage → Settings → Gisel's daily brief; "Make today's brief now" tries it
 at once. The audio is kept in the ledger for two weeks and served to the
 signed-in app at `/brief/audio/<date>.mp3`. The server calls
 `api.mistral.ai` outbound over HTTPS.
+
+## Move at move.giedriusathome.com
+
+Move is part of the same server and build; nothing else is installed.
+
+**One address, one login (the owner's choice):** `giedriusathome.com`
+is the front door. Add it to the tunnel as a public hostname
+(→ `http://<tailnet ip>:8443`) and to the Access application that
+protects money. It opens the home screen, and Money and Move both open
+inside it (`giedriusathome.com/#money`, `/#move`), so the one Access login
+covers everything. Notifications link to those addresses. Phone
+notifications belong to an address: turn them on again in the app
+installed from `giedriusathome.com`, and remove the old installed app.
+
+`money.giedriusathome.com` keeps working and opens Money directly; a
+`move.giedriusathome.com` hostname would open Move directly. Each extra
+hostname asks for its own Access sign-in, and all must be in the same
+Access application: the server knows one AUD only.
+
+The Health Connect export is uploaded to `POST /move/health-import` (96 MB
+at most; Cloudflare's free plan allows 100 MB).
 
 ## Backups
 

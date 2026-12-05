@@ -51,7 +51,15 @@ impl Request {
 
 /// Read one request. `Ok(None)` when its body is over [`MAX_BODY`].
 pub fn read(stream: &TcpStream) -> Result<Option<Request>> {
-    let mut reader = BufReader::new(stream.try_clone()?.take(MAX_HEAD + MAX_BODY as u64));
+    read_within(stream, |_| MAX_BODY)
+}
+
+/// [`read`] with the body limit `limit` gives for the request's route (its
+/// path without the query string), for the few routes that take a file.
+pub fn read_within(stream: &TcpStream, limit: impl Fn(&str) -> usize) -> Result<Option<Request>> {
+    // The head is bounded here; the body's allowance is set once its
+    // length is known and allowed.
+    let mut reader = BufReader::new(stream.try_clone()?.take(MAX_HEAD + 1));
     let mut line = String::new();
     reader.read_line(&mut line)?;
     let mut parts = line.split_whitespace();
@@ -81,11 +89,18 @@ pub fn read(stream: &TcpStream) -> Result<Option<Request>> {
         .header("content-length")
         .and_then(|v| v.parse().ok())
         .unwrap_or(0);
-    if length > MAX_BODY {
+    if length > limit(request.route()) {
         return Ok(None);
     }
-    request.body = vec![0; length];
-    reader.read_exact(&mut request.body)?;
+    // Grown as the bytes arrive: a claimed length reserves nothing.
+    reader.get_mut().set_limit(length as u64);
+    reader
+        .by_ref()
+        .take(length as u64)
+        .read_to_end(&mut request.body)?;
+    if request.body.len() != length {
+        anyhow::bail!("body shorter than its length");
+    }
     Ok(Some(request))
 }
 

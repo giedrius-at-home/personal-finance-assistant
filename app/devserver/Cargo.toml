@@ -11,6 +11,7 @@ publish.workspace = true
 finance-ai.workspace = true
 finance-core.workspace = true
 finance-server.workspace = true
+move-core.workspace = true
 finance-storage.workspace = true
 finance-types.workspace = true
 anyhow.workspace = true

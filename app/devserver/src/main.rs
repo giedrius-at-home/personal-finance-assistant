@@ -13,6 +13,7 @@ use anyhow::Result;
 use finance_core::service::Service;
 use finance_server::commands::{self, ok};
 use finance_server::http::{self, respond};
+use finance_server::move_commands;
 use serde_json::Value;
 
 /// One AI runner for the server's lifetime, without secret store access.
@@ -87,7 +88,20 @@ fn handle(stream: &mut TcpStream, store: &Service, dist: &Path, port: &str) -> R
     http::serve_file(stream, dist, request.route())
 }
 
+/// Move's data: `MOVE_DB`, or the real file beside the ledger.
+static MOVES: std::sync::LazyLock<Result<move_core::Service, String>> =
+    std::sync::LazyLock::new(|| {
+        move_commands::db_path().and_then(|path| move_core::Service::open(&path))
+    });
+
 fn run(service: &Service, cmd: &str, args: Value) -> Result<Value, String> {
+    if cmd == "move_read_scan" {
+        return Err("Scan sheets are read on the server only.".to_owned());
+    }
+    if cmd.starts_with("move_") {
+        return move_commands::run(MOVES.as_ref().map_err(Clone::clone)?, cmd, args)
+            .unwrap_or_else(|| Err(format!("unknown command {cmd}")));
+    }
     match cmd {
         // Updates only exist in the app; show a plausible state for layout checks.
         "update_status" => {

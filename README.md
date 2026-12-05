@@ -1,6 +1,20 @@
-# Finance
+# This is Giedrius
 
-Local-first personal finance app for macOS, written in Rust (Tauri 2 + Leptos).
+One repository and one app for the owner's own tools, written in Rust
+(Tauri 2 + Leptos). The app opens on a home screen that picks one of:
+
+- **Money**: the personal finance app this repository started as. Most of
+  this file is about it.
+- **Move**: the gym, food and drink, and body log. See [Move](#move).
+
+Both are the same build: one server, one web app, one Mac app, behind one
+login at giedriusathome.com (`/#money` and `/#move` open an app directly;
+"All apps" in each header goes back). A hostname that starts with
+`money.` or `move.` opens that app straight away.
+
+## Money
+
+Local-first personal finance app for macOS.
 Everything runs on this Mac: data lives in one SQLite file, the window uses
 macOS Liquid Glass, and updates arrive as signed GitHub releases the app
 checks for itself. The screens follow the web finance UI
@@ -23,8 +37,10 @@ Design: [docs/specs/2026-10-26-finance-assistant-rust-design.md](docs/specs/2026
 | `crates/mistral` | Mistral AI client (EU): chat, embeddings, Voxtral speech |
 | `crates/notify` | Daily spending email (SMTP), Web Push, and Gisel's Mistral writer and voice |
 | `crates/migrate` | One-off copy of the data from `laptopthree` |
-| `app/src-tauri` | The macOS app: window, glass, commands, updater |
-| `app/ui` | Leptos screens (compiled to WASM by Trunk; Tailwind 4 through Trunk) |
+| `crates/move-types` | Move's types, shared by its service and the UI |
+| `crates/move-core` | Move: its own SQLite file, the gym reminder, scan reading, the Health Connect import |
+| `app/src-tauri` | The macOS app ("This is Giedrius"): window, glass, commands, updater |
+| `app/ui` | Leptos screens (compiled to WASM by Trunk; Tailwind 4 through Trunk): the home screen, Money, and Move in `src/moves` |
 | `app/devserver` | Development only: serves the UI and commands over loopback |
 
 ## Setup
@@ -123,6 +139,49 @@ All off until switched on in Manage → Settings:
   reaction GIF for the day, found on GIPHY (rating R) with the key stored
   as `giphy-api-key`.
 
+## Move
+
+What the owner eats, drinks, lifts and measures, typed in by hand (on the
+phone, between sets). Its data is separate from the ledger: `move.sqlite3`
+and the pictures in `move-photos/`, beside `finance.sqlite3` on the server.
+Move runs on the server only; the Mac app shows it when it is a window onto
+the server (`app/server/README.md`).
+
+- **Gym**: any exercise by name, any number of sets, each with its own
+  repetitions and kilograms. The kilograms count as weight lifted, as help
+  (assisted pull-ups: "3 × 8 @ 40 kg help", where less is better) or not at
+  all (body weight). An exercise done before fills in last time's sets.
+  Progress per exercise, and visits a week against the plan.
+- **Food & drink**: entries per day with optional grams, calories, protein,
+  carbs and fat, and alcohol in standard drinks (about 10 g of alcohol each)
+  with a weekly limit. Earlier foods can be logged again with one tap.
+- **Body**: weight and tape measurements (any kind, any unit), progress
+  pictures, and the gym's body composition scans. A picture of the scan
+  sheet (InBody and the like) is read by a Mistral vision model (the key
+  from Money → Manage → Settings → AI), and the owner checks every figure
+  before it is saved. Progress pictures are never sent anywhere.
+- **Gym reminder**: "You have been 3 days off the gym. Do you want to go
+  today?", as a push notification to every phone with notifications on
+  (Money → Manage → Settings → Phone notifications): after the chosen number
+  of days off, or on a planned gym day, once a day at the chosen hour.
+- **Watch data**: Samsung Health and Google Fit offer no way in from a
+  server, so the Samsung watch's data comes through the phone. Samsung
+  Health syncs to Health Connect; Health Connect → Manage data → Export
+  makes a ZIP; Move → Plan & watch uploads it (steps, active calories,
+  sleep, resting pulse, exercise sessions, weight). Android does not
+  document the export's tables, so the import reads each kind only when
+  its table is there and says what it found. It has been tested against a
+  database built to the expected layout, not yet against a real export.
+
+To try Move locally on scratch data (never the real files):
+
+```bash
+(cd app/ui && trunk build) && DEV_DB=/path/to/scratch/finance.sqlite3 \
+MOVE_DB=/path/to/scratch/move.sqlite3 cargo run -p finance-devserver -- app/ui/dist 1430
+```
+
+Then open `http://127.0.0.1:1430/#move`.
+
 ## Checks
 
 ```bash
@@ -137,7 +196,7 @@ cargo deny check
 
 Every push to `main` that passes CI is released: once CI has passed (and
 deployed the Oracle server), the Release workflow builds and signs
-`Finance.app.tar.gz`, tags the commit and publishes it with `latest.json`.
+the app as `Giedrius.app.tar.gz`, tags the commit and publishes it with `latest.json`.
 It can also be started by hand: **Actions → Release → Run workflow** (or
 `gh workflow run release.yml`).
 
