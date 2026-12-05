@@ -19,6 +19,7 @@
     "allow-plan-wish-as-event",
     "allow-move-wish",
     "allow-wish-back-from-event",
+    "allow-close-event",
     "allow-set-event-transaction",
     "allow-mark-wish-bought",
     "allow-start-wish",

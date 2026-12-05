@@ -19,8 +19,8 @@ use crate::Ctx;
 use crate::closure::day_of;
 use crate::events::{self, EventClaim};
 use crate::groups::{
-    fixed_category_names, fixed_transaction_ids, group_index, predicted_category_names,
-    without_settlements,
+    SUBSCRIPTIONS, fixed_category_names, fixed_transaction_ids, group_index, is_recurring_debit,
+    predicted_category_names, without_settlements,
 };
 use crate::model::{Kind, Tx};
 use crate::outlook::days_between;
@@ -210,10 +210,18 @@ impl<'a> Ownership<'a> {
         let id = t.repays.as_deref().unwrap_or(&t.transaction_id);
         let day_to_day = !self.fixed_ids.contains(id)
             && !self.paid_ids.contains(id)
+            && !is_subscription(t)
             && self
                 .source_group(t.category.as_deref())
-                .is_none_or(|g| !MOVED_GROUPS.contains(&g));
-        events::owner(self.events, id, t.effective_on(), &t.currency, day_to_day)
+                .is_none_or(|g| !MOVED_GROUPS.contains(&g) && g != SUBSCRIPTIONS);
+        events::owner(
+            self.events,
+            id,
+            t.effective_on(),
+            &t.currency,
+            day_to_day,
+            t.kind == Kind::Refund,
+        )
     }
 
     /// The reviewed group of a category.
@@ -248,6 +256,15 @@ impl<'a> Ownership<'a> {
             "unplanned"
         })
     }
+}
+
+/// A subscription the budget may not know as a bill yet: a bank recurring
+/// debit, or the plain "Subscriptions" category. Never an event's.
+fn is_subscription(t: &Tx) -> bool {
+    is_recurring_debit(t.description.as_deref())
+        || t.category
+            .as_deref()
+            .is_some_and(|c| c.trim().eq_ignore_ascii_case("subscriptions"))
 }
 
 /// True for the outflows and refunds of the plan's currency booked by `now`.
@@ -1411,6 +1428,33 @@ pub(crate) mod tests {
         let view = report_with_events(None, &transactions, &[], &["groceries"], &[parents()]);
         assert_eq!(view.fixed.spent, d(50));
         assert!(view.events[0].spent.is_zero());
+        // A subscription on those days is never the event's, linked to a
+        // bill or not.
+        let debit = Tx {
+            description: Some("Incasso algemeen doorlopend Spotify".into()),
+            ..tx("spotify", "11")
+        };
+        let plan = Tx {
+            category: Some("Subscriptions".into()),
+            ..tx("icloud", "3")
+        };
+        let view = report_with_events(None, &[debit, plan], &[], &[], &[parents()]);
+        assert!(view.events[0].spent.is_zero());
+        // Closed early: a purchase after it stays in its group, but money
+        // back for the visit, dated inside the planned days, comes off it.
+        let closed = EventClaim {
+            ends: date(2026, 9, 9),
+            ..parents()
+        };
+        let back = Tx {
+            kind: Kind::Refund,
+            ..on(tx("tikkie", "20"), "2026-09-10")
+        };
+        let after = on(tx("groceries", "50"), "2026-09-10");
+        let early = on(tx("early", "50"), "2026-09-09");
+        let view = report_with_events(None, &[early, after, back], &[], &[], &[closed]);
+        assert_eq!(view.events[0].spent, d(30));
+        assert_eq!(view.groups[0].spent, d(50));
         // A purchase outside the days stays in its group.
         let late = [on(tx("groceries", "50"), "2026-09-02")];
         let view = report_with_events(None, &late, &[], &[], &[parents()]);

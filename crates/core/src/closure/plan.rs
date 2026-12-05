@@ -6,6 +6,7 @@
 use std::collections::HashMap;
 
 use finance_types::gateway::{AccountRole, BudgetPlan, Direction, Wish, WishKind, WishStatus};
+use finance_types::report::Currency;
 use finance_types::report::allocation::CurrencyAllocation;
 use finance_types::report::closure::{
     AccountRoleKind, MoneyPlan, PlanAccount, PlanMove, PredictedBill, SavingsStanding,
@@ -97,6 +98,14 @@ pub fn wishes_open(wishes: &[Wish], currency: &str, needs: &[EventNeed]) -> Deci
         })
         .map(|w| (asked(w) - w.saved).max(Decimal::ZERO))
         .sum()
+}
+
+/// The EUR plan `month` (`YYYY-MM-DD`) runs on: its own saved plan, else
+/// the latest earlier one carried over, as the budget reads it. Without it a
+/// month nobody saved again would give the pockets nothing to keep.
+pub fn month_budget(saved: &[BudgetPlan], month: &str) -> Option<BudgetPlan> {
+    let month = day_of(month)?;
+    Some(crate::budget::plan_for(saved, month, &Currency::eur()))
 }
 
 /// Where the money should go now; `None` without an allocation currency
@@ -554,6 +563,18 @@ mod tests {
                 role("firefly:413", "savings", Some("firefly:76")),
             ],
         )
+    }
+
+    #[test]
+    fn a_month_nobody_saved_runs_on_the_last_saved_plan_and_its_pockets() {
+        let november = BudgetPlan {
+            month: "2026-11-01".into(),
+            ..budget()
+        };
+        let december = month_budget(std::slice::from_ref(&november), "2026-12-01").unwrap();
+        assert_eq!(december.month, "2026-12-01");
+        assert_eq!(december.groups, november.groups);
+        assert!(december.groups.iter().any(|g| g.account_id.is_some()));
     }
 
     #[test]

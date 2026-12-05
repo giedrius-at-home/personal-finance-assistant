@@ -46,6 +46,12 @@ struct WishSavedArgs {
 }
 
 #[derive(Deserialize)]
+struct CloseEventArgs {
+    wish_id: String,
+    close: bool,
+}
+
+#[derive(Deserialize)]
 struct MoveWishArgs {
     wish_id: String,
     #[serde(default)]
@@ -206,6 +212,9 @@ pub fn run(
             .and_then(|a| ok(service.plan_wish_as_event(&a.wish_id, &a.starts_on, &a.ends_on))),
         "wish_back_from_event" => {
             parse::<WishIdArgs>(args).and_then(|a| ok(service.wish_back_from_event(&a.wish_id)))
+        }
+        "close_event" => {
+            parse::<CloseEventArgs>(args).and_then(|a| ok(service.close_event(&a.wish_id, a.close)))
         }
         "move_wish" => parse::<MoveWishArgs>(args)
             .and_then(|a| ok(service.move_wish(&a.wish_id, a.event_id.as_deref()))),

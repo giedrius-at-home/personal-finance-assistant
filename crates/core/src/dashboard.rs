@@ -230,10 +230,8 @@ pub fn dashboard(
             let roles: Vec<finance_types::gateway::AccountRole> =
                 snap.account_roles.values().cloned().collect();
             let accounts = crate::writes::closure::checked_accounts(snap, &roles);
-            let budget = snap
-                .budget_plans
-                .iter()
-                .find(|p| p.month == allocation.current_month && p.currency.code == "EUR");
+            let budget =
+                crate::closure::plan::month_budget(&snap.budget_plans, &allocation.current_month);
             let event_needs = crate::wishes::event_needs_for(
                 allocation,
                 &adjustments,
@@ -245,7 +243,7 @@ pub fn dashboard(
                 &crate::closure::plan::PlanInputs {
                     as_of: ctx.now.date(),
                     allocation,
-                    budget,
+                    budget: budget.as_ref(),
                     payments: &payments,
                     accounts: &accounts,
                     roles: &roles,

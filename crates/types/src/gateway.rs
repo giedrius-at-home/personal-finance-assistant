@@ -493,6 +493,10 @@ pub struct EventDetails {
     /// otherwise it is the whole event and the parts come out of it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub on_top: bool,
+    /// `YYYY-MM-DD`: the last day the event owns, when the owner closed it
+    /// by hand. Nothing dated after it follows the event; it reads as past.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub closed_on: Option<String>,
 }
 
 /// What to do with a payment on an event.
@@ -724,6 +728,7 @@ mod tests {
                 transaction_ids: Vec::new(),
                 excluded_ids: Vec::new(),
                 on_top: false,
+                closed_on: None,
             })
         );
         let kind: WishKind =

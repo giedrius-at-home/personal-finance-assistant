@@ -33,6 +33,12 @@ use crate::pages::wishes::{
 };
 
 #[derive(Serialize)]
+struct CloseArgs {
+    wish_id: String,
+    close: bool,
+}
+
+#[derive(Serialize)]
 struct PickArgs {
     wish_id: String,
     transaction_id: String,
@@ -610,6 +616,8 @@ fn event_block(
     let upcoming = event.phase == EventPhase::Upcoming;
     let past = event.phase == EventPhase::Past;
     let details = wish.event.clone().unwrap_or_default();
+    let running = event.phase == EventPhase::Running;
+    let closed = details.closed_on.is_some();
 
     let payments = event
         .transactions
@@ -780,6 +788,23 @@ fn event_block(
             || {},
         );
     };
+    let close_target = target.clone();
+    let close = move |_| {
+        ui.write(
+            close_target.clone(),
+            "close_event",
+            CloseArgs {
+                wish_id: id.get_value(),
+                close: !closed,
+            },
+            if closed {
+                "Open again."
+            } else {
+                "Closed. Nothing after yesterday follows it."
+            },
+            || {},
+        );
+    };
     let planned_amount = wish.amount.normalize().to_string();
     let extra = details.on_top;
     let open_dates = {
@@ -833,6 +858,11 @@ fn event_block(
                 {upcoming.then(|| view! {
                     <Button size=Size::Sm variant=Variant::Ghost disabled=Signal::derive(move || ui.busy.get()) on_click=Callback::new(back)>
                         "Back to wishes"
+                    </Button>
+                })}
+                {(running || closed).then(|| view! {
+                    <Button size=Size::Sm variant=Variant::Ghost disabled=Signal::derive(move || ui.busy.get()) on_click=Callback::new(close)>
+                        {if closed { "Open again" } else { "Close now" }}
                     </Button>
                 })}
             </div>
