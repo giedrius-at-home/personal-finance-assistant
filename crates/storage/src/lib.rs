@@ -115,6 +115,9 @@ fn tune(conn: &Connection) -> Result<()> {
 #[derive(Debug)]
 pub struct Store {
     conn: Connection,
+    /// Opening applied at least one migration, so data read before (by
+    /// another connection) may be out of date.
+    migrated: bool,
 }
 
 impl Store {
@@ -128,7 +131,10 @@ impl Store {
         )?;
         conn.pragma_update(None, "query_only", true)?;
         tune(&conn)?;
-        Ok(Self { conn })
+        Ok(Self {
+            conn,
+            migrated: false,
+        })
     }
 
     /// Open for writing and bring the schema up to date.
@@ -138,9 +144,17 @@ impl Store {
         conn.pragma_update(None, "foreign_keys", true)?;
         conn.pragma_update(None, "secure_delete", true)?;
         tune(&conn)?;
-        let store = Self { conn };
-        store.migrate(Some(path))?;
+        let mut store = Self {
+            conn,
+            migrated: false,
+        };
+        store.migrated = store.migrate(Some(path))?;
         Ok(store)
+    }
+
+    /// Whether opening this store applied a migration.
+    pub fn migrated(&self) -> bool {
+        self.migrated
     }
 
     /// Before a migration that rewrites ledger rows (`Migration::Run`), a
@@ -166,7 +180,8 @@ impl Store {
         Ok(())
     }
 
-    fn migrate(&self, path: Option<&Path>) -> Result<()> {
+    /// Bring the schema up to date; true when a migration ran.
+    fn migrate(&self, path: Option<&Path>) -> Result<bool> {
         self.conn.execute_batch(
             "CREATE TABLE IF NOT EXISTS app_migrations (
                 version INTEGER PRIMARY KEY,
@@ -178,6 +193,7 @@ impl Store {
             [],
             |r| r.get(0),
         )?;
+        let mut applied = false;
         for (index, migration) in MIGRATIONS.iter().enumerate() {
             let version = index as i64 + 1;
             if version <= current {
@@ -196,8 +212,9 @@ impl Store {
                 [version],
             )?;
             tx.commit()?;
+            applied = true;
         }
-        Ok(())
+        Ok(applied)
     }
 
     /// The connection, for the computations in `finance-core` that read the

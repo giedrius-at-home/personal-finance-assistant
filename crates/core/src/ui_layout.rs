@@ -225,6 +225,25 @@ mod tests {
     }
 
     #[test]
+    fn a_migration_on_first_write_drops_the_cached_snapshot() {
+        let (service, dir) = service("migrated");
+        // The server started on a database one migration behind.
+        let store = finance_storage::Store::open(&dir.join("finance.sqlite3")).unwrap();
+        store
+            .connection()
+            .execute_batch(
+                "DELETE FROM app_migrations WHERE version = (SELECT max(version) FROM app_migrations)",
+            )
+            .unwrap();
+        drop(store);
+        service.dashboard().unwrap();
+        assert!(service.snapshot_cached());
+        service.save_ui_layout(layout()).unwrap();
+        assert!(!service.snapshot_cached());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn saving_the_layout_keeps_the_cached_snapshot() {
         let (service, dir) = service("snapshot");
         service.dashboard().unwrap();
